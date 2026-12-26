@@ -198,15 +198,85 @@ def build_tugboat():
     m_cream = make_mat("TugCream", (0.94, 0.89, 0.78, 1.0), 0.78)
     m_brass = make_mat("TugBrass", (0.92, 0.74, 0.24, 1.0), 0.30, 0.68)
     m_dark = make_mat("TugTire", (0.14, 0.16, 0.20, 1.0), 0.88)
+    m_glass = make_mat("TugWin", (0.16, 0.36, 0.50, 1.0), 0.20, 0.30)
     root = bpy.data.objects.new("TugboatRoot", None)
     bpy.context.collection.objects.link(root)
-    add_box("Hull", (0, 0, 0.9), (4.2, 8.6, 1.8), m_red, parent=root)
-    add_box("Deck", (0, 0, 1.9), (3.8, 7.8, 0.25), m_cream, parent=root)
+
+    hull = add_box("Hull", (0, 0, 0.9), (4.0, 8.2, 1.8), m_red, parent=root)
+    bpy.context.view_layer.objects.active = hull
+    bev = hull.modifiers.new(name="Bevel", type="BEVEL")
+    bev.width = 0.42
+    bev.segments = 2
+
+    add_sphere("Bow", (0, 3.6, 1.0), (1.8, 1.6, 1.1), m_red, parent=root)
+    add_box("Deck", (0, 0, 1.9), (3.5, 7.2, 0.25), m_cream, parent=root)
     add_box("Wheelhouse", (0, -0.6, 3.0), (2.4, 2.8, 2.0), m_cream, parent=root)
+    add_box("WheelGlass", (0, 0.82, 3.25), (1.8, 0.12, 0.75), m_glass, parent=root)
     add_box("WheelRoof", (0, -0.6, 4.1), (2.7, 3.1, 0.24), m_red, parent=root)
-    add_cyl("Smokestack", (0, -2.6, 3.6), 0.42, 2.2, m_dark, parent=root)
+    add_cyl("Smokestack", (0, -2.5, 3.6), 0.42, 2.2, m_dark, parent=root)
     add_cyl("Foghorn", (0.0, 0.8, 4.5), 0.26, 0.9, m_brass, rot=(math.radians(82), 0, 0), parent=root)
     export_glb("harbor_tugboat.glb", HARBOR_DIR)
+
+
+def build_tall_ship():
+    clear_scene()
+    m_wood = make_mat("ShipOak", (0.45, 0.30, 0.20, 1.0), 0.85)
+    m_trim = make_mat("ShipGold", (0.88, 0.69, 0.24, 1.0), 0.36, 0.55)
+    m_sail = make_mat("ShipSail", (0.94, 0.90, 0.82, 1.0), 0.88)
+    m_glow = make_mat("ShipCabinGlow", (1.0, 0.80, 0.40, 1.0), 0.30)
+    root = bpy.data.objects.new("TallShipRoot", None)
+    bpy.context.collection.objects.link(root)
+
+    hull = add_box("Hull", (0, 0, 1.4), (5.2, 16.5, 2.8), m_wood, parent=root)
+    bpy.context.view_layer.objects.active = hull
+    bev = hull.modifiers.new(name="Bevel", type="BEVEL")
+    bev.width = 0.55
+    bev.segments = 2
+    add_sphere("Bow", (0, 8.2, 1.6), (2.1, 2.8, 1.5), m_wood, parent=root)
+    add_box("SternCabin", (0, -6.4, 3.2), (4.4, 3.4, 2.2), m_wood, parent=root)
+    add_box("CabinGlow", (0, -8.12, 3.3), (3.2, 0.14, 1.0), m_glow, parent=root)
+    add_cyl("Bowsprit", (0, 11.2, 3.2), 0.18, 6.2, m_wood, rot=(math.radians(72), 0, 0), parent=root)
+
+    for my in [-1.8, 3.4]:
+        add_cyl(f"Mast_{my}", (0, my, 8.2), 0.24, 12.2, m_wood, parent=root)
+        add_cyl(f"Yard_{my}_1", (0, my + 0.3, 6.8), 0.12, 5.4, m_trim, rot=(0, math.pi * 0.5, 0), parent=root)
+        add_box(f"Sail_{my}_1", (0, my + 0.45, 8.4), (5.0, 0.32, 3.4), m_sail, parent=root)
+        add_cyl(f"Yard_{my}_2", (0, my + 0.3, 11.0), 0.10, 4.0, m_trim, rot=(0, math.pi * 0.5, 0), parent=root)
+        add_box(f"Sail_{my}_2", (0, my + 0.45, 12.2), (3.8, 0.28, 2.4), m_sail, parent=root)
+
+    export_glb("harbor_tall_ship.glb", HARBOR_DIR)
+
+
+def build_coastal_ferry():
+    clear_scene()
+    m_navy = make_mat("FerryNavy", (0.14, 0.25, 0.38, 1.0), 0.78)
+    m_cream = make_mat("FerryCream", (0.94, 0.90, 0.82, 1.0), 0.80)
+    m_coral = make_mat("FerryCoral", (0.80, 0.30, 0.24, 1.0), 0.74)
+    m_glow = make_mat("FerryWin", (1.0, 0.82, 0.45, 1.0), 0.30)
+    root = bpy.data.objects.new("CoastalFerryRoot", None)
+    bpy.context.collection.objects.link(root)
+
+    hull = add_box("Hull", (0, 0, 1.1), (5.4, 17.5, 2.2), m_navy, parent=root)
+    bpy.context.view_layer.objects.active = hull
+    bev = hull.modifiers.new(name="Bevel", type="BEVEL")
+    bev.width = 0.48
+    bev.segments = 2
+    add_box("Cabin", (0, -0.5, 3.0), (4.6, 12.0, 2.0), m_cream, parent=root)
+    add_box("WinStrip", (0, -0.5, 3.1), (4.76, 10.6, 0.72), m_glow, parent=root)
+    add_cyl("Funnel", (0, -1.8, 5.2), 0.78, 2.6, m_coral, parent=root)
+    export_glb("harbor_ferry.glb", HARBOR_DIR)
+
+
+def build_coastal_headland():
+    clear_scene()
+    m_rock = make_mat("HeadlandSlate", (0.16, 0.24, 0.38, 1.0), 0.90)
+    m_ridge = make_mat("HeadlandRidge", (0.20, 0.30, 0.45, 1.0), 0.90)
+    root = bpy.data.objects.new("CoastalHeadlandRoot", None)
+    bpy.context.collection.objects.link(root)
+    add_sphere("HillA", (0, 0, 6.0), (22.0, 14.0, 14.0), m_rock, segs=12, rings=8, parent=root)
+    add_sphere("HillB", (16.0, 4.0, 4.5), (15.0, 12.0, 10.0), m_ridge, segs=10, rings=7, parent=root)
+    add_sphere("HillC", (-14.0, -3.0, 3.8), (14.0, 11.0, 9.0), m_rock, segs=10, rings=7, parent=root)
+    export_glb("harbor_headland.glb", HARBOR_DIR)
 
 
 def build_harbor_crane():
@@ -241,6 +311,9 @@ if __name__ == "__main__":
     build_admiral()
     build_stall_chef()
     build_tugboat()
+    build_tall_ship()
+    build_coastal_ferry()
+    build_coastal_headland()
     build_harbor_crane()
     build_lantern_archway()
     print("=== ALL HARBOR BLENDER ASSETS EXPORTED ===")

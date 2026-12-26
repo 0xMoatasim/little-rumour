@@ -27,6 +27,11 @@ const CRANE_PATH: String = "res://assets/models/harbor/harbor_crane.glb"
 const ARCH_PATH: String = "res://assets/models/harbor/lantern_archway.glb"
 
 const COMMUTER_GLB: PackedScene = preload("res://assets/models/characters/citizen_commuter.glb")
+const TOURIST_GLB: PackedScene = preload("res://assets/models/characters/citizen_tourist.glb")
+const JOURNALIST_GLB: PackedScene = preload("res://assets/models/characters/citizen_journalist.glb")
+const GRANDMA_GLB: PackedScene = preload("res://assets/models/characters/citizen_grandma.glb")
+const WAITER_GLB: PackedScene = preload("res://assets/models/characters/citizen_waiter.glb")
+const BAKER_GLB: PackedScene = preload("res://assets/models/characters/citizen_baker.glb")
 const OFFICER_GLB: PackedScene = preload("res://assets/models/characters/citizen_officer.glb")
 
 const TOTAL_CITIZENS_TARGET: int = 40
@@ -131,6 +136,7 @@ var _run_elapsed_sec: float = 0.0
 var _whistle_cd_timer: float = 0.0
 
 var _hud_layer: CanvasLayer = null
+var _banner_pill: PanelContainer = null
 var _banner_lbl: Label = null
 var _banner_timer: float = 0.0
 var _menu_panel: PanelContainer = null
@@ -393,15 +399,16 @@ func _build_scenic_twilight_backdrop() -> void:
 			puff.mesh = pm
 			puff.material_override = m_c_bot if k == 0 else m_c_top
 			puff.position = Vector3(float(k - 1) * 9.0, (2.2 if k == 1 else -1.5 if k == 0 else 0.0), 0.0)
-			puff.scale = Vector3(1.4, 0.65, 0.85)
+			puff.scale = Vector3(1.15, 0.95, 0.95)
 			puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			cl.add_child(puff)
 		add_child(cl)
 		_dusk_clouds.append(cl)
 
-	# 14 Layered coastal mountain silhouettes & rocky harbor islands (radius ~165-210m)
+	# 14 Sculpted layered coastal headlands & rocky harbor islands (using Blender harbor_headland.glb!)
+	var headland_path: String = "res://assets/models/harbor/harbor_headland.glb"
+	var headland_sc: PackedScene = load(headland_path) as PackedScene if ResourceLoader.exists(headland_path) else null
 	var m_mtn_far := _mat(Color.html("#1F2E4C"), 0.92)
-	var m_mtn_mid := _mat(Color.html("#283A5E"), 0.90)
 	var m_win := _mat(Color.html("#FFD074"), 0.2, 0.0, Color.html("#FFB84C"), 1.8)
 	var wm := BoxMesh.new()
 	wm.size = Vector3(1.2, 0.9, 1.2)
@@ -410,10 +417,15 @@ func _build_scenic_twilight_backdrop() -> void:
 		var r: float = 175.0 + float((mi * 17) % 36)
 		var mx: float = cos(a) * r
 		var mz: float = -sin(a) * r - 18.0
-		var mh: float = 22.0 + float((mi * 29) % 34)
-		var mr: float = 26.0 + float((mi * 13) % 22)
-		var m_col: Material = m_mtn_far if mi % 2 == 0 else m_mtn_mid
-		_cyl(self, Vector3(mx, mh * 0.42 - 1.5, mz), mr * 0.22, mr, mh, m_col, Vector3.ZERO, 9)
+		if headland_sc != null:
+			var hl: Node3D = headland_sc.instantiate() as Node3D
+			var sc_f: float = 1.0 + float((mi * 19) % 45) / 100.0
+			hl.position = Vector3(mx, -2.0, mz)
+			hl.rotation.y = a + float(mi) * 0.5
+			hl.scale = Vector3(sc_f, sc_f, sc_f)
+			add_child(hl)
+		else:
+			_cyl(self, Vector3(mx, 10.0, mz), 8.0, 26.0, 24.0, m_mtn_far, Vector3.ZERO, 9)
 		# Tiny twinkling hillside village lights facing harbor
 		for li: int in range(4):
 			var ldot := MeshInstance3D.new()
@@ -599,10 +611,10 @@ func _build_zone_1_lantern_promenade() -> void:
 		bush.position = sh_p + Vector3(0.0, 1.15, 0.0)
 		add_child(bush)
 
-	# Brass Harbor Refill Post (cleanly detailed!)
-	_cyl(self, Vector3(0.0, 1.25, 22.0), 0.55, 0.72, 2.5, _mat(Color.html("#D9A83B"), 0.32, 0.65))
-	_cyl(self, Vector3(0.0, 2.65, 22.0), 0.92, 0.62, 0.35, _mat(Color.html("#9E2F2B"), 0.75))
-	_refill_points.append(Vector3(0.0, 3.1, 22.0))
+	# Low wooden harbor bollard tucked cleanly beside pier edge (no tall pillar under spawn!)
+	_cyl(self, Vector3(6.8, 0.42, 22.0), 0.28, 0.34, 0.84, _mat(Color.html("#593A27"), 0.86))
+	_cyl(self, Vector3(6.8, 0.88, 22.0), 0.34, 0.34, 0.12, _mat(Color.html("#D9A83B"), 0.36, 0.62))
+	_refill_points.append(Vector3(6.8, 1.4, 22.0))
 	_refill_points.append(Vector3(-24.0, 2.4, -10.0))
 
 	# Grand Paper-Lantern Archway
@@ -615,13 +627,6 @@ func _build_zone_1_lantern_promenade() -> void:
 		var asc: PackedScene = load(ARCH_PATH) as PackedScene
 		if asc != null:
 			arch_root.add_child(asc.instantiate() as Node3D)
-	var albl := Label3D.new()
-	albl.text = "LANTERN ARCHWAY"
-	albl.position = Vector3(0.0, 9.2, 0.0)
-	albl.font_size = 24
-	albl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	albl.modulate = Color.html("#F5C542")
-	arch_root.add_child(albl)
 	var m_rib := _mat(Color.html("#F5C542"), 0.3, 0.0, Color.html("#F5C542"), 1.3)
 	for ri: int in range(6):
 		var rib := _box(arch_root, null, Vector3(-3.0 + float(ri) * 1.2, 5.4, 0.0), Vector3(0.28, 1.4, 0.12), m_rib, Vector3.ZERO, false)
@@ -863,31 +868,18 @@ func _build_nearby_ships_and_ferry() -> void:
 	var m_glow := _mat(Color.html("#FFD074"), 0.25, 0.0, Color.html("#FFB84C"), 1.65)
 	var m_sail := _mat(Color.html("#F3EAD6"), 0.88)
 
-	# 1) Grand Illuminated Wooden Tall Ship / Schooner moored just off outer East quay
+	# 1) Grand Illuminated Wooden Tall Ship moored off outer East quay (Blender harbor_tall_ship.glb!)
 	var ship := Node3D.new()
 	ship.name = "GrandHarborSchooner"
 	ship.position = Vector3(54.0, 0.0, -56.0)
 	ship.rotation_degrees = Vector3(0.0, -32.0, 0.0)
-	_box(ship, null, Vector3(0.0, 1.4, 0.0), Vector3(7.2, 3.2, 22.0), m_wood, Vector3.ZERO, false)
-	_box(ship, null, Vector3(0.0, 3.4, 6.2), Vector3(6.6, 2.2, 6.8), m_wood, Vector3.ZERO, false)
-	_cyl(ship, Vector3(0.0, 2.6, -13.5), 0.22, 0.35, 8.5, m_wood, Vector3(72.0, 0.0, 0.0))
-	for mz: float in [-5.0, 1.0, 6.5]:
-		_cyl(ship, Vector3(0.0, 9.8, mz), 0.26, 0.36, 15.0, m_wood)
-		_box(ship, null, Vector3(0.0, 11.2, mz), Vector3(7.8, 0.28, 0.28), m_wood, Vector3.ZERO, false)
-		_box(ship, null, Vector3(0.0, 10.6, mz + 0.3), Vector3(6.8, 1.35, 0.9), m_sail, Vector3.ZERO, false)
-	# Glowing cabin portholes & rigging string lights
-	for pz: float in [-6.0, -2.0, 2.0, 6.0]:
-		_box(ship, null, Vector3(-3.65, 2.0, pz), Vector3(0.16, 0.72, 0.72), m_glow, Vector3.ZERO, false)
-		_box(ship, null, Vector3(3.65, 2.0, pz), Vector3(0.16, 0.72, 0.72), m_glow, Vector3.ZERO, false)
-	for li: int in range(6):
-		var ldot := MeshInstance3D.new()
-		var lsm := SphereMesh.new()
-		lsm.radius = 0.24
-		lsm.height = 0.34
-		ldot.mesh = lsm
-		ldot.material_override = m_glow
-		ldot.position = Vector3(0.0, 13.5 - absf(float(li) - 2.5) * 0.9, -5.0 + float(li) * 2.2)
-		ship.add_child(ldot)
+	var tall_path: String = "res://assets/models/harbor/harbor_tall_ship.glb"
+	if ResourceLoader.exists(tall_path):
+		var tsc2: PackedScene = load(tall_path) as PackedScene
+		if tsc2 != null:
+			ship.add_child(tsc2.instantiate() as Node3D)
+	else:
+		_box(ship, null, Vector3(0.0, 1.4, 0.0), Vector3(7.2, 3.2, 22.0), m_wood, Vector3.ZERO, false)
 	add_child(ship)
 	_moored_ships.append({"node": ship, "base_y": 0.0, "phase": 0.2})
 
@@ -933,10 +925,13 @@ func _build_nearby_ships_and_ferry() -> void:
 	_ferry_follow.rotation_mode = PathFollow3D.ROTATION_ORIENTED
 	fpath.add_child(_ferry_follow)
 	var ferry := Node3D.new()
-	_box(ferry, null, Vector3(0.0, 1.2, 0.0), Vector3(5.6, 2.2, 18.0), _mat(Color.html("#1F3A52"), 0.80), Vector3.ZERO, false)
-	_box(ferry, null, Vector3(0.0, 3.0, 0.0), Vector3(4.8, 2.0, 12.6), m_cream, Vector3.ZERO, false)
-	_box(ferry, null, Vector3(0.0, 3.1, 0.0), Vector3(4.95, 0.72, 11.2), m_glow, Vector3.ZERO, false)
-	_cyl(ferry, Vector3(0.0, 5.2, -1.5), 0.75, 0.85, 2.8, _mat(Color.html("#C94A38"), 0.75))
+	var ferry_path: String = "res://assets/models/harbor/harbor_ferry.glb"
+	if ResourceLoader.exists(ferry_path):
+		var fsc: PackedScene = load(ferry_path) as PackedScene
+		if fsc != null:
+			ferry.add_child(fsc.instantiate() as Node3D)
+	else:
+		_box(ferry, null, Vector3(0.0, 1.2, 0.0), Vector3(5.6, 2.2, 18.0), _mat(Color.html("#1F3A52"), 0.80), Vector3.ZERO, false)
 	# Soft trailing wake foam
 	_box(ferry, null, Vector3(0.0, -0.32, 12.0), Vector3(4.6, 0.08, 12.0), _mat(Color(0.92, 0.96, 1.0, 0.35), 0.8, 0.0, Color.BLACK, 0.0, 0.35), Vector3.ZERO, false)
 	_ferry_follow.add_child(ferry)
@@ -951,20 +946,6 @@ func _build_seagulls_and_fireflies() -> void:
 		var wr := _box(gull, null, Vector3(0.52, 0.08, 0.0), Vector3(0.95, 0.08, 0.28), m_gull, Vector3.ZERO, false)
 		add_child(gull)
 		_seagulls.append({"node": gull, "wl": wl, "wr": wr, "radius": 24.0 + float(gi) * 7.5, "height": 18.0 + float(gi % 3) * 4.5, "phase": float(gi) * 1.1, "speed": 0.22 + float(gi % 3) * 0.05})
-
-	var m_ff := _mat(Color.html("#FFE484"), 0.2, 0.0, Color.html("#FFD154"), 1.9)
-	var ffm := SphereMesh.new()
-	ffm.radius = 0.08
-	ffm.height = 0.16
-	for fi: int in range(20):
-		var fmi := MeshInstance3D.new()
-		fmi.mesh = ffm
-		fmi.material_override = m_ff
-		var bp := Vector3(-14.0 + float((fi * 7) % 28), 2.4 + float(fi % 4) * 1.1, 8.0 + float((fi * 5) % 26))
-		fmi.position = bp
-		fmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(fmi)
-		_fireflies.append({"node": fmi, "base": bp, "phase": float(fi) * 0.7})
 
 
 func _build_navigation_region() -> void:
@@ -1007,12 +988,7 @@ func _spawn_harbor_cast() -> void:
 	_admiral_hanky.visible = false
 	_citizens.append({"node": _admiral_node, "bubble": _admiral_bubble, "briefed": false, "role": "admiral", "hop": 0})
 
-	var chef_sc: PackedScene = load(CHEF_PATH) as PackedScene if ResourceLoader.exists(CHEF_PATH) else COMMUTER_GLB
-	var fish_sc: PackedScene = load(FISHERMAN_PATH) as PackedScene if ResourceLoader.exists(FISHERMAN_PATH) else chef_sc
-	var dock_sc: PackedScene = load(DOCKWORKER_PATH) as PackedScene if ResourceLoader.exists(DOCKWORKER_PATH) else chef_sc
-	var vend_sc: PackedScene = load(VENDOR_PATH) as PackedScene if ResourceLoader.exists(VENDOR_PATH) else chef_sc
-	var shop_sc: PackedScene = load(SHOPPER_PATH) as PackedScene if ResourceLoader.exists(SHOPPER_PATH) else chef_sc
-	var pool: Array[PackedScene] = [chef_sc, fish_sc, dock_sc, vend_sc, shop_sc]
+	var pool: Array[PackedScene] = [COMMUTER_GLB, TOURIST_GLB, JOURNALIST_GLB, GRANDMA_GLB, WAITER_GLB, BAKER_GLB]
 	var life_ctrl := NpcLifeController.new()
 	life_ctrl.name = "NpcLifeController"
 	add_child(life_ctrl)
@@ -1031,6 +1007,7 @@ func _spawn_harbor_cast() -> void:
 			n.position = pos
 			n.rotation.y = randf() * TAU
 			add_child(n)
+			NpcWardrobe.apply_citizen_outfit(n, "world_04", false, "moon", count)
 			StandingSlotRegistry.register_slot("harbor_slot_%d" % count, pos, Vector3.FORWARD, "harbor")
 			life_ctrl.register_agent(n, [pos, pos + Vector3(1.6, 0.0, 0.9), pos + Vector3(-1.5, 0.0, 1.4)], "citizen")
 			var bub: ComicBubble3D = BUBBLE_SCENE.instantiate() as ComicBubble3D
@@ -1039,7 +1016,7 @@ func _spawn_harbor_cast() -> void:
 			_citizens.append({"node": n, "bubble": bub, "briefed": false, "role": "citizen", "hop": count % 5})
 			count += 1
 
-	var patrol_sc: PackedScene = load(PATROL_PATH) as PackedScene if ResourceLoader.exists(PATROL_PATH) else OFFICER_GLB
+	var patrol_sc: PackedScene = OFFICER_GLB
 	var m_lantern := _mat(Color.html("#FFB84C"), 0.25, 0.0, Color.html("#FFB84C"), 1.6)
 	for ox: float in [-26.0, 26.0]:
 		var off: Node3D = patrol_sc.instantiate() as Node3D
@@ -1101,17 +1078,30 @@ func _build_hud_and_aliases() -> void:
 	_hud_layer = CanvasLayer.new()
 	_hud_layer.layer = 12
 	add_child(_hud_layer)
+	_banner_pill = PanelContainer.new()
+	_banner_pill.name = "LevelTwistBannerPill"
+	_banner_pill.anchor_left = 0.5
+	_banner_pill.anchor_right = 0.5
+	_banner_pill.offset_left = -360.0
+	_banner_pill.offset_right = 360.0
+	_banner_pill.offset_top = 92.0
+	_banner_pill.offset_bottom = 132.0
+	_banner_pill.visible = false
+	var pill_sb := StyleBoxFlat.new()
+	pill_sb.bg_color = Color.html("#141E2ECC")
+	pill_sb.set_corner_radius_all(12)
+	pill_sb.content_margin_left = 14.0
+	pill_sb.content_margin_right = 14.0
+	pill_sb.content_margin_top = 8.0
+	pill_sb.content_margin_bottom = 8.0
+	_banner_pill.add_theme_stylebox_override("panel", pill_sb)
+	_hud_layer.add_child(_banner_pill)
+
 	_banner_lbl = Label.new()
-	_banner_lbl.anchor_left = 0.5
-	_banner_lbl.anchor_right = 0.5
-	_banner_lbl.offset_left = -360.0
-	_banner_lbl.offset_right = 360.0
-	_banner_lbl.offset_top = 96.0
-	_banner_lbl.offset_bottom = 128.0
 	_banner_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_banner_lbl.add_theme_font_size_override("font_size", 18)
+	_banner_lbl.add_theme_font_size_override("font_size", 17)
 	_banner_lbl.add_theme_color_override("font_color", Color.html("#F5C542"))
-	_hud_layer.add_child(_banner_lbl)
+	_banner_pill.add_child(_banner_lbl)
 
 	_menu_panel = PanelContainer.new()
 	_menu_panel.visible = false
@@ -1334,8 +1324,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _show_banner(txt: String, dur: float = 2.6) -> void:
 	if _banner_lbl != null:
 		_banner_lbl.text = txt
-		_banner_lbl.visible = true
-		_banner_timer = dur
+	if _banner_pill != null:
+		_banner_pill.visible = true
+	_banner_timer = dur
 
 
 func _add_score_points(kind: String, pts: int) -> void:
@@ -1699,10 +1690,10 @@ func _process(delta: float) -> void:
 			if _pigeon.global_position.distance_to(rp) < 2.6 and _pigeon.letters_held < 3:
 				_pigeon.set_letters(3)
 
-	if _banner_timer > 0.0 and _banner_lbl != null:
+	if _banner_timer > 0.0 and _banner_pill != null:
 		_banner_timer -= dt
 		if _banner_timer <= 0.0:
-			_banner_lbl.visible = false
+			_banner_pill.visible = false
 
 	if _objective_hud != null and _finale_phase == FinalePhase.NONE:
 		_objective_hud.set_gameplay_header(TWIST_HEADLINES[_active_twist], _briefed_count, TOTAL_CITIZENS_TARGET, _panic, _expose_unlocked, _score, 1.0)

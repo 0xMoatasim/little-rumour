@@ -222,10 +222,84 @@ def build_cheese_wheel():
     export_glb("cheese_wheel.glb", ALPINE_DIR)
 
 
+def build_alpine_chalet():
+    clear_scene()
+    m_wood = make_mat("ChaletWalnut", (0.48, 0.33, 0.22, 1.0), 0.87)
+    m_plaster = make_mat("ChaletCream", (0.90, 0.85, 0.78, 1.0), 0.87)
+    m_roof = make_mat("ChaletRoof", (0.64, 0.29, 0.23, 1.0), 0.85)
+    m_snow = make_mat("ChaletSnow", (0.80, 0.87, 0.94, 1.0), 0.90)
+    m_win = make_mat("ChaletAmberWin", (1.0, 0.78, 0.38, 1.0), 0.35)
+    m_stone = make_mat("ChaletStone", (0.42, 0.45, 0.49, 1.0), 0.88)
+
+    root = bpy.data.objects.new("AlpineChaletRoot", None)
+    bpy.context.collection.objects.link(root)
+
+    add_box("StoneBase", (0, 0, 0.9), (9.2, 7.6, 1.8), m_stone, parent=root)
+    add_box("TimberMid", (0, 0, 3.0), (8.8, 7.2, 2.6), m_wood, parent=root)
+    add_box("PlasterUpper", (0, 0, 5.2), (9.1, 7.5, 2.2), m_plaster, parent=root)
+    add_box("Balcony", (0, 4.1, 3.9), (6.4, 1.2, 0.35), m_wood, parent=root)
+    add_box("BalconyRail", (0, 4.6, 4.4), (6.4, 0.22, 0.85), m_wood, parent=root)
+
+    # Pitched roof halves + overhanging snow caps
+    add_box("RoofL", (-2.6, 0, 7.4), (5.8, 8.8, 0.42), m_roof, rot=(0, -0.52, 0), parent=root)
+    add_box("RoofR", (2.6, 0, 7.4), (5.8, 8.8, 0.42), m_roof, rot=(0, 0.52, 0), parent=root)
+    add_box("SnowL", (-2.6, 0, 7.72), (5.9, 8.9, 0.24), m_snow, rot=(0, -0.52, 0), parent=root)
+    add_box("SnowR", (2.6, 0, 7.72), (5.9, 8.9, 0.24), m_snow, rot=(0, 0.52, 0), parent=root)
+    add_box("Chimney", (2.4, -1.6, 8.2), (1.1, 1.1, 2.2), m_stone, parent=root)
+
+    for wx in [-2.4, 0.0, 2.4]:
+        add_box(f"Win_{wx}", (wx, 3.78, 5.3), (1.05, 0.14, 1.15), m_win, parent=root)
+        add_box(f"WinLow_{wx}", (wx, 3.65, 2.9), (1.05, 0.14, 1.15), m_win, parent=root)
+
+    export_glb("alpine_chalet.glb", ALPINE_DIR)
+
+
+def build_alpine_peak():
+    clear_scene()
+    m_rock = make_mat("PeakRock", (0.31, 0.36, 0.44, 1.0), 0.90)
+    m_snow = make_mat("PeakSnow", (0.78, 0.85, 0.93, 1.0), 0.90)
+    root = bpy.data.objects.new("AlpinePeakRoot", None)
+    bpy.context.collection.objects.link(root)
+
+    bpy.ops.mesh.primitive_cone_add(vertices=7, radius1=24.0, radius2=2.5, depth=42.0, location=(0, 0, 21.0))
+    base = bpy.context.active_object
+    assign_mat(base, m_rock)
+    base.parent = root
+
+    bpy.ops.mesh.primitive_cone_add(vertices=7, radius1=11.5, radius2=0.8, depth=18.5, location=(0, 0, 33.0), rotation=(0, 0, 0.22))
+    cap = bpy.context.active_object
+    assign_mat(cap, m_snow)
+    cap.parent = root
+
+    bpy.ops.mesh.primitive_cone_add(vertices=6, radius1=14.0, radius2=1.8, depth=26.0, location=(14.0, -4.0, 13.0))
+    spur = bpy.context.active_object
+    assign_mat(spur, m_rock)
+    spur.parent = root
+
+    export_glb("alpine_peak.glb", ALPINE_DIR)
+
+
+def build_alpine_lift_station():
+    clear_scene()
+    m_stone = make_mat("StationStone", (0.39, 0.43, 0.48, 1.0), 0.88)
+    m_wood = make_mat("StationTimber", (0.48, 0.33, 0.22, 1.0), 0.86)
+    m_roof = make_mat("StationRoof", (0.64, 0.29, 0.23, 1.0), 0.85)
+    root = bpy.data.objects.new("LiftStationRoot", None)
+    bpy.context.collection.objects.link(root)
+    add_box("Base", (0, 0, 2.2), (5.2, 5.2, 4.4), m_stone, parent=root)
+    add_box("TimberTop", (0, 0, 5.2), (4.8, 4.8, 1.8), m_wood, parent=root)
+    add_box("RoofL", (-1.4, 0, 6.6), (3.4, 5.6, 0.35), m_roof, rot=(0, -0.45, 0), parent=root)
+    add_box("RoofR", (1.4, 0, 6.6), (3.4, 5.6, 0.35), m_roof, rot=(0, 0.45, 0), parent=root)
+    export_glb("alpine_lift_station.glb", ALPINE_DIR)
+
+
 if __name__ == "__main__":
     build_alpine_vip()
     build_skier()
     build_gondola()
     build_echo_horn()
     build_cheese_wheel()
+    build_alpine_chalet()
+    build_alpine_peak()
+    build_alpine_lift_station()
     print("=== ALL ALPINE BLENDER ASSETS EXPORTED ===")

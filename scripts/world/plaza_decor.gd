@@ -846,7 +846,7 @@ func _build_street_furniture_and_lamps() -> void:
 		_add_box(self, col_root, hp + Vector3(0.0, 0.34, 0.0), Vector3(0.32, 0.68, 0.32), m_hydrant)
 		_add_box(self, null, hp + Vector3(0.0, 0.64, 0.0), Vector3(0.40, 0.12, 0.40), m_hydrant, Vector3.ZERO, false, false)
 
-	for tp: Vector3 in [Vector3(-10.2, 0.0, -4.5), Vector3(-31.0, 0.0, 2.8), Vector3(22.8, 0.0, -7.2)]:
+	for tp: Vector3 in [Vector3(-31.0, 0.0, 2.8), Vector3(22.8, 0.0, -7.2)]:
 		ObstacleRegistry.register_circle(tp, 0.72, "trash")
 		_add_box(self, col_root, tp + Vector3(0.0, 0.40, 0.0), Vector3(0.46, 0.80, 0.46), m_iron)
 
@@ -898,10 +898,6 @@ func _build_flower_beds_multimesh() -> void:
 				continue
 			var y: float = 1.48 if (ix < -29 and iz > 27) else 0.23
 			pts.append(Vector3(float(ix) + fmod(absf(float(iz * 3)), 1.4), y + 0.14, float(iz) + fmod(absf(float(ix * 5)), 1.4)))
-
-	for pp: Vector3 in [Vector3(-9.5, 0.0, -9.5), Vector3(10.5, 0.0, -1.5), Vector3(-9.5, 0.0, 3.5), Vector3(9.5, 0.0, 5.2)]:
-		for k: int in range(4):
-			pts.append(pp + Vector3(-0.6 + float(k) * 0.4, 0.72, 0.0))
 
 	var m_coral := _flat_mat("mm_fl_coral", Color.html("#D95E52"), 0.80)
 	var m_gold := _flat_mat("mm_fl_gold", Color.html("#E3B746"), 0.80)
@@ -1227,17 +1223,17 @@ func _build_slapstick_hazards() -> void:
 	_glint_pivot = Node3D.new()
 	_glint_pivot.position = _glint_origin
 	add_child(_glint_pivot)
-	var m_glint := _flat_mat("wedding_glint_beam", Color(1.0, 0.93, 0.52, 0.34), 0.25, Color.html("#F5C542"), 0.85)
+	var m_glint := _flat_mat("wedding_glint_beam", Color(1.0, 0.93, 0.52, 0.14), 0.25, Color.html("#F5C542"), 0.45)
 	m_glint.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m_glint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_glint_beam_mesh = MeshInstance3D.new()
 	var gm := CylinderMesh.new()
-	gm.top_radius = 0.08
-	gm.bottom_radius = 0.65
-	gm.height = 7.2
+	gm.top_radius = 0.04
+	gm.bottom_radius = 0.28
+	gm.height = 5.5
 	_glint_beam_mesh.mesh = gm
 	_glint_beam_mesh.material_override = m_glint
-	_glint_beam_mesh.position = Vector3(0.0, 0.25, 3.6)
+	_glint_beam_mesh.position = Vector3(0.0, 0.25, 2.8)
 	_glint_beam_mesh.rotation.x = deg_to_rad(90.0)
 	_glint_beam_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_glint_pivot.add_child(_glint_beam_mesh)
@@ -1247,11 +1243,20 @@ func _build_slapstick_hazards() -> void:
 	_wedding_balloon.position = _wedding_balloon_home
 	var b_mi := MeshInstance3D.new()
 	var bsm := SphereMesh.new()
-	bsm.radius = 0.48
-	bsm.height = 0.62
+	bsm.radius = 0.34
+	bsm.height = 0.58
 	b_mi.mesh = bsm
 	b_mi.material_override = _flat_mat("wedding_balloon_pink", Color.html("#F472B6"), 0.32)
 	_wedding_balloon.add_child(b_mi)
+	var str_mi := MeshInstance3D.new()
+	var str_m := CylinderMesh.new()
+	str_m.top_radius = 0.015
+	str_m.bottom_radius = 0.015
+	str_m.height = 1.65
+	str_mi.mesh = str_m
+	str_mi.material_override = _flat_mat("balloon_string", Color.html("#F5EFE6"), 0.85)
+	str_mi.position = Vector3(0.0, -0.95, 0.0)
+	_wedding_balloon.add_child(str_mi)
 	add_child(_wedding_balloon)
 
 
@@ -1578,7 +1583,6 @@ func _build_aerial_hurdles_and_story_props() -> void:
 		[SIGNPOST_SCENE, Vector3(-12.5, 0.0, -7.8), 24.0, 0.75, "signpost"],
 		[WANTED_BOARD_SCENE, Vector3(11.6, 0.0, -6.5), -35.0, 0.90, "wanted_board"],
 		[BIRDHOUSE_SCENE, Vector3(-19.2, 0.22, 21.6), 18.0, 0.65, "birdhouse"],
-		[SPILLED_POT_SCENE, Vector3(-41.8, 0.0, 3.6), 45.0, 0.0, ""],
 	]
 	for ps: Array in prop_specs:
 		var sc_res: PackedScene = ps[0] as PackedScene

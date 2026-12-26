@@ -177,6 +177,7 @@ var _hud_layer: CanvasLayer = null
 var _objective_hud: ObjectiveHUD = null
 var _hud_bar: PanelContainer = null
 var _hud_lbl: Label = null
+var _banner_pill: PanelContainer = null
 var _banner_lbl: Label = null
 var _banner_timer: float = 0.0
 var _menu_panel: PanelContainer = null
@@ -542,13 +543,6 @@ func _build_zone_1_departure_hall() -> void:
 		_box(bag, null, Vector3(0.22, 0.0, 0.0), Vector3(0.07, 0.58, 0.48), m_strap, Vector3.ZERO, false)
 		car_root.add_child(bag)
 		_carousel_belt_items.append(bag)
-	var car_lbl := Label3D.new()
-	car_lbl.text = "ROGUE SUITCASE"
-	car_lbl.position = Vector3(0.0, 2.3, 0.0)
-	car_lbl.font_size = 24
-	car_lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	car_lbl.modulate = Color.html("#F5C542")
-	car_root.add_child(car_lbl)
 
 
 func _build_zone_2_security_plaza() -> void:
@@ -762,12 +756,13 @@ func _build_zone_4_tarmac_apron() -> void:
 			var tug_inst: Node3D = tug_sc.instantiate() as Node3D
 			_tug_follow.add_child(tug_inst)
 			# Standing Baggage Handler directly BEHIND the trolley handle, facing forward (-Z) along travel!
-			var h_sc: PackedScene = load(TRAVELER_PATH) as PackedScene if ResourceLoader.exists(TRAVELER_PATH) else null
+			var h_sc: PackedScene = COMMUTER_GLB
 			if h_sc != null:
 				var handler: Node3D = h_sc.instantiate() as Node3D
 				handler.name = "BaggageTrolleyHandler"
 				handler.position = Vector3(0.0, 0.0, 1.35)
 				handler.rotation = Vector3.ZERO
+				NpcWardrobe.apply_citizen_outfit(handler, "world_02", false, "sun", 4)
 				_tug_follow.add_child(handler)
 			_box(_tug_follow, null, Vector3(0.0, 1.05, 0.92), Vector3(0.95, 0.08, 0.08), _mat(Color.html("#1F2937"), 0.55, 0.5), Vector3.ZERO, false)
 
@@ -805,11 +800,15 @@ func _build_scenic_airport_panorama_and_interior() -> void:
 	var atc := Node3D.new()
 	atc.name = "AirTrafficControlTower"
 	atc.position = Vector3(48.0, 0.0, -48.0)
-	_box(atc, null, Vector3(0.0, 9.0, 0.0), Vector3(4.2, 18.0, 4.2), _mat(Color.html("#E6E0D2"), 0.85), Vector3.ZERO, false)
-	_box(atc, null, Vector3(0.0, 19.2, 0.0), Vector3(7.4, 3.0, 7.4), m_navy, Vector3.ZERO, false)
-	_box(atc, null, Vector3(0.0, 21.0, 0.0), Vector3(7.8, 0.45, 7.8), m_teal, Vector3.ZERO, false)
+	var atc_path: String = "res://assets/models/airport/atc_tower.glb"
+	if ResourceLoader.exists(atc_path):
+		var atc_sc: PackedScene = load(atc_path) as PackedScene
+		if atc_sc != null:
+			atc.add_child(atc_sc.instantiate() as Node3D)
+	else:
+		_box(atc, null, Vector3(0.0, 9.0, 0.0), Vector3(4.2, 18.0, 4.2), _mat(Color.html("#E6E0D2"), 0.85), Vector3.ZERO, false)
 	_atc_radar = Node3D.new()
-	_atc_radar.position = Vector3(0.0, 22.6, 0.0)
+	_atc_radar.position = Vector3(0.0, 27.4, 0.0)
 	_box(_atc_radar, null, Vector3.ZERO, Vector3(4.8, 0.65, 0.45), _mat(Color.html("#F5C542"), 0.45, 0.45), Vector3.ZERO, false)
 	atc.add_child(_atc_radar)
 	add_child(atc)
@@ -931,12 +930,19 @@ func _build_wind_ribbons_and_sky_rings() -> void:
 
 
 func _build_baguette_fanatic_and_cover() -> void:
-	# 1) Make 4 carousel suitcases tall oversized Layer 1 stealth cover blockers!
+	# 1) Make 4 carousel suitcases tall oversized Layer 1 stealth cover blockers using beveled GLB!
+	var suit_path: String = "res://assets/models/airport/stylized_suitcase.glb"
+	var suit_sc: PackedScene = load(suit_path) as PackedScene if ResourceLoader.exists(suit_path) else null
 	var tall_mat := _mat(Color.html("#D97706"), 0.36, 0.14)
 	for bi: int in range(_carousel_belt_items.size()):
 		if bi % 3 == 0:
 			var bag: Node3D = _carousel_belt_items[bi]
-			_box(bag, null, Vector3(0.0, 0.52, 0.0), Vector3(1.12, 1.55, 0.72), tall_mat, Vector3.ZERO, false)
+			if suit_sc != null:
+				var s_inst: Node3D = suit_sc.instantiate() as Node3D
+				s_inst.scale = Vector3(1.35, 2.25, 1.35)
+				bag.add_child(s_inst)
+			else:
+				_box(bag, null, Vector3(0.0, 0.52, 0.0), Vector3(1.12, 1.55, 0.72), tall_mat, Vector3.ZERO, false)
 			var cover_body := StaticBody3D.new()
 			cover_body.name = "TallSuitcaseCover_%d" % bi
 			cover_body.collision_layer = 1
@@ -950,16 +956,16 @@ func _build_baguette_fanatic_and_cover() -> void:
 			bag.add_child(cover_body)
 			_tall_cover_bodies.append(cover_body)
 
-	# 2) Dark rubber-flap tunnel arch on the carousel (teleport gag -> luggage_tag sticker!)
-	var m_flap := _mat(Color.html("#111827"), 0.90)
-	_box(self, null, _rubber_flap_pos + Vector3(0.0, 0.55, 0.0), Vector3(2.2, 1.9, 0.55), m_flap, Vector3.ZERO, false)
-	var fl_lbl := Label3D.new()
-	fl_lbl.text = "BAGGAGE TUNNEL"
-	fl_lbl.position = _rubber_flap_pos + Vector3(0.0, 1.85, 0.0)
-	fl_lbl.font_size = 18
-	fl_lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	fl_lbl.modulate = Color.html("#F5C542")
-	add_child(fl_lbl)
+	# 2) Curved hooded rubber-flap tunnel arch on the carousel (teleport gag -> luggage_tag sticker!)
+	var hood_path: String = "res://assets/models/airport/carousel_hood_tunnel.glb"
+	if ResourceLoader.exists(hood_path):
+		var h_sc: PackedScene = load(hood_path) as PackedScene
+		if h_sc != null:
+			var h_inst: Node3D = h_sc.instantiate() as Node3D
+			h_inst.position = _rubber_flap_pos
+			add_child(h_inst)
+	else:
+		_box(self, null, _rubber_flap_pos + Vector3(0.0, 0.55, 0.0), Vector3(2.2, 1.9, 0.55), _mat(Color.html("#111827"), 0.90), Vector3.ZERO, false)
 
 	# 3) Enthusiastic Baguette Tourist waving a golden baguette beside the carousel
 	_tourist_fanatic_node = TOURIST_GLB.instantiate() as Node3D
@@ -969,13 +975,6 @@ func _build_baguette_fanatic_and_cover() -> void:
 	add_child(_tourist_fanatic_node)
 	var bag_mi := _box(_tourist_fanatic_node, null, Vector3(0.42, 1.38, 0.34), Vector3(0.18, 0.16, 1.15), _mat(Color.html("#E59A38"), 0.72), Vector3(18.0, 0.0, 0.0), false)
 	bag_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var t_lbl := Label3D.new()
-	t_lbl.text = "FREE CRUMBS!"
-	t_lbl.position = Vector3(0.0, 2.35, 0.0)
-	t_lbl.font_size = 20
-	t_lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	t_lbl.modulate = Color.html("#FBBF24")
-	_tourist_fanatic_node.add_child(t_lbl)
 
 	# Soft warm circular ground Snack Radar (radius = 5.5m)
 	var r_mesh := CylinderMesh.new()
@@ -1009,16 +1008,17 @@ func is_skylight_bypass_clear() -> bool:
 
 
 func _build_pillow_mountain_and_vip_case() -> void:
-	# Neat wooden "LOST & FOUND" bin beside carousel; oversized pillow mound stays stowed (hidden) until finale!
+	# Neat waist-high slatted baggage rack beside carousel; oversized pillow mound stays stowed (hidden) until finale!
 	var bin_pos: Vector3 = _carousel_center + Vector3(-7.5, 0.0, 3.6)
-	_box(self, null, bin_pos + Vector3(0.0, 0.52, 0.0), Vector3(2.4, 1.04, 1.6), _mat(Color.html("#7C5438"), 0.88), Vector3.ZERO, false)
-	var bin_lbl := Label3D.new()
-	bin_lbl.text = "LOST & FOUND"
-	bin_lbl.position = bin_pos + Vector3(0.0, 1.35, 0.0)
-	bin_lbl.font_size = 20
-	bin_lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	bin_lbl.modulate = Color.html("#F5C542")
-	add_child(bin_lbl)
+	var rack_path: String = "res://assets/models/airport/slatted_baggage_rack.glb"
+	if ResourceLoader.exists(rack_path):
+		var r_sc: PackedScene = load(rack_path) as PackedScene
+		if r_sc != null:
+			var r_inst: Node3D = r_sc.instantiate() as Node3D
+			r_inst.position = bin_pos
+			add_child(r_inst)
+	else:
+		_box(self, null, bin_pos + Vector3(0.0, 0.45, 0.0), Vector3(2.1, 0.90, 1.1), _mat(Color.html("#7C5438"), 0.88), Vector3.ZERO, false)
 
 	_pillow_mound = Node3D.new()
 	_pillow_mound.name = "LostAndFoundPillowMountain"
@@ -1104,9 +1104,7 @@ func _spawn_airport_cast() -> void:
 	_citizens.append({"node": _captain_node, "bubble": _captain_bubble, "briefed": false, "role": "captain", "hop": 0})
 
 	# 2) 29 Passengers (>= 1.50m spacing, StandingSlotRegistry validated -> total 32 with Captain + 2 Officers!)
-	var trav_sc: PackedScene = load(TRAVELER_PATH) as PackedScene if ResourceLoader.exists(TRAVELER_PATH) else COMMUTER_GLB
-	var capt_sc: PackedScene = load(CAPTAIN_PATH) as PackedScene if ResourceLoader.exists(CAPTAIN_PATH) else trav_sc
-	var pool: Array[PackedScene] = [trav_sc, capt_sc, OFFICER_GLB, trav_sc]
+	var pool: Array[PackedScene] = [COMMUTER_GLB, TOURIST_GLB, JOURNALIST_GLB, GRANDMA_GLB, WAITER_GLB, BAKER_GLB]
 	var spots: Array[Vector3] = [
 		Vector3(-19.5, 0.0, -10.0), Vector3(-16.5, 0.0, -10.0), Vector3(-13.5, 0.0, -10.0), Vector3(-10.5, 0.0, -10.0),
 		Vector3(-19.5, 0.0, -6.5),  Vector3(-16.5, 0.0, -6.5),  Vector3(-13.5, 0.0, -6.5),  Vector3(-10.5, 0.0, -6.5),
@@ -1126,6 +1124,7 @@ func _spawn_airport_cast() -> void:
 		n.position = spots[i]
 		n.rotation.y = randf() * TAU
 		add_child(n)
+		NpcWardrobe.apply_citizen_outfit(n, "world_02", false, "sun", i)
 		StandingSlotRegistry.register_slot("airport_slot_%d" % i, spots[i], Vector3.FORWARD, "terminal")
 		life_ctrl.register_agent(n, [spots[i], spots[i] + Vector3(1.5, 0.0, 0.6), spots[i] + Vector3(-1.2, 0.0, 1.2)], "passenger")
 		var bub: ComicBubble3D = BUBBLE_SCENE.instantiate() as ComicBubble3D
@@ -1228,17 +1227,30 @@ func _build_hud_and_overlays() -> void:
 	menu_btn.pressed.connect(func() -> void: _toggle_pause_menu())
 	hb.add_child(menu_btn)
 
+	_banner_pill = PanelContainer.new()
+	_banner_pill.name = "LevelTwistBannerPill"
+	_banner_pill.anchor_left = 0.5
+	_banner_pill.anchor_right = 0.5
+	_banner_pill.offset_left = -360.0
+	_banner_pill.offset_right = 360.0
+	_banner_pill.offset_top = 92.0
+	_banner_pill.offset_bottom = 132.0
+	_banner_pill.visible = false
+	var pill_sb := StyleBoxFlat.new()
+	pill_sb.bg_color = Color.html("#141E2ECC")
+	pill_sb.set_corner_radius_all(12)
+	pill_sb.content_margin_left = 14.0
+	pill_sb.content_margin_right = 14.0
+	pill_sb.content_margin_top = 8.0
+	pill_sb.content_margin_bottom = 8.0
+	_banner_pill.add_theme_stylebox_override("panel", pill_sb)
+	_hud_layer.add_child(_banner_pill)
+
 	_banner_lbl = Label.new()
-	_banner_lbl.anchor_left = 0.5
-	_banner_lbl.anchor_right = 0.5
-	_banner_lbl.offset_left = -360.0
-	_banner_lbl.offset_right = 360.0
-	_banner_lbl.offset_top = 96.0
-	_banner_lbl.offset_bottom = 128.0
 	_banner_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_banner_lbl.add_theme_font_size_override("font_size", 18)
+	_banner_lbl.add_theme_font_size_override("font_size", 17)
 	_banner_lbl.add_theme_color_override("font_color", Color.html("#F5C542"))
-	_hud_layer.add_child(_banner_lbl)
+	_banner_pill.add_child(_banner_lbl)
 
 	var psb := StyleBoxFlat.new()
 	psb.bg_color = Color(0.094, 0.141, 0.212, 0.96)
@@ -1453,8 +1465,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _show_banner(txt: String, dur: float = 2.6) -> void:
 	if _banner_lbl != null:
 		_banner_lbl.text = txt
-		_banner_lbl.visible = true
-		_banner_timer = dur
+	if _banner_pill != null:
+		_banner_pill.visible = true
+	_banner_timer = dur
 
 
 func _add_points(category: String, pts: int, panic_add: int) -> void:
@@ -2215,10 +2228,10 @@ func _process(delta: float) -> void:
 			if _pigeon.global_position.distance_to(rp) < 2.5 and _pigeon.letters_held < 3 and _pouch_pause_timer <= 0.0:
 				_pigeon.set_letters(3)
 
-	if _banner_timer > 0.0 and _banner_lbl != null:
+	if _banner_timer > 0.0 and _banner_pill != null:
 		_banner_timer -= dt
 		if _banner_timer <= 0.0:
-			_banner_lbl.visible = false
+			_banner_pill.visible = false
 
 	if _hud_lbl != null:
 		var wind_tag: String = "CALM" if _wind_state == WindState.CALM else ("WARN!" if _wind_state == WindState.WARNING else "GUST!")

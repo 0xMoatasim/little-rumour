@@ -241,8 +241,8 @@ def build_traveler():
 
 def build_jet_airliner():
     clear_scene()
-    m_white = make_mat("JetWhite", (0.97, 0.98, 0.99, 1.0), 0.26, 0.12)
-    m_coral = make_mat("JetCoral", (0.90, 0.36, 0.28, 1.0), 0.30, 0.10)
+    m_white = make_mat("JetWarmCream", (0.93, 0.91, 0.86, 1.0), 0.34, 0.08)
+    m_coral = make_mat("JetCoral", (0.87, 0.34, 0.27, 1.0), 0.34, 0.08)
     m_glass = make_mat("CockpitGlass", (0.12, 0.28, 0.42, 1.0), 0.14, 0.35)
     m_metal = make_mat("EngineMetal", (0.72, 0.76, 0.80, 1.0), 0.32, 0.65)
     m_tire = make_mat("TireDark", (0.10, 0.12, 0.15, 1.0), 0.88)
@@ -326,10 +326,88 @@ def build_metal_detector():
     export_glb("airport_metal_detector.glb", AIRPORT_DIR)
 
 
+def build_stylized_suitcase():
+    clear_scene()
+    m_body = make_mat("SuitcaseCoral", (0.85, 0.36, 0.29, 1.0), 0.38, 0.10)
+    m_strap = make_mat("SuitcaseCream", (0.95, 0.92, 0.84, 1.0), 0.78)
+    m_dark = make_mat("HandleNavy", (0.11, 0.16, 0.24, 1.0), 0.55, 0.30)
+    m_sticker = make_mat("StickerGold", (0.94, 0.76, 0.24, 1.0), 0.45)
+
+    root = bpy.data.objects.new("SuitcaseRoot", None)
+    bpy.context.collection.objects.link(root)
+
+    body = add_box("Body", (0, 0, 0.30), (0.84, 0.44, 0.54), m_body, parent=root)
+    bpy.context.view_layer.objects.active = body
+    bev = body.modifiers.new(name="Bevel", type="BEVEL")
+    bev.width = 0.07
+    bev.segments = 2
+
+    add_box("StrapL", (-0.22, 0, 0.30), (0.07, 0.46, 0.56), m_strap, parent=root)
+    add_box("StrapR", (0.22, 0, 0.30), (0.07, 0.46, 0.56), m_strap, parent=root)
+    add_box("Handle", (0, 0, 0.62), (0.30, 0.08, 0.10), m_dark, parent=root)
+    add_box("Sticker", (0.04, 0.23, 0.34), (0.16, 0.02, 0.12), m_sticker, rot=(0, 0.22, 0), parent=root)
+    export_glb("stylized_suitcase.glb", AIRPORT_DIR)
+
+
+def build_carousel_hood_tunnel():
+    clear_scene()
+    m_navy = make_mat("HoodNavy", (0.12, 0.18, 0.28, 1.0), 0.72)
+    m_gold = make_mat("HoodGold", (0.92, 0.74, 0.24, 1.0), 0.35, 0.55)
+    m_rubber = make_mat("RubberFlap", (0.08, 0.10, 0.14, 1.0), 0.90)
+
+    root = bpy.data.objects.new("HoodTunnelRoot", None)
+    bpy.context.collection.objects.link(root)
+
+    hood = add_cyl("HoodArch", (0, 0, 0.95), 1.05, 2.2, m_navy, rot=(math.pi * 0.5, 0, 0), segs=18, parent=root)
+    hood.scale = (1.0, 1.0, 0.95)
+    add_cyl("TrimFront", (0, 1.12, 0.95), 1.08, 0.14, m_gold, rot=(math.pi * 0.5, 0, 0), segs=18, parent=root)
+    for fi in range(5):
+        fx = -0.60 + fi * 0.30
+        add_box(f"Flap_{fi}", (fx, 1.08, 0.65), (0.24, 0.04, 0.92), m_rubber, parent=root)
+    export_glb("carousel_hood_tunnel.glb", AIRPORT_DIR)
+
+
+def build_slatted_baggage_rack():
+    clear_scene()
+    m_wood = make_mat("RackOak", (0.52, 0.36, 0.24, 1.0), 0.85)
+    m_brass = make_mat("RackBrass", (0.88, 0.70, 0.26, 1.0), 0.32, 0.72)
+
+    root = bpy.data.objects.new("BaggageRackRoot", None)
+    bpy.context.collection.objects.link(root)
+
+    for lx in [-0.95, 0.95]:
+        for lz in [-0.45, 0.45]:
+            add_cyl(f"Leg_{lx}_{lz}", (lx, lz, 0.42), 0.05, 0.84, m_brass, parent=root)
+    for sy in [0.24, 0.78]:
+        for sz in [-0.36, -0.12, 0.12, 0.36]:
+            add_box(f"Slat_{sy}_{sz}", (0, sz, sy), (2.05, 0.16, 0.06), m_wood, parent=root)
+    export_glb("slatted_baggage_rack.glb", AIRPORT_DIR)
+
+
+def build_atc_tower():
+    clear_scene()
+    m_cream = make_mat("AtcCream", (0.90, 0.88, 0.82, 1.0), 0.84)
+    m_teal = make_mat("AtcTeal", (0.16, 0.44, 0.54, 1.0), 0.82)
+    m_glass = make_mat("AtcGlass", (0.14, 0.30, 0.44, 1.0), 0.18, 0.35)
+
+    root = bpy.data.objects.new("AtcTowerRoot", None)
+    bpy.context.collection.objects.link(root)
+
+    add_cyl("Shaft", (0, 0, 12.0), 1.85, 24.0, m_cream, segs=12, parent=root)
+    add_cyl("Collar", (0, 0, 22.8), 2.55, 1.6, m_teal, segs=12, parent=root)
+    add_cyl("Cab", (0, 0, 25.0), 3.3, 2.8, m_glass, segs=12, parent=root)
+    add_cyl("Roof", (0, 0, 26.8), 3.6, 0.65, m_cream, segs=12, parent=root)
+    export_glb("atc_tower.glb", AIRPORT_DIR)
+
+
 if __name__ == "__main__":
     build_captain()
     build_traveler()
     build_jet_airliner()
     build_baggage_tug()
     build_metal_detector()
+    build_stylized_suitcase()
+    build_carousel_hood_tunnel()
+    build_slatted_baggage_rack()
+    build_atc_tower()
     print("=== ALL AIRPORT BLENDER ASSETS EXPORTED ===")

@@ -9,7 +9,7 @@ const HUB_NAMES: Dictionary = {
 	"world_01": {"stall": "OldTownCurioStall", "center": "BrassBirdOrreryDisplay", "sign": "CLOCKWORK & CURIOS"},
 	"world_02": {"stall": "AirportSouvenirBooth", "center": "DisplayJetlinerCenterpiece", "sign": "SKYLINE SOUVENIRS"},
 	"world_03": {"stall": "AlpineCraftStall", "center": "ChaletSnowGlobeDisplay", "sign": "ALPINE GLASS & CRAFTS"},
-	"world_04": {"stall": "HarborPearlStore", "center": "MidSizePearlDisplay", "sign": "OPEN PEARL STORE"},
+	"world_04": {"stall": "HarborPearlStore", "center": "MidSizePearlDisplay", "sign": "PEARL MARKET"},
 }
 
 var level_id: String = "world_04"
@@ -136,15 +136,20 @@ func _build_stall_and_centerpiece() -> void:
 		for pz: float in [-1.1, 1.1]:
 			_cyl(stall, Vector3(px, 1.45, pz), 0.11, 0.13, 2.9, wood_dark)
 
-	# Slanted open canopy roof + painted sign board
-	_box(stall, Vector3(0.0, 2.95, 0.0), Vector3(5.0, 0.22, 2.8), _mat(Color.html(awning_col), 0.85), Vector3(8.0, 0.0, 0.0))
+	# Slanted open canopy roof + painted sign board (clean striped awning for Level 1)
+	if level_id == "world_01":
+		for si: int in range(5):
+			var stripe_col: String = "#B84739" if si % 2 == 0 else "#EDE1CD"
+			_box(stall, Vector3(-2.0 + float(si) * 1.0, 2.95, 0.0), Vector3(1.0, 0.22, 2.8), _mat(Color.html(stripe_col), 0.85), Vector3(8.0, 0.0, 0.0))
+	else:
+		_box(stall, Vector3(0.0, 2.95, 0.0), Vector3(5.0, 0.22, 2.8), _mat(Color.html(awning_col), 0.85), Vector3(8.0, 0.0, 0.0))
 	_box(stall, Vector3(0.0, 2.66, 1.38), Vector3(3.4, 0.56, 0.14), wood_dark)
 	var sign_lbl := Label3D.new()
 	sign_lbl.text = str(info["sign"])
-	sign_lbl.font_size = 38
+	sign_lbl.font_size = 40
 	sign_lbl.modulate = Color.html("#FFE9A8")
 	sign_lbl.outline_modulate = Color.html("#152236")
-	sign_lbl.outline_size = 6
+	sign_lbl.outline_size = 7
 	sign_lbl.position = Vector3(0.0, 2.66, 1.48)
 	stall.add_child(sign_lbl)
 

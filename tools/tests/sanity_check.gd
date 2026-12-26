@@ -669,6 +669,7 @@ func _verify_wardrobe_hubs_and_atmosphere() -> void:
 		_assert(hub != null and hub.get_shopper_count() >= 4, "%s curiosity hub has >= 4 rotating shoppers" % lid)
 		if hub != null and hub.get_running_children_count() >= 3:
 			var kids: Array[Node3D] = hub.get_children_nodes()
+			_assert(kids[0].has_meta("unified_l1_glb") and bool(kids[0].get_meta("unified_l1_glb")), "%s running kids use unified Level 1 GLB rig" % lid)
 			var p0: Vector3 = kids[0].position
 			for _f2: int in range(12):
 				await process_frame
@@ -676,6 +677,13 @@ func _verify_wardrobe_hubs_and_atmosphere() -> void:
 			_assert(moved > 0.08, "%s running children displace actively (moved=%.2fm)" % [lid, moved])
 		else:
 			_assert(false, "%s has >= 3 running children" % lid)
+
+		if lid != "world_01":
+			var pill: Node = inst.find_child("LevelTwistBannerPill", true, false)
+			_assert(pill != null, "%s has dark-navy LevelTwistBannerPill" % lid)
+		if lid == "world_03":
+			var cheese: Node3D = inst.find_child("GiantCheeseWheelStand", true, false) as Node3D
+			_assert(cheese != null and cheese.position.y <= 0.1, "world_03 GiantCheeseWheelStand is grounded (y=%.2f)" % (cheese.position.y if cheese != null else -1.0))
 
 		var atm: DynamicAtmosphereDirector = inst.find_child("DynamicAtmosphereDirector", true, false) as DynamicAtmosphereDirector
 		if atm != null:

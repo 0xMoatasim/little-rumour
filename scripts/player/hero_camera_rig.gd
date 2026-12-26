@@ -83,6 +83,7 @@ func _ready() -> void:
 	_camera.current = true
 
 	if target_pigeon != null:
+		_spring_arm.add_excluded_object(target_pigeon.get_rid())
 		_yaw_rad = target_pigeon.rotation.y
 		_camera_pivot.rotation.y = _yaw_rad
 		_smoothed_anchor = target_pigeon.global_position

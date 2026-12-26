@@ -88,7 +88,7 @@ var _gondola_switch_pos: Vector3 = Vector3(0.0, 8.2, -32.0)
 var _gondola_triggered: bool = false
 var _gondola_boost_timer: float = 0.0
 
-var _cheese_stand_pos: Vector3 = Vector3(-18.0, 1.8, 12.0)
+var _cheese_stand_pos: Vector3 = Vector3(-18.0, 0.0, 12.0)
 var _cheese_follow: PathFollow3D = null
 var _cheese_wheel_node: Node3D = null
 var _cheese_rolling: bool = false
@@ -129,6 +129,7 @@ var _alpine_clouds: Array[Node3D] = []
 var _paraglider_node: Node3D = null
 
 var _hud_layer: CanvasLayer = null
+var _banner_pill: PanelContainer = null
 var _banner_lbl: Label = null
 var _banner_timer: float = 0.0
 var _menu_panel: PanelContainer = null
@@ -329,19 +330,21 @@ func _build_terrain_and_spruce_pines() -> void:
 	col_root.collision_layer = 3
 	add_child(col_root)
 
-	# Soft cool-blue snow (#CEDEEF) — ZERO pure #FFFFFF glare!
-	var m_snow := _mat(Color.html("#B6CBE0"), 0.90)
-	var m_snow_shade := _mat(Color.html("#8EA8C4"), 0.90)
+	# Soft cool-blue snow (#CBDDF0) — ZERO pure #FFFFFF glare, ZERO giant Minecraft blue boxes!
+	var m_snow := _mat(Color.html("#C2D6EA"), 0.90)
+	var m_stone := _mat(Color.html("#6E737B"), 0.88)
 	var m_cobble := _mat(Color.html("#8C8275"), 0.88)
 
 	_box(self, col_root, Vector3(0.0, -0.3, 0.0), Vector3(145.0, 0.6, 115.0), m_snow)
-	_box(self, null, Vector3(-4.0, 0.02, 16.0), Vector3(48.0, 0.05, 34.0), m_cobble, Vector3.ZERO, false)
+	_box(self, null, Vector3(-4.0, 0.02, 16.0), Vector3(52.0, 0.05, 36.0), m_cobble, Vector3.ZERO, false)
+	# Gentle sloped snow hillsides & winding cobblestone ramps (zero flat vertical cube walls!)
+	_box(self, col_root, Vector3(12.0, 1.2, -6.0), Vector3(46.0, 2.4, 24.0), m_snow, Vector3(10.0, 0.0, 0.0))
+	_box(self, null, Vector3(12.0, 1.55, 2.5), Vector3(14.0, 0.14, 16.0), m_cobble, Vector3(10.0, 0.0, 0.0), false)
+	_box(self, col_root, Vector3(0.0, 2.6, -34.0), Vector3(56.0, 5.2, 24.0), m_snow, Vector3(12.0, 0.0, 0.0))
+	_box(self, null, Vector3(0.0, 4.9, -34.0), Vector3(44.0, 0.18, 14.0), m_cobble, Vector3.ZERO, false)
+	_box(self, null, Vector3(12.0, 0.55, 5.8), Vector3(46.0, 1.1, 1.2), m_stone, Vector3.ZERO, false)
 	# Cobblestone ramp strip guiding Mayor toward Hot-Spring Spa Terrace
 	_box(self, null, Vector3(-20.0, 0.02, -6.0), Vector3(10.0, 0.05, 30.0), m_cobble, Vector3(0.0, 32.0, 0.0), false)
-	_box(self, col_root, Vector3(12.0, 1.75, -4.0), Vector3(48.0, 3.5, 22.0), m_snow_shade)
-	_box(self, null, Vector3(12.0, 3.52, -4.0), Vector3(42.0, 0.06, 16.0), m_cobble, Vector3.ZERO, false)
-	_box(self, col_root, Vector3(0.0, 3.75, -34.0), Vector3(52.0, 7.5, 20.0), m_snow_shade)
-	_box(self, null, Vector3(0.0, 7.52, -34.0), Vector3(44.0, 0.06, 14.0), m_cobble, Vector3.ZERO, false)
 
 	var pine_spots: Array[Vector3] = []
 	for ix: int in range(-64, 68, 12):
@@ -374,42 +377,56 @@ func _build_chalet(pos: Vector3, sz: Vector3, roof_hex: String) -> void:
 	var col_root := StaticBody3D.new()
 	col_root.collision_layer = 3
 	add_child(col_root)
-	var m_wood := _mat(Color.html("#7B5438"), 0.87)
-	var m_plaster := _mat(Color.html("#E6DAC6"), 0.87)
-	var m_roof := _mat(Color.html(roof_hex), 0.85)
-	var m_snow_cap := _mat(Color.html("#CEDEEF"), 0.90)
-	_box(self, col_root, pos + Vector3(0.0, sz.y * 0.25, 0.0), Vector3(sz.x, sz.y * 0.5, sz.z), m_wood)
-	_box(self, col_root, pos + Vector3(0.0, sz.y * 0.72, 0.0), Vector3(sz.x * 1.04, sz.y * 0.45, sz.z * 1.04), m_plaster)
-	_box(self, null, pos + Vector3(0.0, sz.y + 0.9, 0.0), Vector3(sz.x * 1.24, 1.8, sz.z * 1.24), m_roof, Vector3.ZERO, false)
-	_perch_spots.append(pos + Vector3(0.0, sz.y + 2.0, 0.0))
+	var cs := CollisionShape3D.new()
+	var bs := BoxShape3D.new()
+	bs.size = Vector3(sz.x, sz.y, sz.z)
+	cs.shape = bs
+	cs.position = pos + Vector3(0.0, sz.y * 0.5, 0.0)
+	col_root.add_child(cs)
+
+	var chalet_path: String = "res://assets/models/alpine/alpine_chalet.glb"
+	if ResourceLoader.exists(chalet_path):
+		var csc: PackedScene = load(chalet_path) as PackedScene
+		if csc != null:
+			var inst: Node3D = csc.instantiate() as Node3D
+			inst.position = pos
+			inst.scale = Vector3(sz.x / 9.2, sz.y / 7.2, sz.z / 7.6)
+			add_child(inst)
+	else:
+		_box(self, null, pos + Vector3(0.0, sz.y * 0.5, 0.0), sz, _mat(Color.html(roof_hex), 0.85), Vector3.ZERO, false)
+	_perch_spots.append(pos + Vector3(0.0, sz.y + 1.4, 0.0))
 
 	# HAZARD: Soft overhanging rooftop snow-puff drift (applies snow_puff 3.0s)
-	var drift_pos: Vector3 = pos + Vector3(0.0, sz.y + 1.85, sz.z * 0.56)
-	_box(self, null, drift_pos, Vector3(sz.x * 1.15, 0.46, 1.1), m_snow_cap, Vector3.ZERO, false)
+	var drift_pos: Vector3 = pos + Vector3(0.0, sz.y + 1.1, sz.z * 0.52)
 	_snow_drifts.append({"pos": drift_pos, "radius": maxf(2.4, sz.x * 0.48)})
 
-	# HAZARD: Chimney Thermal Updraft (+6.5 m/s vertical lift + insta-melt cure!)
-	var chim_pos: Vector3 = pos + Vector3(sz.x * 0.28, sz.y + 2.35, -sz.z * 0.16)
-	_box(self, null, chim_pos, Vector3(1.15, 1.8, 1.15), _mat(Color.html("#4E5D6C"), 0.86), Vector3.ZERO, false)
-	_chimney_positions.append(chim_pos + Vector3(0.0, 0.9, 0.0))
-	var m_steam := _mat(Color(0.92, 0.95, 1.0, 0.36), 0.92, 0.0, Color.BLACK, 0.0, 0.36)
-	for pi: int in range(4):
-		var smi := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 0.65
-		sm.height = 0.85
-		smi.mesh = sm
-		smi.material_override = m_steam
-		smi.position = chim_pos + Vector3(0.0, 1.2 + float(pi) * 1.8, 0.0)
-		smi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(smi)
-		_chimney_steam_puffs.append({"node": smi, "base": chim_pos + Vector3(0.0, 1.1, 0.0), "phase": float(pi) * 0.25})
+	# HAZARD: Chimney Thermal Updraft (+6.5 m/s vertical lift + insta-melt cure!) — cap at 3 active thermals
+	if _chimney_positions.size() < 3:
+		var chim_pos: Vector3 = pos + Vector3(sz.x * 0.26, sz.y + 1.4, -sz.z * 0.18)
+		_chimney_positions.append(chim_pos + Vector3(0.0, 0.9, 0.0))
+		var m_steam := _mat(Color(0.92, 0.95, 1.0, 0.36), 0.92, 0.0, Color.BLACK, 0.0, 0.36)
+		for pi: int in range(4):
+			var smi := MeshInstance3D.new()
+			var sm := SphereMesh.new()
+			sm.radius = 0.65
+			sm.height = 0.85
+			smi.mesh = sm
+			smi.material_override = m_steam
+			smi.position = chim_pos + Vector3(0.0, 1.2 + float(pi) * 1.8, 0.0)
+			smi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(smi)
+			_chimney_steam_puffs.append({"node": smi, "base": chim_pos + Vector3(0.0, 1.1, 0.0), "phase": float(pi) * 0.25})
 
 
 func _build_zone_1_lower_chalet_square() -> void:
 	_build_chalet(Vector3(-28.0, 0.0, 26.0), Vector3(11.0, 7.2, 8.2), "#A84A3A")
-	_build_chalet(Vector3(16.0, 0.0, 26.0), Vector3(10.5, 6.8, 8.2), "#4E5D6C")
+	_build_chalet(Vector3(19.0, 0.0, 26.0), Vector3(10.5, 6.8, 8.2), "#4E5D6C")
 	_build_chalet(Vector3(-28.0, 0.0, 6.0), Vector3(9.8, 6.4, 7.6), "#4E5D6C")
+	_build_chalet(Vector3(28.0, 0.0, 12.0), Vector3(9.6, 6.4, 7.6), "#A84A3A")
+	_build_chalet(Vector3(-34.0, 0.0, -10.0), Vector3(9.4, 6.2, 7.4), "#A84A3A")
+	_build_chalet(Vector3(34.0, 2.0, -10.0), Vector3(9.6, 6.4, 7.4), "#4E5D6C")
+	_build_chalet(Vector3(-22.0, 4.2, -36.0), Vector3(9.2, 6.2, 7.2), "#4E5D6C")
+	_build_chalet(Vector3(22.0, 4.2, -36.0), Vector3(9.2, 6.2, 7.2), "#A84A3A")
 
 	var col_k := StaticBody3D.new()
 	col_k.collision_layer = 3
@@ -417,29 +434,24 @@ func _build_zone_1_lower_chalet_square() -> void:
 	_box(self, col_k, Vector3(-4.0, 1.6, 16.0), Vector3(2.8, 3.2, 2.8), _mat(Color.html("#7B5438"), 0.86))
 	_box(self, null, Vector3(-4.0, 3.5, 16.0), Vector3(3.4, 0.65, 3.4), _mat(Color.html("#A84A3A"), 0.85), Vector3.ZERO, false)
 	_refill_points.append(Vector3(-4.0, 3.8, 16.0))
-	_refill_points.append(Vector3(-18.0, 2.2, 12.0))
+	_refill_points.append(Vector3(-18.0, 1.4, 12.0))
 
+	# Grounded Cheese-Wheel Stand & solid cobblestone chute flush on slope
 	var stand := Node3D.new()
 	stand.name = "GiantCheeseWheelStand"
 	stand.position = _cheese_stand_pos
 	add_child(stand)
 	_stunt_nodes.append(stand)
-	_box(stand, null, Vector3(0.0, -0.9, 0.0), Vector3(3.4, 1.8, 2.6), _mat(Color.html("#7B5438"), 0.86), Vector3.ZERO, false)
-	var clbl := Label3D.new()
-	clbl.text = "CHEESE STAND"
-	clbl.position = Vector3(0.0, 2.4, 0.0)
-	clbl.font_size = 24
-	clbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	clbl.modulate = Color.html("#F5C542")
-	stand.add_child(clbl)
+	_box(stand, null, Vector3(0.0, 0.55, 0.0), Vector3(3.2, 1.1, 2.4), _mat(Color.html("#7B5438"), 0.86), Vector3.ZERO, false)
+	_box(stand, null, Vector3(16.0, 0.22, 1.5), Vector3(32.0, 0.44, 2.6), _mat(Color.html("#8C8275"), 0.88), Vector3.ZERO, false)
 
 	var cpath := Path3D.new()
 	cpath.name = "CheeseWheelRampPath"
 	var cc := Curve3D.new()
-	cc.add_point(_cheese_stand_pos)
+	cc.add_point(_cheese_stand_pos + Vector3(0.0, 0.9, 0.0))
 	cc.add_point(Vector3(-10.0, 0.9, 12.0))
-	cc.add_point(Vector3(6.0, 0.9, 14.0))
-	cc.add_point(Vector3(14.0, 0.9, 16.0))
+	cc.add_point(Vector3(6.0, 0.9, 13.5))
+	cc.add_point(Vector3(14.0, 0.9, 15.0))
 	cpath.curve = cc
 	add_child(cpath)
 	_cheese_follow = PathFollow3D.new()
@@ -469,13 +481,6 @@ func _build_zone_2_mid_slope_promenade() -> void:
 		var hsc: PackedScene = load(HORN_PATH) as PackedScene
 		if hsc != null:
 			horn_root.add_child(hsc.instantiate() as Node3D)
-	var h_lbl := Label3D.new()
-	h_lbl.text = "ECHO HORN"
-	h_lbl.position = Vector3(0.0, 3.4, 0.0)
-	h_lbl.font_size = 24
-	h_lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	h_lbl.modulate = Color.html("#F5C542")
-	horn_root.add_child(h_lbl)
 
 	var wm := TorusMesh.new()
 	wm.inner_radius = 1.6
@@ -496,13 +501,6 @@ func _build_zone_3_upper_cable_car_station() -> void:
 	add_child(sw_root)
 	_stunt_nodes.append(sw_root)
 	_box(sw_root, null, Vector3(0.0, 0.9, 0.0), Vector3(1.6, 1.8, 1.4), _mat(Color.html("#A84A3A"), 0.80), Vector3.ZERO, false)
-	var slbl := Label3D.new()
-	slbl.text = "GONDOLA SWITCH"
-	slbl.position = Vector3(0.0, 2.5, 0.0)
-	slbl.font_size = 22
-	slbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	slbl.modulate = Color.html("#F5C542")
-	sw_root.add_child(slbl)
 
 	var gpath := Path3D.new()
 	gpath.name = "GondolaCablePath"
@@ -519,8 +517,15 @@ func _build_zone_3_upper_cable_car_station() -> void:
 	var m_stone := _mat(Color.html("#5E646C"), 0.88)
 	var m_steel := _mat(Color.html("#2D3748"), 0.48, 0.62)
 	var m_cable := _mat(Color.html("#1F2937"), 0.55, 0.50)
+	var st_glb_path: String = "res://assets/models/alpine/alpine_lift_station.glb"
+	var st_glb: PackedScene = load(st_glb_path) as PackedScene if ResourceLoader.exists(st_glb_path) else null
 	for st_x: float in [-24.0, 24.0]:
-		_box(self, null, Vector3(st_x, 10.6, -34.0), Vector3(4.6, 6.6, 4.6), m_stone, Vector3.ZERO, false)
+		if st_glb != null:
+			var st_i: Node3D = st_glb.instantiate() as Node3D
+			st_i.position = Vector3(st_x, 5.2, -34.0)
+			add_child(st_i)
+		else:
+			_box(self, null, Vector3(st_x, 10.6, -34.0), Vector3(4.6, 6.6, 4.6), m_stone, Vector3.ZERO, false)
 		var wheel := MeshInstance3D.new()
 		var wm := CylinderMesh.new()
 		wm.top_radius = 1.65
@@ -558,27 +563,16 @@ func _build_zone_3_upper_cable_car_station() -> void:
 	crumb_m.height = 0.52
 	var m_crumb := _mat(Color.html("#F5C542"), 0.25, 0.65, Color.html("#F5C542"), 0.85)
 	for lp: Vector3 in [
-		Vector3(-14.0, 10.2, -32.0), Vector3(0.0, 11.4, -36.0), Vector3(14.0, 10.2, -32.0),
-		Vector3(26.0, 6.2, -4.0), Vector3(-28.0, 8.8, 26.0),
+		Vector3(-28.0, 7.6, 26.0), Vector3(19.0, 7.2, 26.0), Vector3(-28.0, 6.8, 6.0),
+		Vector3(28.0, 6.8, 12.0), Vector3(-22.0, 10.8, -36.0),
 	]:
-		_box(self, null, lp, Vector3(3.0, 0.4, 2.2), _mat(Color.html("#7B5438"), 0.86), Vector3.ZERO, false)
-		_perch_spots.append(lp + Vector3(0.0, 0.4, 0.0))
+		_perch_spots.append(lp)
 		var cmi := MeshInstance3D.new()
 		cmi.mesh = crumb_m
 		cmi.material_override = m_crumb
 		cmi.position = lp + Vector3(0.0, 0.85, 0.0)
 		add_child(cmi)
 		_crumbs.append({"node": cmi, "pos": cmi.position, "taken": false})
-
-	var post_pos := Vector3(19.0, 7.5, -34.0)
-	_box(self, null, post_pos + Vector3(0.0, 1.0, 0.0), Vector3(1.6, 2.0, 0.3), _mat(Color.html("#182436"), 0.82), Vector3.ZERO, false)
-	var p_lbl := Label3D.new()
-	p_lbl.text = "NEXT: HARBOR NIGHT MARKET"
-	p_lbl.position = post_pos + Vector3(0.0, 2.5, 0.0)
-	p_lbl.font_size = 22
-	p_lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	p_lbl.modulate = Color.html("#F5C542")
-	add_child(p_lbl)
 
 
 func _build_zone_4_hot_spring_spa() -> void:
@@ -749,34 +743,21 @@ func _build_scenic_alpine_amphitheater() -> void:
 	var m_wood := _mat(Color.html("#6A4B35"), 0.87)
 	var m_brass := _mat(Color.html("#D9A83B"), 0.35, 0.62)
 
-	# 16 Tall faceted snow-capped Alpine peaks with golden-pink alpenglow caps
+	# 16 Faceted rocky Alpine peaks with snow caps (using Blender alpine_peak.glb!)
+	var peak_path: String = "res://assets/models/alpine/alpine_peak.glb"
+	var peak_sc: PackedScene = load(peak_path) as PackedScene if ResourceLoader.exists(peak_path) else null
 	for pi: int in range(16):
 		var a: float = TAU * float(pi) / 16.0
 		var r: float = 135.0 + float((pi * 17) % 34)
 		var px: float = cos(a) * r
 		var pz: float = sin(a) * r
-		var ph: float = 42.0 + float((pi * 23) % 36)
-		var pr: float = 24.0 + float((pi * 13) % 16)
-		var base := MeshInstance3D.new()
-		var bm := CylinderMesh.new()
-		bm.top_radius = pr * 0.28
-		bm.bottom_radius = pr
-		bm.height = ph * 0.65
-		bm.radial_segments = 7
-		base.mesh = bm
-		base.material_override = m_rock
-		base.position = Vector3(px, ph * 0.30 - 1.5, pz)
-		add_child(base)
-		var cap := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 1.6
-		cm.bottom_radius = pr * 0.38
-		cm.height = ph * 0.45
-		cm.radial_segments = 7
-		cap.mesh = cm
-		cap.material_override = m_snow_glow
-		cap.position = Vector3(px, ph * 0.78 - 1.5, pz)
-		add_child(cap)
+		if peak_sc != null:
+			var pk: Node3D = peak_sc.instantiate() as Node3D
+			var sc_f: float = 1.0 + float((pi * 19) % 45) / 100.0
+			pk.position = Vector3(px, -2.0, pz)
+			pk.rotation.y = a + float(pi) * 0.6
+			pk.scale = Vector3(sc_f, sc_f, sc_f)
+			add_child(pk)
 		var tree := MeshInstance3D.new()
 		var tm := CylinderMesh.new()
 		tm.top_radius = 0.6
@@ -788,20 +769,19 @@ func _build_scenic_alpine_amphitheater() -> void:
 		tree.position = Vector3(px * 0.72, 4.5, pz * 0.72)
 		add_child(tree)
 
-	# 8 Soft drifting valley clouds below the summits
-	var m_cloud := _mat(Color(0.95, 0.93, 0.96, 0.72), 0.92, 0.0, Color.BLACK, 0.0, 0.72)
+	# 8 Rounded puffy volumetric valley clouds below the summits
+	var m_cloud := _mat(Color(0.95, 0.93, 0.96, 0.80), 0.92, 0.0, Color.BLACK, 0.0, 0.80)
 	for ci: int in range(8):
 		var cl := Node3D.new()
 		cl.position = Vector3(-110.0 + float(ci) * 32.0, 26.0 + float(ci % 3) * 5.0, -78.0 - float((ci % 2) * 18))
-		for k: int in range(3):
+		for k: int in range(5):
 			var puff := MeshInstance3D.new()
 			var pm := SphereMesh.new()
-			pm.radius = 6.5 + (2.0 if k == 1 else 0.0)
-			pm.height = pm.radius * 0.85
+			pm.radius = 5.5 + (2.0 if k == 2 else 0.0)
+			pm.height = pm.radius * 1.45
 			puff.mesh = pm
 			puff.material_override = m_cloud
-			puff.position = Vector3(float(k - 1) * 7.5, (1.5 if k == 1 else 0.0), 0.0)
-			puff.scale = Vector3(1.3, 0.62, 0.82)
+			puff.position = Vector3(float(k - 2) * 4.5, (1.8 if k == 2 else 0.0), float(k % 2) * 1.6)
 			puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			cl.add_child(puff)
 		add_child(cl)
@@ -971,9 +951,7 @@ func _spawn_alpine_cast() -> void:
 
 	_citizens.append({"node": _vip_node, "bubble": _vip_bubble, "briefed": false, "role": "vip", "hop": 0})
 
-	var skier_sc: PackedScene = load(SKIER_PATH) as PackedScene if ResourceLoader.exists(SKIER_PATH) else COMMUTER_GLB
-	var vip_pool_sc: PackedScene = load(VIP_PATH) as PackedScene if ResourceLoader.exists(VIP_PATH) else skier_sc
-	var pool: Array[PackedScene] = [skier_sc, skier_sc, vip_pool_sc, OFFICER_GLB]
+	var pool: Array[PackedScene] = [COMMUTER_GLB, TOURIST_GLB, JOURNALIST_GLB, GRANDMA_GLB, WAITER_GLB, BAKER_GLB]
 	var life_ctrl := NpcLifeController.new()
 	life_ctrl.name = "NpcLifeController"
 	add_child(life_ctrl)
@@ -992,6 +970,7 @@ func _spawn_alpine_cast() -> void:
 			n.position = pos
 			n.rotation.y = randf() * TAU
 			add_child(n)
+			NpcWardrobe.apply_citizen_outfit(n, "world_03", false, "sun", count)
 			StandingSlotRegistry.register_slot("alpine_slot_%d" % count, pos, Vector3.FORWARD, "alpine")
 			life_ctrl.register_agent(n, [pos, pos + Vector3(1.8, 0.0, 0.8), pos + Vector3(-1.4, 0.0, 1.5)], "villager")
 			var bub: ComicBubble3D = BUBBLE_SCENE.instantiate() as ComicBubble3D
@@ -1071,17 +1050,30 @@ func _build_hud_and_aliases() -> void:
 	_hud_layer = CanvasLayer.new()
 	_hud_layer.layer = 12
 	add_child(_hud_layer)
+	_banner_pill = PanelContainer.new()
+	_banner_pill.name = "LevelTwistBannerPill"
+	_banner_pill.anchor_left = 0.5
+	_banner_pill.anchor_right = 0.5
+	_banner_pill.offset_left = -360.0
+	_banner_pill.offset_right = 360.0
+	_banner_pill.offset_top = 92.0
+	_banner_pill.offset_bottom = 132.0
+	_banner_pill.visible = false
+	var pill_sb := StyleBoxFlat.new()
+	pill_sb.bg_color = Color.html("#141E2ECC")
+	pill_sb.set_corner_radius_all(12)
+	pill_sb.content_margin_left = 14.0
+	pill_sb.content_margin_right = 14.0
+	pill_sb.content_margin_top = 8.0
+	pill_sb.content_margin_bottom = 8.0
+	_banner_pill.add_theme_stylebox_override("panel", pill_sb)
+	_hud_layer.add_child(_banner_pill)
+
 	_banner_lbl = Label.new()
-	_banner_lbl.anchor_left = 0.5
-	_banner_lbl.anchor_right = 0.5
-	_banner_lbl.offset_left = -360.0
-	_banner_lbl.offset_right = 360.0
-	_banner_lbl.offset_top = 96.0
-	_banner_lbl.offset_bottom = 128.0
 	_banner_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_banner_lbl.add_theme_font_size_override("font_size", 18)
+	_banner_lbl.add_theme_font_size_override("font_size", 17)
 	_banner_lbl.add_theme_color_override("font_color", Color.html("#F5C542"))
-	_hud_layer.add_child(_banner_lbl)
+	_banner_pill.add_child(_banner_lbl)
 
 	_menu_panel = PanelContainer.new()
 	_menu_panel.visible = false
@@ -1263,8 +1255,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _show_banner(txt: String, dur: float = 2.6) -> void:
 	if _banner_lbl != null:
 		_banner_lbl.text = txt
-		_banner_lbl.visible = true
-		_banner_timer = dur
+	if _banner_pill != null:
+		_banner_pill.visible = true
+	_banner_timer = dur
 
 
 func _add_score_points(kind: String, pts: int) -> void:
@@ -1634,10 +1627,10 @@ func _process(delta: float) -> void:
 			if _pigeon.global_position.distance_to(rp) < 2.6 and _pigeon.letters_held < 3:
 				_pigeon.set_letters(3)
 
-	if _banner_timer > 0.0 and _banner_lbl != null:
+	if _banner_timer > 0.0 and _banner_pill != null:
 		_banner_timer -= dt
 		if _banner_timer <= 0.0:
-			_banner_lbl.visible = false
+			_banner_pill.visible = false
 
 	if _objective_hud != null and _finale_phase == FinalePhase.NONE:
 		_objective_hud.set_gameplay_header(TWIST_HEADLINES[_active_twist], _briefed_count, TOTAL_CITIZENS_TARGET, _panic, _expose_unlocked, _score, 1.0)

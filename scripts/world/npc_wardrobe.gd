@@ -186,34 +186,39 @@ static func attach_shopping_pouch(node: Node3D, col_hex: String = "#F0C85E") -> 
 	return pouch
 
 
+const L1_CITIZEN_GLBS: Array[String] = [
+	"res://assets/models/characters/citizen_commuter.glb",
+	"res://assets/models/characters/citizen_tourist.glb",
+	"res://assets/models/characters/citizen_journalist.glb",
+	"res://assets/models/characters/citizen_grandma.glb",
+	"res://assets/models/characters/citizen_waiter.glb",
+	"res://assets/models/characters/citizen_baker.glb",
+	"res://assets/models/characters/citizen_florist.glb",
+]
+const L1_OFFICER_GLB: String = "res://assets/models/characters/citizen_officer.glb"
+
+
 static func build_stylized_person(parent: Node3D, node_name: String, level_id: String, is_child: bool = false, mood_kind: String = "day", seed_idx: int = 0) -> Node3D:
+	return build_unified_person(parent, node_name, level_id, is_child, mood_kind, seed_idx)
+
+
+static func build_unified_person(parent: Node3D, node_name: String, level_id: String, is_child: bool = false, mood_kind: String = "day", seed_idx: int = 0) -> Node3D:
 	var root := Node3D.new()
 	root.name = node_name
-	var skin := _make_mat(Color.html("#F2C9A5"), 0.84)
-	var pants := _make_mat(Color.html("#323F52"), 0.88)
-	var body_cols: Array[String] = ["#E87D6A", "#4D8CB5", "#68B58A", "#E6B34C", "#9C76B8"]
-	var body := _make_mat(Color.html(body_cols[seed_idx % body_cols.size()]), 0.86)
-	var hair_cols: Array[String] = ["#4A3122", "#262328", "#8B5E34", "#B87A40"]
-	var hair := _make_mat(Color.html(hair_cols[seed_idx % hair_cols.size()]), 0.88)
-
-	_add_box(root, "LegL", Vector3(-0.10, 0.34, 0.0), Vector3(0.13, 0.68, 0.13), pants)
-	_add_box(root, "LegR", Vector3(0.10, 0.34, 0.0), Vector3(0.13, 0.68, 0.13), pants)
-	_add_box(root, "Torso", Vector3(0.0, 0.96, 0.0), Vector3(0.42, 0.56, 0.26), body)
-	var head := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.21
-	sm.height = 0.42
-	head.mesh = sm
-	head.material_override = skin
-	head.position = Vector3(0.0, 1.46, 0.0)
-	head.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(head)
-	_add_cyl(root, "HairCap", Vector3(0.0, 1.56, 0.02), 0.19, 0.22, 0.18, hair)
-	_add_box(root, "EyeL", Vector3(-0.07, 1.46, -0.19), Vector3(0.04, 0.05, 0.03), _make_mat(Color.html("#1B1F27"), 0.35))
-	_add_box(root, "EyeR", Vector3(0.07, 1.46, -0.19), Vector3(0.04, 0.05, 0.03), _make_mat(Color.html("#1B1F27"), 0.35))
-
+	var glb_path: String = L1_CITIZEN_GLBS[seed_idx % L1_CITIZEN_GLBS.size()]
+	var ps: PackedScene = load(glb_path) as PackedScene
+	if ps != null:
+		var inst: Node3D = ps.instantiate() as Node3D
+		if inst != null:
+			inst.name = "CharacterRig"
+			root.add_child(inst)
+			if is_child:
+				var head: Node3D = inst.find_child("HeadPivot", true, false) as Node3D
+				if head != null:
+					head.scale = Vector3.ONE * 1.14
 	if is_child:
-		root.scale = Vector3.ONE * 0.64
+		root.scale = Vector3.ONE * 0.68
 	apply_citizen_outfit(root, level_id, is_child, mood_kind, seed_idx)
+	root.set_meta("unified_l1_glb", true)
 	parent.add_child(root)
 	return root

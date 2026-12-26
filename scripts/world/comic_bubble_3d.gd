@@ -73,7 +73,7 @@ func _layout_auto_bubble(text_str: String) -> void:
 	var text_size: Vector2 = Vector2(target_label_w, float(fsize) * 1.4)
 	if f != null:
 		text_size = f.get_multiline_string_size(text_str, HORIZONTAL_ALIGNMENT_CENTER, target_label_w, fsize)
-	var panel_w: float = minf(MAX_BUBBLE_WIDTH, target_label_w + pad_x)
+	var panel_w: float = clampf(target_label_w + pad_x, 140.0, MAX_BUBBLE_WIDTH)
 	var panel_h: float = clampf(text_size.y + 30.0, 56.0, 154.0)
 	var px: float = (VIEWPORT_W - panel_w) * 0.5
 	var py: float = POINTER_ANCHOR_Y - panel_h
