@@ -668,7 +668,17 @@ func set_letter_pouch(held: int, max_count: int, show_empty_hint: bool) -> void:
 	if show_empty_hint:
 		var im_p: Node = get_node_or_null("/root/InputManager")
 		var sw_k: String = String(im_p.call("prompt", "swoop")) if im_p != null else "[F]"
-		_pouch_status.text = "EMPTY - %s or Gold Pillar" % sw_k
+		var refill_label: String = "Mail Post"
+		var scene_n: Node = get_tree().current_scene
+		if scene_n != null:
+			var sname: String = scene_n.name.to_lower()
+			if sname.contains("airport"):
+				refill_label = "Air-Mail Post"
+			elif sname.contains("alpine"):
+				refill_label = "Alpine Postbox"
+			elif sname.contains("harbor"):
+				refill_label = "Harbor Mail Post"
+		_pouch_status.text = "EMPTY - %s or %s" % [sw_k, refill_label]
 		_pouch_status.add_theme_color_override("font_color", Color.html("#FB923C"))
 	else:
 		_pouch_status.text = "LETTERS: %d / %d" % [held, max_count]

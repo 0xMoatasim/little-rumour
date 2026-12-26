@@ -775,6 +775,27 @@ func _verify_wardrobe_hubs_and_atmosphere() -> void:
 				valid_clips += 1
 		_assert(bank.size() >= 18 and valid_clips == bank.size(), "AudioManager pre-builds >= 18 non-empty PCM WAV clips (%d/%d valid)" % [valid_clips, bank.size()])
 
+	# OfficerAIController Verification: 4 distinct profiles, altitude cap & zero legacy leaks
+	var expected_profiles: Array[String] = ["old_town", "airport", "alpine", "harbor"]
+	var expected_dodges: Array[String] = ["WHOA—MY HAT!", "WHOA—SLIPPERY!", "WHOA—BLACK ICE!", "WHOA—MY LANTERN!"]
+	for pi: int in range(expected_profiles.size()):
+		var oai := OfficerAIController.new()
+		oai.setup(expected_profiles[pi])
+		_assert(oai.get_profile_id() == expected_profiles[pi] and oai.get_dodge_line(0) == expected_dodges[pi], "OfficerAIController profile %s has level-matched dodge line (%s)" % [expected_profiles[pi], oai.get_dodge_line(0)])
+		# Verify high-flying pigeon (y > officer.y + 4.2m) never triggers ground dodge
+		var dummy_off := Node3D.new()
+		var dummy_pig := Node3D.new()
+		root.add_child(dummy_off)
+		root.add_child(dummy_pig)
+		dummy_off.position = Vector3.ZERO
+		dummy_pig.position = Vector3(0.0, 4.5, 0.0)
+		var off_arr: Array[Dictionary] = [{"node": dummy_off, "bubble": null, "chasing": false, "tripped_t": 0.0, "home": Vector3.ZERO}]
+		oai.step_officers(0.016, off_arr, dummy_pig, 12.0, 1, Callable(), Callable(), Callable())
+		_assert(float(off_arr[0]["tripped_t"]) == 0.0 and not bool(off_arr[0]["chasing"]), "OfficerAIController %s blocks ground dodge/chase at altitude +4.5m" % expected_profiles[pi])
+		dummy_off.queue_free()
+		dummy_pig.queue_free()
+		oai.free()
+
 
 func _find_by_class(root_node: Node, cls_name: String) -> Array[Node]:
 	var out: Array[Node] = []

@@ -1558,43 +1558,27 @@ func _step_harbor_hazards_and_ai(dt: float) -> void:
 				if onode != null and float(od["sneeze_t"]) <= 0.0 and onode.global_position.distance_to(bp) < 4.2:
 					od["sneeze_t"] = 4.0
 					od["chasing"] = false
-					(od["bubble"] as ComicBubble3D).pop_line("ACHOO! *snort*", 2.6)
+					var am_sn: Node = get_node_or_null("/root/AudioManager")
+					if am_sn != null and am_sn.has_method("play_sneeze"):
+						am_sn.call("play_sneeze")
+					(od["bubble"] as ComicBubble3D).pop_line("ACHOO!!", 2.6)
 
 	if _pigeon == null or _finale_phase != FinalePhase.NONE:
 		return
+	var off_ai: OfficerAIController = get_node_or_null("OfficerAIController") as OfficerAIController
+	if off_ai == null:
+		off_ai = OfficerAIController.new()
+		off_ai.name = "OfficerAIController"
+		off_ai.setup("harbor")
+		add_child(off_ai)
 	var max_chasers: int = 2 if _panic >= 40 else 1
-	var active_chasers: int = 0
-	for od: Dictionary in _officers:
-		var onode: Node3D = od["node"] as Node3D
-		if onode == null:
-			continue
-		if float(od["sneeze_t"]) > 0.0:
-			od["sneeze_t"] = maxf(0.0, float(od["sneeze_t"]) - dt)
-			continue
-		if float(od["tripped_t"]) > 0.0:
-			od["tripped_t"] = maxf(0.0, float(od["tripped_t"]) - dt)
-			onode.rotation.x = -0.65
-			continue
-		onode.rotation.x = 0.0
-		var dist: float = onode.global_position.distance_to(_pigeon.global_position)
-		if active_chasers < max_chasers and dist <= OFFICER_CONE_DIST and check_officer_los(onode.global_position, _pigeon.global_position):
-			active_chasers += 1
-			if not bool(od["chasing"]) and _whistle_cd_timer <= 0.0:
-				_whistle_cd_timer = OFFICER_WHISTLE_COOLDOWN_SEC
-				(od["bubble"] as ComicBubble3D).pop_line("HALT! HARBOR PATROL!", 2.4)
-			od["chasing"] = true
-			var dir: Vector3 = _pigeon.global_position - onode.global_position
-			dir.y = 0.0
-			if dir.length() > 0.1:
-				dir = dir.normalized()
-				onode.global_position += dir * (3.6 * dt)
-			if dist < 1.9:
-				od["chasing"] = false
-				od["tripped_t"] = 2.0
-				_pigeon.dodge_hop_from_officer()
-				(od["bubble"] as ComicBubble3D).pop_line("WHOA! COILED ROPE!", 2.0)
-		else:
-			od["chasing"] = false
+	off_ai.step_officers(
+		dt, _officers, _pigeon, OFFICER_CONE_DIST, max_chasers,
+		Callable(self, "check_officer_los"),
+		Callable(self, "_show_banner"),
+		Callable(),
+		Rect2(-34.0, -34.0, 68.0, 74.0)
+	)
 
 
 func _step_finale(dt: float) -> void:

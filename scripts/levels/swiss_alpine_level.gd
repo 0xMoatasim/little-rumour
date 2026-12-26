@@ -1507,43 +1507,24 @@ func _step_alpine_hazards(dt: float) -> void:
 			_show_banner("SNOW-PUFF CAP! (-18% turn speed • fly into chimney steam!)", 2.2)
 
 
+var _officer_ai: OfficerAIController = null
+
+
 func _step_ski_patrol_ai(dt: float) -> void:
 	if _pigeon == null or _finale_phase != FinalePhase.NONE:
 		return
-	if _whistle_cd_timer > 0.0:
-		_whistle_cd_timer -= dt
+	if _officer_ai == null:
+		_officer_ai = OfficerAIController.new()
+		_officer_ai.name = "OfficerAIController"
+		_officer_ai.setup("alpine")
+		add_child(_officer_ai)
 	var max_chasers: int = 2 if _panic >= 45 else 1
-	var active_chasers: int = 0
-	for od: Dictionary in _officers:
-		var onode: Node3D = od["node"] as Node3D
-		if onode == null:
-			continue
-		var tt: float = float(od["tripped_t"])
-		if tt > 0.0:
-			od["tripped_t"] = maxf(0.0, tt - dt)
-			onode.rotation.x = -0.65
-			continue
-		onode.rotation.x = 0.0
-		var dist: float = onode.global_position.distance_to(_pigeon.global_position)
-		if active_chasers < max_chasers and dist <= OFFICER_CONE_DIST and check_officer_los(onode.global_position, _pigeon.global_position):
-			active_chasers += 1
-			if not bool(od["chasing"]) and _whistle_cd_timer <= 0.0:
-				_whistle_cd_timer = OFFICER_WHISTLE_COOLDOWN_SEC
-				(od["bubble"] as ComicBubble3D).pop_line("HOLD IT! NO SKI PASS!", 2.4)
-			od["chasing"] = true
-			var dir: Vector3 = _pigeon.global_position - onode.global_position
-			dir.y = 0.0
-			if dir.length() > 0.1:
-				dir = dir.normalized()
-				onode.global_position += dir * (3.6 * dt)
-			if dist < 1.9:
-				# Non-violent hero dodge: officer trips comically into snowbank!
-				od["chasing"] = false
-				od["tripped_t"] = 2.0
-				_pigeon.dodge_hop_from_officer()
-				(od["bubble"] as ComicBubble3D).pop_line("OOF! SNOWBANK!", 2.0)
-		else:
-			od["chasing"] = false
+	_officer_ai.step_officers(
+		dt, _officers, _pigeon, OFFICER_CONE_DIST, max_chasers,
+		Callable(self, "check_officer_los"),
+		Callable(self, "_show_banner"),
+		Callable()
+	)
 
 
 func _step_finale(dt: float) -> void:

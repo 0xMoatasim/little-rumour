@@ -1993,52 +1993,24 @@ func _step_wind_system(dt: float) -> void:
 					rb.visible = false
 
 
+var _officer_ai: OfficerAIController = null
+
+
 func _step_security_officers(dt: float) -> void:
 	if _pigeon == null or _finale_active:
 		return
+	if _officer_ai == null:
+		_officer_ai = OfficerAIController.new()
+		_officer_ai.name = "OfficerAIController"
+		_officer_ai.setup("airport")
+		add_child(_officer_ai)
 	var max_chasers: int = 2 if _panic >= 45 else 1
-	var active_chasers: int = 0
-	for off: Dictionary in _officers:
-		var node: Node3D = off["node"] as Node3D
-		var wands: Array = off["wands"] as Array
-		for wi: int in range(wands.size()):
-			var side: float = -1.0 if wi % 2 == 0 else 1.0
-			(wands[wi] as Node3D).rotation.z = side * (0.45 + sin(_time_t * 6.5) * 0.42)
-		if float(off["tripped_t"]) > 0.0:
-			off["tripped_t"] = float(off["tripped_t"]) - dt
-			node.rotation.x = 0.72
-			continue
-		node.rotation.x = 0.0
-		var d: float = node.global_position.distance_to(_pigeon.global_position)
-		if d < 2.2 and _pigeon.global_position.y < 2.8:
-			# Automatic hero flutter-dodge + Officer trips into velvet stanchion (zero arrests!)
-			off["tripped_t"] = 3.2
-			off["chasing"] = false
-			_chain_mult = 1.0
-			_pouch_pause_timer = 2.0
-			_pigeon.velocity.y = 6.5
-			var ob: ComicBubble3D = off["bubble"] as ComicBubble3D
-			if ob != null:
-				ob.pop_line("WHOA—THE VELVET ROPE!!", 2.4)
-			_show_banner("FLUTTER-DODGE! Chain reset -> 1.0x (no arrests!)", 2.0)
-			continue
-		var sees: bool = check_officer_los(node.global_position, _pigeon.global_position)
-		if sees and active_chasers < max_chasers:
-			active_chasers += 1
-			if not bool(off["chasing"]):
-				off["chasing"] = true
-				var now_ms: int = Time.get_ticks_msec()
-				if now_ms - _last_whistle_msec >= OFFICER_WHISTLE_CD_MSEC:
-					_last_whistle_msec = now_ms
-					var ob2: ComicBubble3D = off["bubble"] as ComicBubble3D
-					if ob2 != null:
-						ob2.pop_line("HOLD IT! NO BOARDING PASS!", 2.2)
-			var dir: Vector3 = (_pigeon.global_position - node.global_position)
-			dir.y = 0.0
-			if dir.length_squared() > 0.05:
-				node.global_position += dir.normalized() * 3.8 * dt
-		else:
-			off["chasing"] = false
+	_officer_ai.step_officers(
+		dt, _officers, _pigeon, OFFICER_RADAR_RANGE, max_chasers,
+		Callable(self, "check_officer_los"),
+		Callable(self, "_show_banner"),
+		func() -> void: _chain_mult = 1.0; _pouch_pause_timer = 2.0
+	)
 
 
 func _process(delta: float) -> void:

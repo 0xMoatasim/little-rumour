@@ -58,6 +58,11 @@ func _setup_atmosphere_curiosity_and_wardrobe() -> void:
 	var pigeon_node: Node3D = level_root.get_node_or_null("PlayerPigeon") as Node3D if level_root != null else null
 	mail_guide.setup("world_01", pigeon_node, [Vector3(0.0, 1.4, -1.0), Vector3(18.0, 0.5, 4.0)])
 
+	var off_ai := OfficerAIController.new()
+	off_ai.name = "OfficerAIController"
+	off_ai.setup("old_town")
+	add_child(off_ai)
+
 
 func _apply_level1_officer_uniform(mood_kind: String) -> void:
 	var root_node: Node = get_parent()
