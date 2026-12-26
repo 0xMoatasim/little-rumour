@@ -79,5 +79,14 @@ func _capture_all() -> void:
 	alp.queue_free()
 	await _wait_frames(4)
 
+	# 5) Level 4: Harbor Night Market (twilight piers, lighthouse, unique cast)
+	var har_sc: PackedScene = load("res://scenes/levels/HarborNightMarket.tscn") as PackedScene
+	var har: Node = har_sc.instantiate()
+	root.add_child(har)
+	await _wait_frames(18)
+	await _save_shot("screenshot_5_harbor.png")
+	har.queue_free()
+	await _wait_frames(4)
+
 	print("=== ALL ITCH PACK CAPTURES COMPLETE ===")
 	quit(0)

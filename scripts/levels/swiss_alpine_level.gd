@@ -765,7 +765,8 @@ func _spawn_alpine_cast() -> void:
 	_citizens.append({"node": _vip_node, "bubble": _vip_bubble, "briefed": false, "role": "vip", "hop": 0})
 
 	var skier_sc: PackedScene = load(SKIER_PATH) as PackedScene if ResourceLoader.exists(SKIER_PATH) else COMMUTER_GLB
-	var pool: Array[PackedScene] = [skier_sc, COMMUTER_GLB, TOURIST_GLB, JOURNALIST_GLB, GRANDMA_GLB, WAITER_GLB, BAKER_GLB, skier_sc]
+	var vip_pool_sc: PackedScene = load(VIP_PATH) as PackedScene if ResourceLoader.exists(VIP_PATH) else skier_sc
+	var pool: Array[PackedScene] = [skier_sc, skier_sc, vip_pool_sc, OFFICER_GLB]
 	var life_ctrl := NpcLifeController.new()
 	life_ctrl.name = "NpcLifeController"
 	add_child(life_ctrl)
@@ -849,6 +850,9 @@ func _build_hud_and_aliases() -> void:
 			add_child(_objective_hud)
 			_objective_hud.unlock_free_roam()
 			_objective_hud._tuck_mini_demo()
+			var md: Control = _objective_hud.get_node_or_null("GameplayHUDRoot/ControlsMiniDemo") as Control
+			if md != null:
+				md.visible = false
 			_objective_hud.pause_requested.connect(func() -> void: _toggle_menu())
 			_objective_hud.set_letter_pouch(3, 3, false)
 			_objective_hud.set_gameplay_header(TWIST_HEADLINES[_active_twist], 0, TOTAL_CITIZENS_TARGET, 0, false, 0, 1.0)

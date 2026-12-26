@@ -12,8 +12,15 @@ const CAMERA_RIG_SCENE: PackedScene = preload("res://scenes/player/HeroCameraRig
 const BUBBLE_SCENE: PackedScene = preload("res://scenes/world/ComicBubble3D.tscn")
 const OBJECTIVE_HUD_SCENE: PackedScene = preload("res://scenes/ui/ObjectiveHUD.tscn")
 
-const ADMIRAL_PATH: String = "res://assets/models/characters/citizen_admiral.glb"
-const CHEF_PATH: String = "res://assets/models/characters/citizen_stall_chef.glb"
+const ADMIRAL_PATH: String = "res://assets/models/characters/harbor_admiral.glb"
+const CHEF_PATH: String = "res://assets/models/characters/harbor_noodle_chef.glb"
+const FISHERMAN_PATH: String = "res://assets/models/characters/harbor_fisherman.glb"
+const DOCKWORKER_PATH: String = "res://assets/models/characters/harbor_dockworker.glb"
+const VENDOR_PATH: String = "res://assets/models/characters/harbor_lantern_vendor.glb"
+const SHOPPER_PATH: String = "res://assets/models/characters/harbor_night_shopper.glb"
+const PATROL_PATH: String = "res://assets/models/characters/harbor_patrol.glb"
+const LIGHTHOUSE_PATH: String = "res://assets/models/harbor/harbor_lighthouse.glb"
+const SAMPAN_PATH: String = "res://assets/models/harbor/harbor_sampan.glb"
 const TUGBOAT_PATH: String = "res://assets/models/harbor/harbor_tugboat.glb"
 const CRANE_PATH: String = "res://assets/models/harbor/harbor_crane.glb"
 const ARCH_PATH: String = "res://assets/models/harbor/lantern_archway.glb"
@@ -492,6 +499,24 @@ func _build_zone_4_lantern_harbor_basin() -> void:
 	bollard.position = _hero_bollard_perch - Vector3(0.0, 0.62, 0.0)
 	add_child(bollard)
 
+	var lh_beam: Node3D = null
+	if ResourceLoader.exists(LIGHTHOUSE_PATH):
+		var lh_sc: PackedScene = load(LIGHTHOUSE_PATH) as PackedScene
+		if lh_sc != null:
+			var lh: Node3D = lh_sc.instantiate() as Node3D
+			lh.name = "HarborLighthouse"
+			lh.position = Vector3(-48.0, 0.0, -44.0)
+			add_child(lh)
+			lh_beam = _box(lh, null, Vector3(0.0, 11.2, 7.5), Vector3(1.8, 1.4, 15.0), _mat(Color(1.0, 0.90, 0.55, 0.22), 0.2, 0.0, Color.html("#FFD56B"), 1.2, 0.22), Vector3.ZERO, false)
+	if ResourceLoader.exists(SAMPAN_PATH):
+		var sp_sc: PackedScene = load(SAMPAN_PATH) as PackedScene
+		if sp_sc != null:
+			for sp_pos: Vector3 in [Vector3(14.0, -0.1, -36.0), Vector3(-16.0, -0.1, -32.0)]:
+				var samp: Node3D = sp_sc.instantiate() as Node3D
+				samp.position = sp_pos
+				add_child(samp)
+				_paper_boats.append(samp)
+
 	var m_boat := _mat(Color.html("#FAF0D7"), 0.85)
 	var m_glow := _mat(Color.html("#FFB84C"), 0.25, 0.0, Color.html("#FFB84C"), 1.8)
 	for bi: int in range(8):
@@ -626,7 +651,11 @@ func _spawn_harbor_cast() -> void:
 	_citizens.append({"node": _admiral_node, "bubble": _admiral_bubble, "briefed": false, "role": "admiral", "hop": 0})
 
 	var chef_sc: PackedScene = load(CHEF_PATH) as PackedScene if ResourceLoader.exists(CHEF_PATH) else COMMUTER_GLB
-	var pool: Array[PackedScene] = [chef_sc, COMMUTER_GLB, TOURIST_GLB, JOURNALIST_GLB, GRANDMA_GLB, WAITER_GLB, BAKER_GLB, chef_sc]
+	var fish_sc: PackedScene = load(FISHERMAN_PATH) as PackedScene if ResourceLoader.exists(FISHERMAN_PATH) else chef_sc
+	var dock_sc: PackedScene = load(DOCKWORKER_PATH) as PackedScene if ResourceLoader.exists(DOCKWORKER_PATH) else chef_sc
+	var vend_sc: PackedScene = load(VENDOR_PATH) as PackedScene if ResourceLoader.exists(VENDOR_PATH) else chef_sc
+	var shop_sc: PackedScene = load(SHOPPER_PATH) as PackedScene if ResourceLoader.exists(SHOPPER_PATH) else chef_sc
+	var pool: Array[PackedScene] = [chef_sc, fish_sc, dock_sc, vend_sc, shop_sc]
 	var life_ctrl := NpcLifeController.new()
 	life_ctrl.name = "NpcLifeController"
 	add_child(life_ctrl)
@@ -653,9 +682,10 @@ func _spawn_harbor_cast() -> void:
 			_citizens.append({"node": n, "bubble": bub, "briefed": false, "role": "citizen", "hop": count % 5})
 			count += 1
 
+	var patrol_sc: PackedScene = load(PATROL_PATH) as PackedScene if ResourceLoader.exists(PATROL_PATH) else OFFICER_GLB
 	var m_lantern := _mat(Color.html("#FFB84C"), 0.25, 0.0, Color.html("#FFB84C"), 1.6)
 	for ox: float in [-26.0, 26.0]:
-		var off: Node3D = OFFICER_GLB.instantiate() as Node3D
+		var off: Node3D = patrol_sc.instantiate() as Node3D
 		off.name = "HarborPatrolOfficer"
 		off.position = Vector3(ox, 0.1, -6.0)
 		add_child(off)
@@ -708,6 +738,9 @@ func _build_hud_and_aliases() -> void:
 			add_child(_objective_hud)
 			_objective_hud.unlock_free_roam()
 			_objective_hud._tuck_mini_demo()
+			var md: Control = _objective_hud.get_node_or_null("GameplayHUDRoot/ControlsMiniDemo") as Control
+			if md != null:
+				md.visible = false
 			_objective_hud.pause_requested.connect(func() -> void: _toggle_menu())
 			_objective_hud.set_letter_pouch(3, 3, false)
 			_objective_hud.set_gameplay_header(TWIST_HEADLINES[_active_twist], 0, TOTAL_CITIZENS_TARGET, 0, false, 0, 1.0)

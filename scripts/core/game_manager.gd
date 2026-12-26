@@ -656,17 +656,30 @@ func close_destinations() -> void:
 	sync_mouse_mode()
 
 
-func _on_destination_play_requested(world_id: String) -> void:
+func load_level(world_id: String) -> void:
 	_guide_return_pause_visible = false
 	get_tree().paused = false
+	_unmount_title_stage()
 	var cid: String = WorldRegistry.canonical_level_id(world_id)
-	if cid == "skyline_airport":
-		get_tree().change_scene_to_file("res://scenes/levels/SkylineAirport.tscn")
+	if cid == "sunlit_old_town":
+		start_level1_gameplay()
 		return
-	if cid == "swiss_alps":
-		get_tree().change_scene_to_file("res://scenes/levels/SwissAlpineVillage.tscn")
+	var entry: LevelEntry = WorldRegistry.get_entry(cid)
+	if entry != null and not entry.coming_soon and entry.scene != null and not entry.scene.resource_path.is_empty():
+		get_tree().change_scene_to_file(entry.scene.resource_path)
 		return
-	start_level1_gameplay()
+	for w: Dictionary in WorldRegistry.get_all_worlds():
+		var wid: String = WorldRegistry.canonical_level_id(String(w.get("id", "")))
+		if wid == cid and not bool(w.get("coming_soon", false)):
+			var sp: String = String(w.get("scene_path", ""))
+			if not sp.is_empty() and ResourceLoader.exists(sp):
+				get_tree().change_scene_to_file(sp)
+				return
+	push_warning("GameManager.load_level: unknown or locked level '%s'" % world_id)
+
+
+func _on_destination_play_requested(world_id: String) -> void:
+	load_level(world_id)
 
 
 func _on_title_points_pressed() -> void:

@@ -491,6 +491,7 @@ func _run_all_checks() -> void:
 		_assert(vic_sub_txt.find("pond") < 0 and vic_cue_txt.find("pond") < 0 and vic_cue_txt.find("car") < 0, "SkylineAirport victory drawer has zero stale pond/car copy")
 		_assert(air.get_intake_confetti_count() <= 24, "SkylineAirport intake fan confetti strictly pooled <= 24 (%d)" % air.get_intake_confetti_count())
 		_assert(air.is_skylight_bypass_clear(), "SkylineAirport sliding doors keep open upper skylight bypass")
+		_assert(air.get_trolley_handler_forward_dot() > 0.85, "SkylineAirport trolley handler stands behind cart & faces travel direction (dot=%.2f)" % air.get_trolley_handler_forward_dot())
 		_assert(air.get_tall_cover_count() >= 3, "SkylineAirport has >= 3 tall Layer 1 stealth suitcases (%d)" % air.get_tall_cover_count())
 		air._start_carousel_finale()
 		_assert(not air.is_snack_radar_active(), "SkylineAirport start_finale() disables snack radar & rubber-flap riding cleanly")

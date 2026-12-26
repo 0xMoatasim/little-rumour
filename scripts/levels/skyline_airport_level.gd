@@ -259,6 +259,17 @@ func get_citizen_count() -> int:
 	return _citizens.size()
 
 
+func get_trolley_handler_forward_dot() -> float:
+	if _tug_follow == null:
+		return 1.0
+	var h: Node3D = _tug_follow.get_node_or_null("BaggageTrolleyHandler") as Node3D
+	if h == null:
+		return 1.0
+	var worker_fwd: Vector3 = -h.global_transform.basis.z
+	var travel_fwd: Vector3 = -_tug_follow.global_transform.basis.z
+	return worker_fwd.normalized().dot(travel_fwd.normalized())
+
+
 func get_citizen_positions() -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for e: Dictionary in _citizens:
@@ -721,7 +732,17 @@ func _build_zone_4_tarmac_apron() -> void:
 	if ResourceLoader.exists(TUG_PATH):
 		var tug_sc: PackedScene = load(TUG_PATH) as PackedScene
 		if tug_sc != null:
-			_tug_follow.add_child(tug_sc.instantiate() as Node3D)
+			var tug_inst: Node3D = tug_sc.instantiate() as Node3D
+			_tug_follow.add_child(tug_inst)
+			# Standing Baggage Handler directly BEHIND the trolley handle, facing forward (-Z) along travel!
+			var h_sc: PackedScene = load(TRAVELER_PATH) as PackedScene if ResourceLoader.exists(TRAVELER_PATH) else null
+			if h_sc != null:
+				var handler: Node3D = h_sc.instantiate() as Node3D
+				handler.name = "BaggageTrolleyHandler"
+				handler.position = Vector3(0.0, 0.0, 1.35)
+				handler.rotation = Vector3.ZERO
+				_tug_follow.add_child(handler)
+			_box(_tug_follow, null, Vector3(0.0, 1.05, 0.92), Vector3(0.95, 0.08, 0.08), _mat(Color.html("#1F2937"), 0.55, 0.5), Vector3.ZERO, false)
 
 
 func _build_wind_ribbons_and_sky_rings() -> void:
@@ -924,7 +945,8 @@ func _spawn_airport_cast() -> void:
 
 	# 2) 29 Passengers (>= 1.50m spacing, StandingSlotRegistry validated -> total 32 with Captain + 2 Officers!)
 	var trav_sc: PackedScene = load(TRAVELER_PATH) as PackedScene if ResourceLoader.exists(TRAVELER_PATH) else COMMUTER_GLB
-	var pool: Array[PackedScene] = [trav_sc, COMMUTER_GLB, TOURIST_GLB, JOURNALIST_GLB, GRANDMA_GLB, WAITER_GLB, BAKER_GLB, trav_sc]
+	var capt_sc: PackedScene = load(CAPTAIN_PATH) as PackedScene if ResourceLoader.exists(CAPTAIN_PATH) else trav_sc
+	var pool: Array[PackedScene] = [trav_sc, capt_sc, OFFICER_GLB, trav_sc]
 	var spots: Array[Vector3] = [
 		Vector3(-19.5, 0.0, -10.0), Vector3(-16.5, 0.0, -10.0), Vector3(-13.5, 0.0, -10.0), Vector3(-10.5, 0.0, -10.0),
 		Vector3(-19.5, 0.0, -6.5),  Vector3(-16.5, 0.0, -6.5),  Vector3(-13.5, 0.0, -6.5),  Vector3(-10.5, 0.0, -6.5),
@@ -1004,6 +1026,9 @@ func _build_hud_and_overlays() -> void:
 			add_child(_objective_hud)
 			_objective_hud.unlock_free_roam()
 			_objective_hud._tuck_mini_demo()
+			var md: Control = _objective_hud.get_node_or_null("GameplayHUDRoot/ControlsMiniDemo") as Control
+			if md != null:
+				md.visible = false
 			_objective_hud.pause_requested.connect(func() -> void: _toggle_pause_menu())
 			_objective_hud.set_letter_pouch(3, 3, false)
 			_objective_hud.set_gameplay_header(TWIST_HEADLINES[_active_twist], 0, TOTAL_CITIZENS_TARGET, 0, false, 0, 1.0)
@@ -1400,8 +1425,10 @@ func _build_sliding_doors_and_janitor() -> void:
 	_janitor_follow.rotation_mode = PathFollow3D.ROTATION_ORIENTED
 	jpath.add_child(_janitor_follow)
 
-	_janitor_node = COMMUTER_GLB.instantiate() as Node3D
+	var j_sc: PackedScene = load(TRAVELER_PATH) as PackedScene if ResourceLoader.exists(TRAVELER_PATH) else COMMUTER_GLB
+	_janitor_node = j_sc.instantiate() as Node3D
 	_janitor_node.name = "WaxBufferJanitor"
+	_janitor_node.rotation = Vector3.ZERO
 	_janitor_follow.add_child(_janitor_node)
 	_janitor_buffer = MeshInstance3D.new()
 	var bm := CylinderMesh.new()
@@ -1412,6 +1439,8 @@ func _build_sliding_doors_and_janitor() -> void:
 	_janitor_buffer.material_override = _mat(Color.html("#F5C542"), 0.28, 0.45)
 	_janitor_buffer.position = Vector3(0.0, 0.12, -1.15)
 	_janitor_node.add_child(_janitor_buffer)
+	# Push-handle rod connecting worker hands to buffer head ahead
+	_box(_janitor_node, null, Vector3(0.0, 0.66, -0.68), Vector3(0.08, 0.08, 1.05), _mat(Color.html("#334155"), 0.45, 0.55), Vector3(-28.0, 0.0, 0.0), false)
 	var j_cap := Label3D.new()
 	j_cap.text = "[SQUEAK!]"
 	j_cap.position = Vector3(0.0, 2.25, 0.0)

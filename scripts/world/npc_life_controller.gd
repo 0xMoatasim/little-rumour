@@ -6,12 +6,12 @@ extends Node
 # - 1.8s stuck-recovery watchdog (moves < 0.25m -> advance to next clear stop)
 # - Gentle separation (>= 1.45m) & face-to-face rumor chaining (1.1-1.4m, 1.4s huddle, 1-2 hops max)
 
-const WORK_TIME_MIN: float = 1.5
-const WORK_TIME_MAX: float = 2.5
-const STUCK_TIME_LIMIT: float = 1.8
+const WORK_TIME_MIN: float = 1.2
+const WORK_TIME_MAX: float = 2.2
+const STUCK_TIME_LIMIT: float = 1.6
 const STUCK_MIN_DIST: float = 0.25
-const WALK_SPEED: float = 2.15
-const MIN_SEPARATION: float = 1.45
+const WALK_SPEED: float = 2.35
+const MIN_SEPARATION: float = 1.40
 const CHAIN_SEARCH_RADIUS: float = 14.0
 const HUDDLE_DIST: float = 1.25
 const HUDDLE_DURATION: float = 1.4
@@ -27,7 +27,7 @@ func register_agent(node: Node3D, route: Array[Vector3], role: String = "citizen
 		"node": node,
 		"route": route,
 		"stop_idx": randi() % route.size(),
-		"work_timer": randf_range(0.2, 1.6),
+		"work_timer": randf_range(0.0, 0.55),
 		"stuck_timer": 0.0,
 		"last_pos": node.global_position,
 		"role": role,
