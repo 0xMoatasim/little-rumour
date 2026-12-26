@@ -306,8 +306,8 @@ func _build_terrain_and_spruce_pines() -> void:
 	add_child(col_root)
 
 	# Soft cool-blue snow (#CEDEEF) — ZERO pure #FFFFFF glare!
-	var m_snow := _mat(Color.html("#CEDEEF"), 0.90)
-	var m_snow_shade := _mat(Color.html("#A9C2DE"), 0.90)
+	var m_snow := _mat(Color.html("#B6CBE0"), 0.90)
+	var m_snow_shade := _mat(Color.html("#8EA8C4"), 0.90)
 	var m_cobble := _mat(Color.html("#8C8275"), 0.88)
 
 	_box(self, col_root, Vector3(0.0, -0.3, 0.0), Vector3(145.0, 0.6, 115.0), m_snow)
@@ -506,7 +506,7 @@ func _build_zone_3_upper_cable_car_station() -> void:
 		wheel.material_override = m_steel
 		wheel.position = Vector3(st_x, 13.5, -34.0)
 		add_child(wheel)
-	for tw_pos: Vector3 in [Vector3(-24.0, 6.75, 6.0), Vector3(24.0, 6.75, 6.0), Vector3(0.0, 6.75, 6.0)]:
+	for tw_pos: Vector3 in [Vector3(-24.0, 6.75, 6.0), Vector3(24.0, 6.75, 6.0)]:
 		_box(self, null, tw_pos, Vector3(0.95, 13.5, 0.95), m_steel, Vector3.ZERO, false)
 		_box(self, null, tw_pos + Vector3(0.0, 6.65, 0.0), Vector3(3.6, 0.45, 0.65), m_steel, Vector3.ZERO, false)
 	# Taut overhead steel cables matching Path3D loop
@@ -1052,8 +1052,8 @@ func _build_hud_and_aliases() -> void:
 	_banner_lbl.anchor_right = 0.5
 	_banner_lbl.offset_left = -360.0
 	_banner_lbl.offset_right = 360.0
-	_banner_lbl.offset_top = 60.0
-	_banner_lbl.offset_bottom = 92.0
+	_banner_lbl.offset_top = 96.0
+	_banner_lbl.offset_bottom = 128.0
 	_banner_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner_lbl.add_theme_font_size_override("font_size", 18)
 	_banner_lbl.add_theme_color_override("font_color", Color.html("#F5C542"))

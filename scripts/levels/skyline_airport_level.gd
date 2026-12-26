@@ -1209,8 +1209,8 @@ func _build_hud_and_overlays() -> void:
 	_banner_lbl.anchor_right = 0.5
 	_banner_lbl.offset_left = -360.0
 	_banner_lbl.offset_right = 360.0
-	_banner_lbl.offset_top = 56.0
-	_banner_lbl.offset_bottom = 90.0
+	_banner_lbl.offset_top = 96.0
+	_banner_lbl.offset_bottom = 128.0
 	_banner_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner_lbl.add_theme_font_size_override("font_size", 18)
 	_banner_lbl.add_theme_color_override("font_color", Color.html("#F5C542"))

@@ -18,7 +18,7 @@ ambient_light_source = 2
 ambient_light_color = Color(0.490, 0.643, 0.808, 1)
 ambient_light_energy = 0.34
 tonemap_mode = 2
-tonemap_exposure = 0.90
+tonemap_exposure = 0.80
 glow_enabled = false
 
 [node name="SwissAlpineVillage" type="Node3D"]
