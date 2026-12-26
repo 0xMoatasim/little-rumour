@@ -14,10 +14,25 @@ const WALK_SPEED: float = 2.35
 const MIN_SEPARATION: float = 1.40
 const CHAIN_SEARCH_RADIUS: float = 14.0
 const HUDDLE_DIST: float = 1.25
-const HUDDLE_DURATION: float = 1.4
+const HUDDLE_DURATION_CALM: float = 1.2
+const HUDDLE_DURATION_FAST: float = 0.85
 
 var monitor_only: bool = false
+var panic_speed_mult: float = 1.0
+var fast_huddles: bool = false
 var _agents: Array[Dictionary] = []
+
+
+func set_escalation(panic_pct: int) -> void:
+	if panic_pct >= 65:
+		panic_speed_mult = 1.38
+		fast_huddles = true
+	elif panic_pct >= 35:
+		panic_speed_mult = 1.20
+		fast_huddles = true
+	else:
+		panic_speed_mult = 1.0
+		fast_huddles = false
 
 
 func register_agent(node: Node3D, route: Array[Vector3], role: String = "citizen") -> void:
@@ -127,9 +142,12 @@ func _process(delta: float) -> void:
 				target_pos = tgt.global_position
 				chaining = true
 				if best_d <= HUDDLE_DIST:
-					a["huddle_timer"] = HUDDLE_DURATION
+					a["huddle_timer"] = HUDDLE_DURATION_FAST if fast_huddles else HUDDLE_DURATION_CALM
 					a["huddle_target_idx"] = best_j
 					a["hops_done"] = int(a["hops_done"]) + 1
+					var am: Node = get_node_or_null("/root/AudioManager")
+					if am != null and am.has_method("play_whisper_chatter"):
+						am.call("play_whisper_chatter")
 					continue
 
 		var to_t: Vector3 = target_pos - n.global_position
@@ -143,7 +161,7 @@ func _process(delta: float) -> void:
 			continue
 
 		var step_dir: Vector3 = to_t.normalized() if dist > 0.01 else Vector3.ZERO
-		var speed: float = WALK_SPEED * (1.22 if chaining else 1.0)
+		var speed: float = WALK_SPEED * panic_speed_mult * (1.24 if chaining else 1.0)
 		var next_p: Vector3 = n.global_position + step_dir * (speed * dt)
 		next_p.y = n.global_position.y
 		n.global_position = next_p

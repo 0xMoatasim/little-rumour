@@ -1388,6 +1388,14 @@ func _on_drop(drop_pos: Vector3, _has_ground: bool, is_perfect: bool) -> void:
 					_briefed_count += 1
 				listeners += 1
 				(e["bubble"] as ComicBubble3D).pop_line("BWOOOMP! WHAT WAS THAT?!", 2.6)
+		var am_f: Node = get_node_or_null("/root/AudioManager")
+		if am_f != null and am_f.has_method("play_harbor_foghorn"):
+			am_f.call("play_harbor_foghorn")
+		# Whole pier leaps in sync on Foghorn blast!
+		for e2: Dictionary in _citizens:
+			var cn2: Node3D = e2["node"] as Node3D
+			if cn2 != null and cn2.global_position.distance_to(_tugboat_pos) <= 45.0:
+				ComedySlapstick.pop_hat_and_bounce(cn2)
 		_add_score_points("stunt", 360 + listeners * 85)
 		_panic = clampi(_panic + 20, 0, 100)
 		_show_banner("TUGBOAT FOGHORN! +%d pts" % (360 + listeners * 85), 3.0)
@@ -1419,6 +1427,9 @@ func _on_drop(drop_pos: Vector3, _has_ground: bool, is_perfect: bool) -> void:
 					_briefed_count += 1
 				viewers += 1
 				(e["bubble"] as ComicBubble3D).pop_line("GOLDEN LANTERNS!", 2.8)
+		var am_p: Node = get_node_or_null("/root/AudioManager")
+		if am_p != null and am_p.has_method("play_pearl_chime"):
+			am_p.call("play_pearl_chime")
 		_add_score_points("stunt", 320 + viewers * 100)
 		_panic = clampi(_panic + 18, 0, 100)
 		_show_banner("GRAND LANTERN ARCHWAY! +%d pts" % (320 + viewers * 100), 3.2)
@@ -1437,6 +1448,12 @@ func _on_drop(drop_pos: Vector3, _has_ground: bool, is_perfect: bool) -> void:
 			_panic = clampi(_panic + 5, 0, 100)
 			(e["bubble"] as ComicBubble3D).pop_line(ComicBubble3D.get_short_rumor_pool("world_04")[randi() % 4], 2.2)
 			ComedySlapstick.pop_hat_and_bounce(e["node"] as Node3D)
+			var am_c: Node = get_node_or_null("/root/AudioManager")
+			if am_c != null and am_c.has_method("play_combo_ding"):
+				am_c.call("play_combo_ding", maxi(1, hop + 1))
+			var lc: NpcLifeController = get_node_or_null("NpcLifeController") as NpcLifeController
+			if lc != null:
+				lc.set_escalation(_panic)
 			_check_expose_unlock()
 			break
 

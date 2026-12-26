@@ -755,6 +755,26 @@ func _verify_wardrobe_hubs_and_atmosphere() -> void:
 
 	_assert(seen_outfits.size() == 4, "Unified Policeman wears 4 distinct level uniforms (%d/4)" % seen_outfits.size())
 
+	# Audio Verification: SFX bus separation + >= 18 non-empty PCM AudioStreamWAV clips
+	var am: Node = root.get_node_or_null("AudioManager")
+	_assert(am != null, "AudioManager autoload present for Audio Verification")
+	if am != null:
+		var prev_track: String = str(am.call("get_current_music_track_id"))
+		am.call("set_music_track", "off", false)
+		am.call("apply_volume_settings")
+		var sfx_idx: int = AudioServer.get_bus_index("SFX")
+		_assert(sfx_idx >= 0 and not AudioServer.is_bus_mute(sfx_idx) and AudioServer.get_bus_volume_db(sfx_idx) >= -6.0, "SFX bus exists, unmuted & >= -6 dB even with Music Off")
+		am.call("set_music_track", prev_track, false)
+		am.call("apply_volume_settings")
+
+		var bank: Dictionary = am.call("get_sfx_bank") as Dictionary
+		var valid_clips: int = 0
+		for k: Variant in bank.keys():
+			var w: AudioStreamWAV = bank[k] as AudioStreamWAV
+			if w != null and w.data.size() > 500 and int(am.call("get_sfx_clip_peak", w)) > 0:
+				valid_clips += 1
+		_assert(bank.size() >= 18 and valid_clips == bank.size(), "AudioManager pre-builds >= 18 non-empty PCM WAV clips (%d/%d valid)" % [valid_clips, bank.size()])
+
 
 func _find_by_class(root_node: Node, cls_name: String) -> Array[Node]:
 	var out: Array[Node] = []

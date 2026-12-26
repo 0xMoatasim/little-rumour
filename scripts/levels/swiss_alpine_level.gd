@@ -1320,6 +1320,9 @@ func _on_drop(drop_pos: Vector3, _has_ground: bool, is_perfect: bool) -> void:
 					_briefed_count += 1
 				listeners += 1
 				(e["bubble"] as ComicBubble3D).pop_line("ECHO: *COO-OO-OO!*", 2.6)
+		var am_h: Node = get_node_or_null("/root/AudioManager")
+		if am_h != null and am_h.has_method("play_alpine_echo_horn"):
+			am_h.call("play_alpine_echo_horn")
 		_add_score_points("stunt", 340 + listeners * 80)
 		_panic = clampi(_panic + 18, 0, 100)
 		_show_banner("MOUNTAIN ECHO HORN! +%d pts" % (340 + listeners * 80), 3.0)
@@ -1349,6 +1352,9 @@ func _on_drop(drop_pos: Vector3, _has_ground: bool, is_perfect: bool) -> void:
 					_briefed_count += 1
 				viewers += 1
 				(e["bubble"] as ComicBubble3D).pop_line("THE CHEESE IS LOOSE!!", 2.8)
+		var am_ch: Node = get_node_or_null("/root/AudioManager")
+		if am_ch != null and am_ch.has_method("play_cheese_rumble"):
+			am_ch.call("play_cheese_rumble")
 		_add_score_points("stunt", 300 + viewers * 100)
 		_panic = clampi(_panic + 20, 0, 100)
 		_show_banner("GIANT CHEESE-WHEEL STAMPEDE! +%d pts" % (300 + viewers * 100), 3.2)
@@ -1368,6 +1374,12 @@ func _on_drop(drop_pos: Vector3, _has_ground: bool, is_perfect: bool) -> void:
 			_panic = clampi(_panic + 5, 0, 100)
 			(e["bubble"] as ComicBubble3D).pop_line(ComicBubble3D.get_short_rumor_pool("world_03")[randi() % 4], 2.2)
 			ComedySlapstick.pop_hat_and_bounce(e["node"] as Node3D)
+			var am_d: Node = get_node_or_null("/root/AudioManager")
+			if am_d != null and am_d.has_method("play_combo_ding"):
+				am_d.call("play_combo_ding", maxi(1, hop + 1))
+			var lc: NpcLifeController = get_node_or_null("NpcLifeController") as NpcLifeController
+			if lc != null:
+				lc.set_escalation(_panic)
 			_check_expose_unlock()
 			break
 

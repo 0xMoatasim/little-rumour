@@ -1723,6 +1723,16 @@ func _on_drop(drop_pos: Vector3, _has_ground: bool, is_perfect: bool) -> void:
 				if b != null:
 					b.pop_line(ComicBubble3D.get_short_rumor_pool("world_02")[randi() % 4], 2.2)
 					ComedySlapstick.pop_hat_and_bounce(cn)
+				var am_c: Node = get_node_or_null("/root/AudioManager")
+				if am_c != null and am_c.has_method("play_combo_ding"):
+					am_c.call("play_combo_ding", maxi(1, int(round((_chain_mult - 1.0) * 6.0)) + 1))
+				if _chain_mult >= 1.45:
+					_show_banner("CHAOS FEVER! CHAIN x%.1f" % _chain_mult, 1.8)
+				elif _chain_mult >= 1.25:
+					_show_banner("DOUBLE GOSSIP!", 1.5)
+				var lc: NpcLifeController = get_node_or_null("NpcLifeController") as NpcLifeController
+				if lc != null:
+					lc.set_escalation(_panic)
 				_add_points("drops", pts, 6)
 			break
 
@@ -1730,6 +1740,9 @@ func _on_drop(drop_pos: Vector3, _has_ground: bool, is_perfect: bool) -> void:
 func _trigger_departures_board() -> void:
 	_board_triggered = true
 	_stunts_done += 1
+	var am_b: Node = get_node_or_null("/root/AudioManager")
+	if am_b != null and am_b.has_method("play_split_flap_clack"):
+		am_b.call("play_split_flap_clack")
 	for li: int in range(_board_labels.size()):
 		_board_labels[li].text = DEPARTURE_LINES_CHAOS[li % DEPARTURE_LINES_CHAOS.size()]
 		_board_labels[li].modulate = Color.html("#FF6A5A")
@@ -1751,6 +1764,9 @@ func _trigger_departures_board() -> void:
 func _trigger_pa_booth() -> void:
 	_pa_triggered = true
 	_stunts_done += 1
+	var am_p: Node = get_node_or_null("/root/AudioManager")
+	if am_p != null and am_p.has_method("play_airport_pa_chime"):
+		am_p.call("play_airport_pa_chime")
 	_tourist_distracted_timer = 8.0
 	if _pa_cone_mesh != null:
 		_pa_cone_mesh.visible = true
@@ -1773,6 +1789,9 @@ func _trigger_pa_booth() -> void:
 func _trigger_luggage_carousel() -> void:
 	_carousel_triggered = true
 	_stunts_done += 1
+	var am_s: Node = get_node_or_null("/root/AudioManager")
+	if am_s != null and am_s.has_method("play_suitcase_pop"):
+		am_s.call("play_suitcase_pop")
 	var viewers: int = 0
 	for entry: Dictionary in _citizens:
 		var cn: Node3D = entry["node"] as Node3D

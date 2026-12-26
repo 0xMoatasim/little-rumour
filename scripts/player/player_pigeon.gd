@@ -612,10 +612,20 @@ func _physics_process(raw_delta: float) -> void:
 
 	if Input.is_action_just_pressed("fly_ascend"):
 		_buf_ascend_timer = INPUT_BUFFER_TIME
+		var am_f: Node = get_node_or_null("/root/AudioManager")
+		if am_f != null and am_f.has_method("play_wing_flap"):
+			am_f.call("play_wing_flap")
+	if Input.is_action_just_pressed("dive_boost") and current_state != State.GROUND_WALK:
+		var am_d: Node = get_node_or_null("/root/AudioManager")
+		if am_d != null and am_d.has_method("play_dive_rush"):
+			am_d.call("play_dive_rush")
 
 	if _buf_drop_timer > 0.0 and _drop_cooldown_timer <= 0.0:
 		_buf_drop_timer = 0.0
 		_drop_cooldown_timer = 0.14
+		var am_dr: Node = get_node_or_null("/root/AudioManager")
+		if am_dr != null and am_dr.has_method("play_letter_drop"):
+			am_dr.call("play_letter_drop")
 		_trigger_action_drop()
 	if _buf_tease_timer > 0.0 and _tease_cooldown_timer <= 0.0:
 		_buf_tease_timer = 0.0

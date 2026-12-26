@@ -56,6 +56,7 @@ var _cur_buzz_gain: float = 0.0
 var _cur_pursuit_gain: float = 0.0
 var _music_duck_mult: float = 1.0
 
+var _sfx_bank: Dictionary = {}
 var _wav_timpani: AudioStreamWAV = null
 var _wav_brass_swell: AudioStreamWAV = null
 var _wav_coo: AudioStreamWAV = null
@@ -118,14 +119,21 @@ func _ready() -> void:
 	_ambience_panic_player.volume_db = -80.0
 	add_child(_ambience_panic_player)
 
+	_ensure_audio_buses()
+
 	for i: int in range(SFX_POOL_SIZE):
 		var p := AudioStreamPlayer.new()
+		p.bus = &"SFX"
 		add_child(p)
 		_sfx_players.append(p)
 	for i: int in range(VOICE_POOL_SIZE):
 		var vp := AudioStreamPlayer.new()
+		vp.bus = &"SFX"
 		add_child(vp)
 		_voice_players.append(vp)
+	for mp: AudioStreamPlayer in [_music_player, _music_calm_player, _music_buzz_player, _music_pursuit_player, _ambience_calm_player, _ambience_panic_player]:
+		if mp != null:
+			mp.bus = &"Music"
 
 	var master_idx: int = AudioServer.get_bus_index("Master")
 	if master_idx >= 0 and AudioServer.get_bus_effect_count(master_idx) == 0:
@@ -165,6 +173,7 @@ func _ready() -> void:
 	_wav_voice_mayor = _build_voice_mayor()
 	_wav_voice_mayor_calm = _build_voice_mayor_calm()
 	_wav_voice_mayor_pond = _build_voice_mayor_pond()
+	_build_hq_sfx_bank()
 
 	_load_voice_captions()
 	apply_volume_settings()
@@ -292,6 +301,36 @@ func apply_volume_settings() -> void:
 	if master_idx >= 0:
 		AudioServer.set_bus_volume_db(master_idx, linear_to_db(maxf(0.0001, _master_vol)))
 		AudioServer.set_bus_mute(master_idx, _master_vol <= 0.005)
+	var sfx_idx: int = AudioServer.get_bus_index("SFX")
+	if sfx_idx >= 0:
+		AudioServer.set_bus_volume_db(sfx_idx, linear_to_db(maxf(0.0001, _sfx_vol)))
+		AudioServer.set_bus_mute(sfx_idx, _sfx_vol <= 0.005)
+	var mus_idx: int = AudioServer.get_bus_index("Music")
+	if mus_idx >= 0:
+		var m_off: bool = _music_muted or _active_track_id == "off"
+		AudioServer.set_bus_volume_db(mus_idx, -80.0 if m_off else linear_to_db(maxf(0.0001, _music_vol)))
+		AudioServer.set_bus_mute(mus_idx, m_off)
+
+
+func _ensure_audio_buses() -> void:
+	if AudioServer.get_bus_index("SFX") < 0:
+		AudioServer.add_bus()
+		var idx: int = AudioServer.get_bus_count() - 1
+		AudioServer.set_bus_name(idx, "SFX")
+		AudioServer.set_bus_send(idx, "Master")
+	if AudioServer.get_bus_index("Music") < 0:
+		AudioServer.add_bus()
+		var midx: int = AudioServer.get_bus_count() - 1
+		AudioServer.set_bus_name(midx, "Music")
+		AudioServer.set_bus_send(midx, "Master")
+	var s_idx: int = AudioServer.get_bus_index("SFX")
+	if s_idx >= 0:
+		AudioServer.set_bus_volume_db(s_idx, 0.0)
+		AudioServer.set_bus_mute(s_idx, false)
+	var m_idx: int = AudioServer.get_bus_index("Master")
+	if m_idx >= 0:
+		AudioServer.set_bus_volume_db(m_idx, 0.0)
+		AudioServer.set_bus_mute(m_idx, false)
 
 
 func stop_all_cinematic_audio() -> void:
@@ -1235,33 +1274,171 @@ func _play_sfx(stream: AudioStreamWAV, base_db: float, pitch_scale: float) -> vo
 		return
 	var sid: int = stream.get_instance_id()
 	var now: int = Time.get_ticks_msec()
-	if _last_play_msec.has(sid) and (now - int(_last_play_msec[sid])) < SFX_MIN_COOLDOWN_MSEC:
+	if _last_play_msec.has(sid) and (now - int(_last_play_msec[sid])) < 65:
 		return
-	# Keep Hero Pigeon & crisp UI sounds always responsive; serialize all other funny/disturbance SFX to ONE at a time!
-	var is_hero_or_ui: bool = (
-		stream == _wav_coo
-		or stream == _wav_chirp
-		or stream == _wav_whoosh
-		or stream == _wav_perfect
-		or stream == _wav_ui_tick
-		or stream == _wav_demo_check
-	)
-	if not is_hero_or_ui:
-		if _active_non_hero_sfx_player != null and is_instance_valid(_active_non_hero_sfx_player) and _active_non_hero_sfx_player.playing:
-			return
-		if (now - _last_non_hero_sfx_msec) < NON_HERO_SFX_COOLDOWN_MSEC:
-			return
-		_last_non_hero_sfx_msec = now
 	_last_play_msec[sid] = now
 	var sfx_db: float = linear_to_db(maxf(0.0001, _sfx_vol))
 	var p: AudioStreamPlayer = _sfx_players[_next_sfx_idx]
 	_next_sfx_idx = (_next_sfx_idx + 1) % _sfx_players.size()
 	p.stream = stream
-	p.volume_db = -80.0 if _sfx_vol <= 0.005 else ((base_db if is_hero_or_ui else (base_db - 2.5)) + sfx_db)
-	p.pitch_scale = pitch_scale
+	p.volume_db = -80.0 if _sfx_vol <= 0.005 else (base_db + sfx_db)
+	p.pitch_scale = pitch_scale * randf_range(0.95, 1.05)
 	p.play()
-	if not is_hero_or_ui:
-		_active_non_hero_sfx_player = p
+
+
+func _synth_44k_clip(dur: float, f0: float, f1: float, wave_kind: String = "sine", vib_hz: float = 0.0) -> AudioStreamWAV:
+	var sr: int = 44100
+	var count: int = maxi(600, int(float(sr) * dur))
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	var phase: float = 0.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(f0 * 17.0 + f1 * 31.0)
+	for i: int in range(count):
+		var t: float = float(i) / float(count)
+		var freq: float = lerpf(f0, f1, t)
+		if vib_hz > 0.0:
+			freq += sin(t * TAU * vib_hz) * 38.0
+		phase += (TAU * freq) / float(sr)
+		var env: float = minf(1.0, t * 28.0) * exp(-t * 3.4)
+		var raw: float = 0.0
+		if wave_kind == "noise":
+			raw = rng.randf_range(-0.75, 0.75) * exp(-t * 4.5)
+		elif wave_kind == "brass":
+			raw = (sin(phase) * 0.6 + sin(phase * 2.0) * 0.28 + sin(phase * 3.0) * 0.14)
+		elif wave_kind == "bell":
+			raw = (sin(phase) * 0.58 + sin(phase * 2.0) * 0.26 + sin(phase * 2.52) * 0.18)
+		else:
+			raw = sin(phase) * 0.8 + sin(phase * 1.5) * 0.18
+		var s: int = clampi(int(raw * env * 18500.0), -32767, 32767)
+		data.encode_s16(i * 2, s)
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = sr
+	wav.stereo = false
+	wav.data = data
+	return wav
+
+
+func _build_hq_sfx_bank() -> void:
+	_sfx_bank = {
+		"wing_flap": _synth_44k_clip(0.16, 220.0, 120.0, "noise"),
+		"dive_rush": _synth_44k_clip(0.28, 360.0, 160.0, "noise"),
+		"pigeon_coo": _wav_coo if _wav_coo != null else _synth_44k_clip(0.24, 620.0, 940.0, "sine", 6.0),
+		"letter_drop": _synth_44k_clip(0.15, 720.0, 340.0, "sine"),
+		"mail_refill": _wav_perfect if _wav_perfect != null else _synth_44k_clip(0.32, 520.0, 1040.0, "bell"),
+		"boing": _wav_boing if _wav_boing != null else _synth_44k_clip(0.28, 220.0, 560.0, "sine", 14.0),
+		"slide_whistle": _wav_whistle if _wav_whistle != null else _synth_44k_clip(0.30, 380.0, 1250.0, "sine"),
+		"comic_gasp": _synth_44k_clip(0.18, 420.0, 880.0, "sine"),
+		"whisper_chatter": _synth_44k_clip(0.24, 480.0, 620.0, "sine", 18.0),
+		"combo_ding": _synth_44k_clip(0.24, 660.0, 990.0, "bell"),
+		"sneeze": _synth_44k_clip(0.26, 950.0, 260.0, "noise"),
+		"shutter_snap": _wav_shutter if _wav_shutter != null else _synth_44k_clip(0.12, 1200.0, 420.0, "noise"),
+		"brass_fanfare": _wav_fanfare if _wav_fanfare != null else _synth_44k_clip(0.55, 330.0, 660.0, "brass"),
+		"town_bell": _synth_44k_clip(0.75, 220.0, 218.0, "bell"),
+		"sprinkler_tick": _synth_44k_clip(0.12, 1100.0, 720.0, "noise"),
+		"cup_rattle": _synth_44k_clip(0.16, 1320.0, 1480.0, "bell"),
+		"koi_kerplunk": _wav_splash if _wav_splash != null else _synth_44k_clip(0.24, 340.0, 140.0, "sine"),
+		"airport_pa_chime": _synth_44k_clip(0.40, 523.0, 784.0, "bell"),
+		"split_flap_clack": _synth_44k_clip(0.14, 980.0, 420.0, "noise"),
+		"officer_whistle": _wav_officer_whistle if _wav_officer_whistle != null else _synth_44k_clip(0.25, 1850.0, 2100.0, "sine", 24.0),
+		"suitcase_pop": _synth_44k_clip(0.20, 280.0, 680.0, "sine"),
+		"jet_whoosh": _synth_44k_clip(0.36, 440.0, 190.0, "noise"),
+		"alpine_echo_horn": _synth_44k_clip(0.68, 174.0, 261.0, "brass"),
+		"cheese_rumble": _synth_44k_clip(0.38, 110.0, 75.0, "brass"),
+		"thermal_whoosh": _synth_44k_clip(0.28, 320.0, 640.0, "noise"),
+		"harbor_foghorn": _synth_44k_clip(0.72, 110.0, 104.0, "brass"),
+		"seagull_cry": _synth_44k_clip(0.30, 1180.0, 860.0, "sine", 10.0),
+		"pearl_chime": _synth_44k_clip(0.42, 880.0, 1320.0, "bell"),
+		"parrot_squawk": _synth_44k_clip(0.22, 920.0, 1460.0, "brass", 16.0),
+		"duck_squeak_splash": _synth_44k_clip(0.26, 780.0, 520.0, "sine", 12.0),
+	}
+
+
+func get_sfx_bank() -> Dictionary:
+	return _sfx_bank
+
+
+func get_sfx_clip_peak(wav: AudioStreamWAV) -> int:
+	if wav == null or wav.data.size() < 2:
+		return 0
+	var peak: int = 0
+	var step: int = maxi(2, (wav.data.size() / 200) & ~1)
+	for i: int in range(0, wav.data.size() - 1, step):
+		var v: int = absi(wav.data.decode_s16(i))
+		if v > peak:
+			peak = v
+	return peak
+
+
+func play_wing_flap() -> void:
+	_play_sfx(_sfx_bank.get("wing_flap") as AudioStreamWAV, -7.0, 1.0)
+
+
+func play_dive_rush() -> void:
+	_play_sfx(_sfx_bank.get("dive_rush") as AudioStreamWAV, -5.0, 1.0)
+
+
+func play_letter_drop() -> void:
+	_play_sfx(_sfx_bank.get("letter_drop") as AudioStreamWAV, -3.5, 1.0)
+
+
+func play_combo_ding(hop: int = 1) -> void:
+	var pentatonic: Array[float] = [1.0, 1.122, 1.26, 1.498, 1.682, 2.0]
+	var p: float = pentatonic[clampi(hop - 1, 0, pentatonic.size() - 1)]
+	_play_sfx(_sfx_bank.get("combo_ding") as AudioStreamWAV, -2.5, p)
+
+
+func play_sneeze() -> void:
+	_play_sfx(_sfx_bank.get("sneeze") as AudioStreamWAV, -2.5, 1.0)
+
+
+func play_whisper_chatter() -> void:
+	_play_sfx(_sfx_bank.get("whisper_chatter") as AudioStreamWAV, -4.5, 1.0)
+
+
+func play_town_bell() -> void:
+	_play_sfx(_sfx_bank.get("town_bell") as AudioStreamWAV, -2.0, 1.0)
+
+
+func play_airport_pa_chime() -> void:
+	_play_sfx(_sfx_bank.get("airport_pa_chime") as AudioStreamWAV, -2.5, 1.0)
+
+
+func play_split_flap_clack() -> void:
+	_play_sfx(_sfx_bank.get("split_flap_clack") as AudioStreamWAV, -3.5, 1.0)
+
+
+func play_suitcase_pop() -> void:
+	_play_sfx(_sfx_bank.get("suitcase_pop") as AudioStreamWAV, -3.0, 1.0)
+
+
+func play_alpine_echo_horn() -> void:
+	_play_sfx(_sfx_bank.get("alpine_echo_horn") as AudioStreamWAV, -2.0, 1.0)
+
+
+func play_cheese_rumble() -> void:
+	_play_sfx(_sfx_bank.get("cheese_rumble") as AudioStreamWAV, -3.0, 1.0)
+
+
+func play_thermal_whoosh() -> void:
+	_play_sfx(_sfx_bank.get("thermal_whoosh") as AudioStreamWAV, -4.0, 1.0)
+
+
+func play_harbor_foghorn() -> void:
+	_play_sfx(_sfx_bank.get("harbor_foghorn") as AudioStreamWAV, -1.5, 1.0)
+
+
+func play_pearl_chime() -> void:
+	_play_sfx(_sfx_bank.get("pearl_chime") as AudioStreamWAV, -3.0, 1.0)
+
+
+func play_parrot_squawk() -> void:
+	_play_sfx(_sfx_bank.get("parrot_squawk") as AudioStreamWAV, -2.5, 1.0)
+
+
+func play_duck_splash() -> void:
+	_play_sfx(_sfx_bank.get("duck_squeak_splash") as AudioStreamWAV, -2.5, 1.0)
 
 
 func _build_timpani() -> AudioStreamWAV:
