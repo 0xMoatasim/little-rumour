@@ -102,6 +102,12 @@ var _speedrun_lbl: Label = null
 var _casebook_open: bool = false
 var _casebook_btn: Button = null
 var _casebook_stats_lbl: Label = null
+var _wardrobe_btn: Button = null
+var _wardrobe_drawer: PanelContainer = null
+var _wardrobe_drawer_open: bool = false
+var _wardrobe_drawer_btns: Dictionary = {}
+var _wardrobe_auto_btn: CheckButton = null
+var _wardrobe_tap_times: Array[float] = []
 var _last_score_val: int = 0
 var _last_chain_mult: float = 1.0
 var _last_buzz_text: String = "Whispers: 0 | Buzz: 0%"
@@ -124,6 +130,9 @@ func _ready() -> void:
 	_combo_badge.visible = false
 	if _district_banner != null:
 		_district_banner.visible = false
+	if _wardrobe_drawer != null:
+		_wardrobe_drawer.visible = false
+	_wardrobe_drawer_open = false
 
 	_skip_btn.pressed.connect(func() -> void: skip_tutorial_requested.emit())
 	if _guide_btn != null:
@@ -150,6 +159,7 @@ func _ready() -> void:
 	_build_score_pop_pool()
 	_build_compass_and_accessibility_hud()
 	_build_casebook_controls()
+	_build_wardrobe_hud_controls()
 	var am_cap: Node = get_node_or_null("/root/AudioManager")
 	if am_cap != null and am_cap.has_signal("voice_caption_triggered"):
 		am_cap.connect("voice_caption_triggered", func(txt: String) -> void:
@@ -457,6 +467,9 @@ func reset_ui_for_intro() -> void:
 		_buzz_badge.visible = false
 	if _district_banner != null:
 		_district_banner.visible = false
+	if _wardrobe_drawer != null:
+		_wardrobe_drawer.visible = false
+	_wardrobe_drawer_open = false
 
 
 func is_mini_demo_visible() -> bool:
@@ -535,6 +548,169 @@ func _unhandled_input(event: InputEvent) -> void:
 		if k.keycode == KEY_B:
 			toggle_casebook()
 			get_viewport().set_input_as_handled()
+		elif k.keycode == KEY_V:
+			_on_wardrobe_hud_btn_pressed()
+			get_viewport().set_input_as_handled()
+
+
+func _build_wardrobe_hud_controls() -> void:
+	if _utility_row != null:
+		_wardrobe_btn = Button.new()
+		_wardrobe_btn.name = "WardrobeBtn"
+		_wardrobe_btn.text = "Wardrobe [V]"
+		_wardrobe_btn.tooltip_text = "Open Wardrobe [V] • Triple-tap [V] or 3-click to Shake Off!"
+		_wardrobe_btn.mouse_filter = Control.MOUSE_FILTER_STOP
+		_wardrobe_btn.focus_mode = Control.FOCUS_NONE
+		_wardrobe_btn.pressed.connect(_on_wardrobe_hud_btn_pressed)
+		_utility_row.add_child(_wardrobe_btn)
+		_utility_row.move_child(_wardrobe_btn, mini(1, _utility_row.get_child_count() - 1))
+	if _gameplay_root == null:
+		return
+	_wardrobe_drawer = PanelContainer.new()
+	_wardrobe_drawer.name = "QuickWardrobeDrawer"
+	_wardrobe_drawer.mouse_filter = Control.MOUSE_FILTER_STOP
+	_wardrobe_drawer.visible = false
+	_wardrobe_drawer.anchor_left = 1.0
+	_wardrobe_drawer.anchor_right = 1.0
+	_wardrobe_drawer.anchor_top = 0.0
+	_wardrobe_drawer.anchor_bottom = 0.0
+	_wardrobe_drawer.offset_left = -316.0
+	_wardrobe_drawer.offset_right = -16.0
+	_wardrobe_drawer.offset_top = 86.0
+	_wardrobe_drawer.offset_bottom = 416.0
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.08, 0.12, 0.19, 0.94)
+	sb.border_color = Color(0.96, 0.77, 0.26, 0.92)
+	sb.set_border_width_all(2)
+	sb.set_corner_radius_all(12)
+	sb.content_margin_left = 12.0
+	sb.content_margin_right = 12.0
+	sb.content_margin_top = 10.0
+	sb.content_margin_bottom = 10.0
+	_wardrobe_drawer.add_theme_stylebox_override("panel", sb)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 6)
+	_wardrobe_drawer.add_child(vb)
+
+	var hdr := Label.new()
+	hdr.text = "WARDROBE • 3x [V] SHAKE OFF"
+	hdr.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hdr.add_theme_font_size_override("font_size", 13)
+	hdr.add_theme_color_override("font_color", Color(0.96, 0.77, 0.26, 1.0))
+	vb.add_child(hdr)
+
+	_wardrobe_auto_btn = CheckButton.new()
+	_wardrobe_auto_btn.text = "Auto-Adapt to World"
+	_wardrobe_auto_btn.mouse_filter = Control.MOUSE_FILTER_STOP
+	_wardrobe_auto_btn.focus_mode = Control.FOCUS_NONE
+	_wardrobe_auto_btn.toggled.connect(func(toggled: bool) -> void:
+		var sm: Node = get_node_or_null("/root/SaveManager")
+		if sm != null and sm.has_method("set_auto_adapt_world"):
+			sm.call("set_auto_adapt_world", toggled)
+		_sync_wardrobe_on_players()
+		_refresh_wardrobe_drawer()
+	)
+	vb.add_child(_wardrobe_auto_btn)
+
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(272, 200)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	vb.add_child(sc)
+
+	var list_vb := VBoxContainer.new()
+	list_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	list_vb.add_theme_constant_override("separation", 4)
+	sc.add_child(list_vb)
+
+	_wardrobe_drawer_btns.clear()
+	for item in WardrobeManager.get_all_items():
+		var item_id: String = String(item.get("id", ""))
+		var b := Button.new()
+		b.text = String(item.get("label", item_id))
+		b.mouse_filter = Control.MOUSE_FILTER_STOP
+		b.focus_mode = Control.FOCUS_NONE
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(func() -> void:
+			var sm: Node = get_node_or_null("/root/SaveManager")
+			WardrobeManager.toggle_item(sm, item_id)
+			_sync_wardrobe_on_players()
+			_refresh_wardrobe_drawer()
+		)
+		list_vb.add_child(b)
+		_wardrobe_drawer_btns[item_id] = b
+
+	var clear_btn := Button.new()
+	clear_btn.text = "Remove All (Plain Pigeon)"
+	clear_btn.mouse_filter = Control.MOUSE_FILTER_STOP
+	clear_btn.focus_mode = Control.FOCUS_NONE
+	clear_btn.pressed.connect(func() -> void:
+		trigger_wardrobe_shake_off()
+	)
+	vb.add_child(clear_btn)
+	_gameplay_root.add_child(_wardrobe_drawer)
+
+
+func _on_wardrobe_hud_btn_pressed() -> void:
+	var now: float = Time.get_ticks_msec() * 0.001
+	var kept: Array[float] = []
+	for t: float in _wardrobe_tap_times:
+		if now - t <= 0.9:
+			kept.append(t)
+	kept.append(now)
+	_wardrobe_tap_times = kept
+	if _wardrobe_tap_times.size() >= 3:
+		_wardrobe_tap_times.clear()
+		trigger_wardrobe_shake_off()
+		return
+	_wardrobe_drawer_open = not _wardrobe_drawer_open
+	if _wardrobe_drawer != null:
+		_wardrobe_drawer.visible = _wardrobe_drawer_open
+		if _wardrobe_drawer_open:
+			_refresh_wardrobe_drawer()
+
+
+func _refresh_wardrobe_drawer() -> void:
+	var sm: Node = get_node_or_null("/root/SaveManager")
+	var slots: Dictionary = WardrobeManager.get_equipped_slots(sm)
+	var auto_adapt: bool = sm != null and sm.has_method("is_auto_adapt_world") and bool(sm.call("is_auto_adapt_world"))
+	if _wardrobe_auto_btn != null:
+		_wardrobe_auto_btn.set_pressed_no_signal(auto_adapt)
+	for item in WardrobeManager.get_all_items():
+		var item_id: String = String(item.get("id", ""))
+		var b: Button = _wardrobe_drawer_btns.get(item_id, null)
+		if b == null:
+			continue
+		var slot: String = String(item.get("slot", "neck"))
+		var is_eq: bool = String(slots.get(slot, "")) == item_id
+		b.text = "%s%s" % [String(item.get("label", item_id)), "  [ON]" if is_eq else ""]
+
+
+func _sync_wardrobe_on_players() -> void:
+	var tree := get_tree()
+	if tree == null:
+		return
+	for p in tree.get_nodes_in_group("player"):
+		if p != null and p.has_method("sync_cosmetic_from_save"):
+			p.call("sync_cosmetic_from_save")
+
+
+func trigger_wardrobe_shake_off() -> void:
+	var sm: Node = get_node_or_null("/root/SaveManager")
+	WardrobeManager.clear_all(sm)
+	var tree := get_tree()
+	if tree != null:
+		for p in tree.get_nodes_in_group("player"):
+			if p != null:
+				if p.has_method("play_feather_shake_off"):
+					p.call("play_feather_shake_off")
+				elif p.has_method("sync_cosmetic_from_save"):
+					p.call("sync_cosmetic_from_save")
+	_wardrobe_drawer_open = false
+	if _wardrobe_drawer != null:
+		_wardrobe_drawer.visible = false
+	_refresh_wardrobe_drawer()
+	show_style_bonus_banner("PLAIN PIGEON!")
 
 
 func show_district_banner(district_name: String) -> void:
@@ -708,6 +884,9 @@ func hide_all_gameplay_hud() -> void:
 	_combo_badge.visible = false
 	if _district_banner != null:
 		_district_banner.visible = false
+	if _wardrobe_drawer != null:
+		_wardrobe_drawer.visible = false
+	_wardrobe_drawer_open = false
 	for b: PanelContainer in _beacon_nodes:
 		b.visible = false
 	for c: Control in _edge_chevron_nodes:

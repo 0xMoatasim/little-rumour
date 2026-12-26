@@ -796,6 +796,38 @@ func _verify_wardrobe_hubs_and_atmosphere() -> void:
 		dummy_pig.queue_free()
 		oai.free()
 
+	# WardrobeManager & WindSystem Verification (All 10 unlocked, Auto-Adapt, Shake-Off, 4-level Wind)
+	var sm_w: Node = root.get_node_or_null("SaveManager")
+	var all_w_ids: Array[String] = WardrobeManager.get_all_item_ids()
+	var unlocked_cnt: int = 0
+	if sm_w != null:
+		for wid: String in all_w_ids:
+			if bool(sm_w.call("is_cosmetic_unlocked", wid)):
+				unlocked_cnt += 1
+	_assert(all_w_ids.size() >= 10 and unlocked_cnt == all_w_ids.size(), "WardrobeManager has >= 10 items & all unlocked on clean save (%d/%d)" % [unlocked_cnt, all_w_ids.size()])
+
+	if sm_w != null:
+		WardrobeManager.clear_all(sm_w)
+		WardrobeManager.toggle_item(sm_w, "spy_shades")
+		WardrobeManager.toggle_item(sm_w, "harbor_cap")
+		WardrobeManager.toggle_item(sm_w, "golden_bowtie")
+		var eq_slots: Dictionary = WardrobeManager.get_equipped_slots(sm_w)
+		_assert(String(eq_slots.get("eyes", "")) == "spy_shades" and String(eq_slots.get("head", "")) == "harbor_cap" and String(eq_slots.get("neck", "")) == "golden_bowtie", "WardrobeManager mix-and-match equips eyes+head+neck slots")
+		for wid_lvl: String in ["world_01", "world_02", "world_03", "world_04"]:
+			var auto_s: Dictionary = WardrobeManager.get_world_auto_slots(wid_lvl)
+			_assert(not auto_s.is_empty(), "Auto-Adapt to World provides outfit for %s" % wid_lvl)
+		WardrobeManager.clear_all(sm_w)
+		var cleared_s: Dictionary = WardrobeManager.get_equipped_slots(sm_w)
+		_assert(String(cleared_s.get("head", "")) == "" and String(cleared_s.get("eyes", "")) == "" and String(cleared_s.get("neck", "")) == "", "Wardrobe Shake-Off / clear_all leaves zero equipped accessories")
+
+	for wid_w: String in ["world_01", "world_02", "world_03", "world_04"]:
+		var ws := WindSystem.new()
+		root.add_child(ws)
+		ws.setup(wid_w)
+		var wv: Vector3 = ws.get_wind_at(Vector3(4.0, 6.0, 4.0))
+		_assert(wv.is_finite() and wv.length() > 0.01, "WindSystem active in %s with finite wind vector %s" % [wid_w, str(wv)])
+		ws.queue_free()
+
 
 func _find_by_class(root_node: Node, cls_name: String) -> Array[Node]:
 	var out: Array[Node] = []

@@ -173,6 +173,12 @@ var _wedge_timer: float = 0.0
 
 var _vfx_pool_root: Node3D = null
 var _reticle_dots: Array[MeshInstance3D] = []
+var _aviator_goggles: Node3D = null
+var _alpine_beanie: Node3D = null
+var _harbor_cap: Node3D = null
+var _pearl_tiara: Node3D = null
+var _beanie_pom: MeshInstance3D = null
+var _wind_flutter_t: float = 0.0
 var _reticle_dot_mat: StandardMaterial3D = null
 var _arc_dots: Array[MeshInstance3D] = []
 var _arc_dot_mat: StandardMaterial3D = null
@@ -422,22 +428,218 @@ func _build_cosmetics() -> void:
 		_trench_collar.add_child(back_c)
 		_body_pivot.add_child(_trench_collar)
 
+	# 6) Aviator Goggles & Flight Cap (Airport)
+	if _head_pivot != null and _aviator_goggles == null:
+		_aviator_goggles = Node3D.new()
+		_aviator_goggles.name = "AviatorGoggles"
+		_aviator_goggles.position = Vector3(0.0, 0.22, 0.06)
+		_aviator_goggles.visible = false
+		var cap_m := StandardMaterial3D.new()
+		cap_m.albedo_color = Color.html("#5A3E2B")
+		cap_m.roughness = 0.84
+		var g_cap := MeshInstance3D.new()
+		var gcm := SphereMesh.new()
+		gcm.radius = 0.165
+		gcm.height = 0.18
+		g_cap.mesh = gcm
+		g_cap.material_override = cap_m
+		_aviator_goggles.add_child(g_cap)
+		var lens_m := StandardMaterial3D.new()
+		lens_m.albedo_color = Color.html("#6CC4E8")
+		lens_m.roughness = 0.16
+		lens_m.metallic = 0.45
+		for sx: float in [-0.075, 0.075]:
+			var l := MeshInstance3D.new()
+			var lm := CylinderMesh.new()
+			lm.top_radius = 0.048
+			lm.bottom_radius = 0.048
+			lm.height = 0.04
+			l.mesh = lm
+			l.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+			l.position = Vector3(sx, -0.02, 0.12)
+			l.material_override = lens_m
+			_aviator_goggles.add_child(l)
+		_head_pivot.add_child(_aviator_goggles)
+
+	# 7) Alpine Knit Beanie (with bouncy pom-pom!)
+	if _head_pivot != null and _alpine_beanie == null:
+		_alpine_beanie = Node3D.new()
+		_alpine_beanie.name = "AlpineKnitBeanie"
+		_alpine_beanie.position = Vector3(0.0, 0.25, 0.0)
+		_alpine_beanie.visible = false
+		var knit_m := StandardMaterial3D.new()
+		knit_m.albedo_color = Color.html("#C23A32")
+		knit_m.roughness = 0.90
+		var b_cap := MeshInstance3D.new()
+		var bcm := SphereMesh.new()
+		bcm.radius = 0.16
+		bcm.height = 0.20
+		b_cap.mesh = bcm
+		b_cap.material_override = knit_m
+		_alpine_beanie.add_child(b_cap)
+		_beanie_pom = MeshInstance3D.new()
+		var bpm := SphereMesh.new()
+		bpm.radius = 0.055
+		bpm.height = 0.11
+		_beanie_pom.mesh = bpm
+		var pom_m := StandardMaterial3D.new()
+		pom_m.albedo_color = Color.html("#F5EFE2")
+		pom_m.roughness = 0.90
+		_beanie_pom.material_override = pom_m
+		_beanie_pom.position = Vector3(0.0, 0.13, 0.0)
+		_alpine_beanie.add_child(_beanie_pom)
+		_head_pivot.add_child(_alpine_beanie)
+
+	# 8) Harbor Captain Cap (gold anchor trim!)
+	if _head_pivot != null and _harbor_cap == null:
+		_harbor_cap = Node3D.new()
+		_harbor_cap.name = "HarborCaptainCap"
+		_harbor_cap.position = Vector3(0.0, 0.27, 0.02)
+		_harbor_cap.visible = false
+		var c_top := MeshInstance3D.new()
+		var ctm := CylinderMesh.new()
+		ctm.top_radius = 0.17
+		ctm.bottom_radius = 0.15
+		ctm.height = 0.09
+		c_top.mesh = ctm
+		var cw_m := StandardMaterial3D.new()
+		cw_m.albedo_color = Color.html("#F5F2EA")
+		cw_m.roughness = 0.84
+		c_top.material_override = cw_m
+		_harbor_cap.add_child(c_top)
+		var visor := MeshInstance3D.new()
+		var vm := BoxMesh.new()
+		vm.size = Vector3(0.20, 0.03, 0.12)
+		visor.mesh = vm
+		var vn_m := StandardMaterial3D.new()
+		vn_m.albedo_color = Color.html("#182B46")
+		vn_m.roughness = 0.72
+		visor.material_override = vn_m
+		visor.position = Vector3(0.0, -0.04, 0.13)
+		_harbor_cap.add_child(visor)
+		_head_pivot.add_child(_harbor_cap)
+
+	# 9) Pearl Market Tiara (glossy mini iridescent pearl crest!)
+	if _head_pivot != null and _pearl_tiara == null:
+		_pearl_tiara = Node3D.new()
+		_pearl_tiara.name = "PearlMarketTiara"
+		_pearl_tiara.position = Vector3(0.0, 0.28, 0.04)
+		_pearl_tiara.visible = false
+		var tiara_g := StandardMaterial3D.new()
+		tiara_g.albedo_color = Color.html("#E8BE4A")
+		tiara_g.roughness = 0.24
+		tiara_g.metallic = 0.78
+		var pearl_m := StandardMaterial3D.new()
+		pearl_m.albedo_color = Color.html("#FFF7FC")
+		pearl_m.roughness = 0.10
+		pearl_m.metallic = 0.30
+		pearl_m.emission_enabled = true
+		pearl_m.emission = Color.html("#FFEBF7")
+		pearl_m.emission_energy_multiplier = 0.45
+		var band := MeshInstance3D.new()
+		var bm := TorusMesh.new()
+		bm.inner_radius = 0.11
+		bm.outer_radius = 0.135
+		band.mesh = bm
+		band.material_override = tiara_g
+		_pearl_tiara.add_child(band)
+		for px: float in [-0.07, 0.0, 0.07]:
+			var pr := MeshInstance3D.new()
+			var pm := SphereMesh.new()
+			pm.radius = 0.042 if px == 0.0 else 0.028
+			pm.height = pm.radius * 2.0
+			pr.mesh = pm
+			pr.material_override = pearl_m
+			pr.position = Vector3(px, 0.055 if px == 0.0 else 0.035, 0.10)
+			_pearl_tiara.add_child(pr)
+		_head_pivot.add_child(_pearl_tiara)
+
+
+func apply_wardrobe_slots(slots: Dictionary) -> void:
+	var head_id: String = str(slots.get("head", ""))
+	var eyes_id: String = str(slots.get("eyes", ""))
+	var neck_id: String = str(slots.get("neck", ""))
+	if _spy_shades != null:
+		_spy_shades.visible = (eyes_id == "spy_shades")
+	if _golden_monocle != null:
+		_golden_monocle.visible = (eyes_id == "golden_monocle")
+	if _golden_bowtie != null:
+		_golden_bowtie.visible = (neck_id == "golden_bowtie")
+	if _trench_collar != null:
+		_trench_collar.visible = (neck_id == "trench_collar")
+	if _press_fedora != null:
+		_press_fedora.visible = (head_id == "press_fedora")
+	if _aviator_goggles != null:
+		_aviator_goggles.visible = (head_id == "aviator_goggles")
+	if _alpine_beanie != null:
+		_alpine_beanie.visible = (head_id == "alpine_beanie")
+	if _harbor_cap != null:
+		_harbor_cap.visible = (head_id == "harbor_cap")
+	if _pearl_tiara != null:
+		_pearl_tiara.visible = (head_id == "pearl_tiara")
+
+
+func play_feather_shake_off() -> void:
+	apply_wardrobe_slots({"head": "", "eyes": "", "neck": ""})
+	if _body_pivot != null:
+		var tw: Tween = create_tween()
+		tw.tween_property(_body_pivot, "rotation:z", 0.36, 0.07)
+		tw.tween_property(_body_pivot, "rotation:z", -0.36, 0.08)
+		tw.tween_property(_body_pivot, "rotation:z", 0.24, 0.07)
+		tw.tween_property(_body_pivot, "rotation:z", 0.0, 0.08)
+	if _takeoff_burst != null:
+		_takeoff_burst.restart()
+		_takeoff_burst.emitting = true
+	var am: Node = get_node_or_null("/root/AudioManager")
+	if am != null and am.has_method("play_slide_whistle"):
+		am.call("play_slide_whistle")
+
+
+func apply_wind_impulse(wind_vec: Vector3, dt: float) -> void:
+	_wind_flutter_t += dt
+	if not is_finite(wind_vec.x) or not is_finite(wind_vec.y) or not is_finite(wind_vec.z):
+		return
+	if current_state != State.GROUND_WALK:
+		velocity.x += wind_vec.x * dt * 0.42
+		velocity.z += wind_vec.z * dt * 0.42
+		if wind_vec.y > 0.1:
+			velocity.y = maxf(velocity.y, minf(6.5, velocity.y + wind_vec.y * dt * 1.4))
+	var flutter: float = sin(_wind_flutter_t * (10.0 + wind_vec.length() * 1.8)) * 0.14
+	if _trench_collar != null and _trench_collar.visible:
+		_trench_collar.rotation.z = flutter
+	if _beanie_pom != null and _alpine_beanie != null and _alpine_beanie.visible:
+		_beanie_pom.position.x = flutter * 0.28
+
 
 func apply_cosmetic(cosmetic_id: String) -> void:
-	if _spy_shades != null:
-		_spy_shades.visible = (cosmetic_id == "spy_shades")
-	if _golden_bowtie != null:
-		_golden_bowtie.visible = (cosmetic_id == "golden_bowtie")
-	if _press_fedora != null:
-		_press_fedora.visible = (cosmetic_id == "press_fedora")
-	if _golden_monocle != null:
-		_golden_monocle.visible = (cosmetic_id == "golden_monocle")
-	if _trench_collar != null:
-		_trench_collar.visible = (cosmetic_id == "trench_collar")
+	if cosmetic_id == "none":
+		apply_wardrobe_slots({"head": "", "eyes": "", "neck": ""})
+		return
+	var slot_n: String = WardrobeManager.get_item_slot(cosmetic_id)
+	var slots: Dictionary = {"head": "", "eyes": "", "neck": ""}
+	if slot_n != "":
+		slots[slot_n] = cosmetic_id
+	apply_wardrobe_slots(slots)
 
 
 func sync_cosmetic_from_save() -> void:
 	var sm: Node = get_node_or_null("/root/SaveManager")
+	if sm != null and sm.has_method("is_auto_adapt_world") and bool(sm.call("is_auto_adapt_world")):
+		var lid: String = "world_01"
+		var sc: Node = get_tree().current_scene if get_tree() != null else get_parent()
+		if sc != null:
+			var sn: String = sc.name.to_lower()
+			if sn.contains("airport"):
+				lid = "world_02"
+			elif sn.contains("alpine"):
+				lid = "world_03"
+			elif sn.contains("harbor"):
+				lid = "world_04"
+		apply_wardrobe_slots(WardrobeManager.get_world_auto_slots(lid))
+		return
+	if sm != null and sm.has_method("get_equipped_slots"):
+		apply_wardrobe_slots(sm.call("get_equipped_slots") as Dictionary)
+		return
 	var eq: String = "default"
 	if sm != null and sm.has_method("get_equipped_cosmetic"):
 		eq = String(sm.call("get_equipped_cosmetic"))

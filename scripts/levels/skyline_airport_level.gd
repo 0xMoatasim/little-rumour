@@ -220,6 +220,10 @@ func _ready() -> void:
 	_spawn_airport_cast()
 	_setup_atmosphere_curiosity_and_wardrobe()
 	_spawn_player_and_camera()
+	var wind := WindSystem.new()
+	wind.name = "WindSystem"
+	add_child(wind)
+	wind.setup("world_02", _pigeon)
 	var mail_guide := PigeonMailGuide.new()
 	mail_guide.name = "PigeonMailGuide"
 	add_child(mail_guide)

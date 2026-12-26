@@ -53,12 +53,10 @@ var _btn_wardrobe: Button = null
 var _btn_unstuck: Button = null
 var _wardrobe_card: PanelContainer = null
 var _wardrobe_status: Label = null
-var _btn_cos_default: Button = null
-var _btn_cos_shades: Button = null
-var _btn_cos_bowtie: Button = null
-var _btn_cos_fedora: Button = null
-var _btn_cos_collar: Button = null
-var _btn_cos_monocle: Button = null
+var _wardrobe_buttons: Dictionary = {}
+var _btn_auto_adapt: CheckButton = null
+var _btn_clear_wardrobe: Button = null
+var _first_wardrobe_btn: Button = null
 var _captions_check: CheckButton = null
 var _speedrun_check: CheckButton = null
 var _ui_scale_opt: OptionButton = null
@@ -226,7 +224,7 @@ func _build_wardrobe_and_accessibility_controls() -> void:
 		m.add_theme_constant_override("margin_bottom", 18)
 		_wardrobe_card.add_child(m)
 		var vb := VBoxContainer.new()
-		vb.add_theme_constant_override("separation", 10)
+		vb.add_theme_constant_override("separation", 8)
 		m.add_child(vb)
 
 		var hdr := Label.new()
@@ -242,30 +240,38 @@ func _build_wardrobe_and_accessibility_controls() -> void:
 		_wardrobe_status.add_theme_color_override("font_color", Color(0.84, 0.88, 0.94, 0.90))
 		vb.add_child(_wardrobe_status)
 
-		_btn_cos_default = Button.new()
-		_btn_cos_default.text = "Default Scarf"
-		_btn_cos_default.pressed.connect(func() -> void: _equip_cosmetic("default"))
-		vb.add_child(_btn_cos_default)
+		_btn_auto_adapt = CheckButton.new()
+		_btn_auto_adapt.text = "Auto-Adapt to World"
+		_btn_auto_adapt.toggled.connect(_on_auto_adapt_toggled)
+		vb.add_child(_btn_auto_adapt)
 
-		_btn_cos_shades = Button.new()
-		_btn_cos_shades.pressed.connect(func() -> void: _equip_cosmetic("spy_shades"))
-		vb.add_child(_btn_cos_shades)
+		var w_scroll := ScrollContainer.new()
+		w_scroll.custom_minimum_size = Vector2(360, 250)
+		w_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		vb.add_child(w_scroll)
 
-		_btn_cos_bowtie = Button.new()
-		_btn_cos_bowtie.pressed.connect(func() -> void: _equip_cosmetic("golden_bowtie"))
-		vb.add_child(_btn_cos_bowtie)
+		var list_vb := VBoxContainer.new()
+		list_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		list_vb.add_theme_constant_override("separation", 6)
+		w_scroll.add_child(list_vb)
 
-		_btn_cos_fedora = Button.new()
-		_btn_cos_fedora.pressed.connect(func() -> void: _equip_cosmetic("press_fedora"))
-		vb.add_child(_btn_cos_fedora)
+		_wardrobe_buttons.clear()
+		_first_wardrobe_btn = null
+		for item in WardrobeManager.get_all_items():
+			var item_id: String = String(item.get("id", ""))
+			var b := Button.new()
+			b.text = String(item.get("label", item_id))
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.pressed.connect(func() -> void: _equip_cosmetic(item_id))
+			list_vb.add_child(b)
+			_wardrobe_buttons[item_id] = b
+			if _first_wardrobe_btn == null:
+				_first_wardrobe_btn = b
 
-		_btn_cos_collar = Button.new()
-		_btn_cos_collar.pressed.connect(func() -> void: _equip_cosmetic("trench_collar"))
-		vb.add_child(_btn_cos_collar)
-
-		_btn_cos_monocle = Button.new()
-		_btn_cos_monocle.pressed.connect(func() -> void: _equip_cosmetic("golden_monocle"))
-		vb.add_child(_btn_cos_monocle)
+		_btn_clear_wardrobe = Button.new()
+		_btn_clear_wardrobe.text = "Remove All (Plain Pigeon)"
+		_btn_clear_wardrobe.pressed.connect(_on_clear_wardrobe_pressed)
+		vb.add_child(_btn_clear_wardrobe)
 
 		var back_btn := Button.new()
 		back_btn.text = "Back [Esc]"
@@ -280,57 +286,66 @@ func open_wardrobe_view() -> void:
 	_settings_card.visible = false
 	if _wardrobe_card != null:
 		_wardrobe_card.visible = true
-	if _btn_cos_default != null:
-		_btn_cos_default.grab_focus()
+	if _first_wardrobe_btn != null:
+		_first_wardrobe_btn.grab_focus()
 
 
 func _refresh_wardrobe_ui() -> void:
 	var sm: Node = get_node_or_null("/root/SaveManager")
-	var eq: String = "default"
-	var shades_ok: bool = false
-	var bowtie_ok: bool = false
-	var fedora_ok: bool = false
-	var collar_ok: bool = false
-	var monocle_ok: bool = false
+	var slots: Dictionary = WardrobeManager.get_equipped_slots(sm)
+	var auto_adapt: bool = sm != null and sm.has_method("is_auto_adapt_world") and bool(sm.call("is_auto_adapt_world"))
 	var crumbs: int = 0
-	if sm != null:
-		if sm.has_method("get_equipped_cosmetic"):
-			eq = String(sm.call("get_equipped_cosmetic"))
-		if sm.has_method("is_cosmetic_unlocked"):
-			shades_ok = bool(sm.call("is_cosmetic_unlocked", "spy_shades"))
-			bowtie_ok = bool(sm.call("is_cosmetic_unlocked", "golden_bowtie"))
-			fedora_ok = bool(sm.call("is_cosmetic_unlocked", "press_fedora"))
-			collar_ok = bool(sm.call("is_cosmetic_unlocked", "trench_collar"))
-			monocle_ok = bool(sm.call("is_cosmetic_unlocked", "golden_monocle"))
-		if sm.has_method("get_golden_breadcrumbs"):
-			crumbs = int(sm.call("get_golden_breadcrumbs"))
-	if _btn_cos_default != null:
-		_btn_cos_default.text = "Default Scarf" + ("  [EQUIPPED]" if eq == "default" else "")
-	if _btn_cos_shades != null:
-		_btn_cos_shades.disabled = not shades_ok
-		_btn_cos_shades.text = ("Mini Spy Sunglasses" + ("  [EQUIPPED]" if eq == "spy_shades" else "")) if shades_ok else "Mini Spy Sunglasses  (Clear Level 1)"
-	if _btn_cos_bowtie != null:
-		_btn_cos_bowtie.disabled = not bowtie_ok
-		_btn_cos_bowtie.text = ("Golden Bowtie" + ("  [EQUIPPED]" if eq == "golden_bowtie" else "")) if bowtie_ok else ("Golden Bowtie  (%d / 5 Breadcrumbs)" % crumbs)
-	if _btn_cos_fedora != null:
-		_btn_cos_fedora.disabled = not fedora_ok
-		_btn_cos_fedora.text = ("Press Fedora" + ("  [EQUIPPED]" if eq == "press_fedora" else "")) if fedora_ok else "Press Fedora  (Trigger Newsstand Bomb)"
-	if _btn_cos_collar != null:
-		_btn_cos_collar.disabled = not collar_ok
-		_btn_cos_collar.text = ("Detective Trench Collar" + ("  [EQUIPPED]" if eq == "trench_collar" else "")) if collar_ok else "Detective Trench Collar  (Hijack Officer)"
-	if _btn_cos_monocle != null:
-		_btn_cos_monocle.disabled = not monocle_ok
-		_btn_cos_monocle.text = ("Golden Monocle" + ("  [EQUIPPED]" if eq == "golden_monocle" else "")) if monocle_ok else "Golden Monocle  (Earn 3 Crowns)"
+	if sm != null and sm.has_method("get_golden_breadcrumbs"):
+		crumbs = int(sm.call("get_golden_breadcrumbs"))
+	if _btn_auto_adapt != null:
+		_btn_auto_adapt.set_pressed_no_signal(auto_adapt)
+	for item in WardrobeManager.get_all_items():
+		var item_id: String = String(item.get("id", ""))
+		var b: Button = _wardrobe_buttons.get(item_id, null)
+		if b == null:
+			continue
+		b.disabled = false
+		var slot: String = String(item.get("slot", "neck"))
+		var is_eq: bool = String(slots.get(slot, "")) == item_id
+		b.text = "%s (%s)%s" % [String(item.get("label", item_id)), slot.capitalize(), "  [EQUIPPED]" if is_eq else ""]
 	if _wardrobe_status != null:
-		_wardrobe_status.text = "Golden Breadcrumbs: %d / 5" % crumbs
+		var mode_txt: String = "Auto-Adapt ON" if auto_adapt else "Mix & Match"
+		_wardrobe_status.text = "10 / 10 Unlocked • %s • Breadcrumbs: %d / 5" % [mode_txt, crumbs]
+
+
+func _sync_live_pigeon_wardrobe() -> void:
+	var tree := get_tree()
+	if tree == null:
+		return
+	for p in tree.get_nodes_in_group("player"):
+		if p != null and p.has_method("sync_cosmetic_from_save"):
+			p.call("sync_cosmetic_from_save")
 
 
 func _equip_cosmetic(cosmetic_id: String) -> void:
 	var sm: Node = get_node_or_null("/root/SaveManager")
-	if sm != null and sm.has_method("set_equipped_cosmetic"):
-		sm.call("set_equipped_cosmetic", cosmetic_id)
+	WardrobeManager.toggle_item(sm, cosmetic_id)
 	_refresh_wardrobe_ui()
+	_sync_live_pigeon_wardrobe()
 	cosmetic_changed.emit(cosmetic_id)
+	settings_changed.emit()
+
+
+func _on_auto_adapt_toggled(toggled: bool) -> void:
+	var sm: Node = get_node_or_null("/root/SaveManager")
+	if sm != null and sm.has_method("set_auto_adapt_world"):
+		sm.call("set_auto_adapt_world", toggled)
+	_refresh_wardrobe_ui()
+	_sync_live_pigeon_wardrobe()
+	settings_changed.emit()
+
+
+func _on_clear_wardrobe_pressed() -> void:
+	var sm: Node = get_node_or_null("/root/SaveManager")
+	WardrobeManager.clear_all(sm)
+	_refresh_wardrobe_ui()
+	_sync_live_pigeon_wardrobe()
+	cosmetic_changed.emit("")
 	settings_changed.emit()
 
 

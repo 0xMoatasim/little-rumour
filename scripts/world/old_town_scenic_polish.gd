@@ -51,6 +51,11 @@ func _setup_atmosphere_curiosity_and_wardrobe() -> void:
 	hub.setup("world_01", Vector3(14.5, 0.0, 11.5), atm.get_mood_kind(), kid_loop)
 	call_deferred("_apply_level1_officer_uniform", atm.get_mood_kind())
 
+	var wind := WindSystem.new()
+	wind.name = "WindSystem"
+	add_child(wind)
+	wind.setup("world_01", root_node.get_node_or_null("PlayerPigeon") as Node3D)
+
 	var mail_guide := PigeonMailGuide.new()
 	mail_guide.name = "PigeonMailGuide"
 	add_child(mail_guide)

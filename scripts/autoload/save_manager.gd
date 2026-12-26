@@ -85,7 +85,13 @@ func _build_defaults() -> Dictionary:
 		},
 		"cosmetics": {
 			"equipped": "default",
-			"unlocked": ["default"],
+			"equipped_slots": {"head": "", "eyes": "", "neck": "default"},
+			"auto_adapt_world": false,
+			"unlocked": [
+				"default", "spy_shades", "golden_bowtie", "press_fedora",
+				"trench_collar", "golden_monocle", "aviator_goggles",
+				"alpine_beanie", "harbor_cap", "pearl_tiara"
+			],
 			"golden_breadcrumbs": 0,
 		},
 		"badges": [],
@@ -609,12 +615,35 @@ func _ensure_cosmetics() -> Dictionary:
 
 
 func get_unlocked_cosmetics() -> Array:
-	var c: Dictionary = _ensure_cosmetics()
-	return c.get("unlocked", ["default"]) as Array
+	return WardrobeManager.get_all_item_ids()
 
 
 func is_cosmetic_unlocked(cosmetic_id: String) -> bool:
-	return cosmetic_id in get_unlocked_cosmetics()
+	return cosmetic_id == "none" or (cosmetic_id in WardrobeManager.get_all_item_ids())
+
+
+func get_equipped_slots() -> Dictionary:
+	var c: Dictionary = _ensure_cosmetics()
+	if not c.has("equipped_slots") or typeof(c["equipped_slots"]) != TYPE_DICTIONARY:
+		c["equipped_slots"] = {"head": "", "eyes": "", "neck": "default"}
+	return c["equipped_slots"] as Dictionary
+
+
+func set_equipped_slots(slots: Dictionary) -> void:
+	var c: Dictionary = _ensure_cosmetics()
+	c["equipped_slots"] = slots.duplicate()
+	save_data()
+
+
+func is_auto_adapt_world() -> bool:
+	var c: Dictionary = _ensure_cosmetics()
+	return bool(c.get("auto_adapt_world", false))
+
+
+func set_auto_adapt_world(enabled: bool) -> void:
+	var c: Dictionary = _ensure_cosmetics()
+	c["auto_adapt_world"] = enabled
+	save_data()
 
 
 func unlock_cosmetic(cosmetic_id: String) -> bool:
