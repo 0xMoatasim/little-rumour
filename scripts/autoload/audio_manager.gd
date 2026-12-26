@@ -536,6 +536,15 @@ func _emit_voice_caption(role_key: String) -> void:
 			voice_caption_triggered.emit(txt)
 
 
+func play_coo_chime() -> void:
+	play_intro_coo()
+	play_perfect_drop()
+
+
+func play_gasp() -> void:
+	play_intro_bloop()
+
+
 func play_test_audio() -> void:
 	play_voice_babble("pigeon")
 	_play_sfx(_wav_perfect, -2.0, 1.0)

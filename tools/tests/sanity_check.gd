@@ -673,8 +673,36 @@ func _verify_wardrobe_hubs_and_atmosphere() -> void:
 			var p0: Vector3 = kids[0].position
 			for _f2: int in range(12):
 				await process_frame
-			var moved: float = kids[0].position.distance_to(p0)
+			var moved_v: Vector3 = kids[0].position - p0
+			moved_v.y = 0.0
+			var moved: float = moved_v.length()
 			_assert(moved > 0.08, "%s running children displace actively (moved=%.2fm)" % [lid, moved])
+			if moved > 0.01:
+				var move_dir: Vector3 = moved_v.normalized()
+				var vis_fwd: Vector3 = -kids[0].global_transform.basis.z
+				vis_fwd.y = 0.0
+				var fwd_dot: float = vis_fwd.normalized().dot(move_dir)
+				_assert(fwd_dot > 0.80, "%s moving NPC faces forward (dot=%.2f > 0.80)" % [lid, fwd_dot])
+
+			var mail_guide: PigeonMailGuide = inst.find_child("PigeonMailGuide", true, false) as PigeonMailGuide
+			_assert(mail_guide != null and mail_guide.get_refill_post_count() >= 2, "%s has PigeonMailGuide with >= 2 Refill Posts" % lid)
+			var pig: Node3D = inst.find_child("PlayerPigeon", true, false) as Node3D
+			if mail_guide != null and pig != null and "letters_held" in pig:
+				var orig_p: Vector3 = pig.position
+				pig.position = Vector3(10.0, 5.0, 10.0)
+				pig.set("letters_held", 0)
+				await process_frame
+				_assert(mail_guide.is_guide_active(), "%s PigeonMailGuide activates golden trail at letters == 0" % lid)
+				pig.set("letters_held", 3)
+				pig.position = orig_p
+
+			var pool: Array = ComicBubble3D.get_short_rumor_pool(lid)
+			var brevity_ok: bool = not pool.is_empty()
+			for line_v: Variant in pool:
+				var s: String = str(line_v)
+				if s.length() > 28 or s.split(" ", false).size() > 5:
+					brevity_ok = false
+			_assert(brevity_ok, "%s short rumor bubble pool <= 28 chars & <= 5 words" % lid)
 		else:
 			_assert(false, "%s has >= 3 running children" % lid)
 

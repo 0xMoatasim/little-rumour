@@ -49,13 +49,13 @@ const TWIST_HEADLINES: Array[String] = [
 ]
 
 const MUTATIONS_HOP_2_3: Array[String] = [
-	"The parrot raised pier taxes!",
-	"Tugboats run on broth!",
+	"PARROT IS BOSS?!",
+	"FAKE PEARL?!",
 ]
 
 const MUTATIONS_HOP_4_PLUS: Array[String] = [
-	"BIRDS OWN THE OCEAN NOW!!",
-	"THE ADMIRAL SALUTED A DUMPLING!!",
+	"ACHOO!!",
+	"GRAB THE HAT!",
 ]
 
 enum FinalePhase { NONE, PIER_SPRINT, DUCK_SPLASH, LOOPING_AFTERMATH }
@@ -180,6 +180,10 @@ func _ready() -> void:
 	_spawn_harbor_cast()
 	_setup_atmosphere_curiosity_and_wardrobe()
 	_spawn_player_and_camera()
+	var mail_guide := PigeonMailGuide.new()
+	mail_guide.name = "PigeonMailGuide"
+	add_child(mail_guide)
+	mail_guide.setup("world_04", _pigeon, _refill_points)
 	_build_hud_and_aliases()
 	_show_banner("HARBOR NIGHT MARKET • %s" % TWIST_HEADLINES[_active_twist], 4.2)
 
@@ -1431,7 +1435,8 @@ func _on_drop(drop_pos: Vector3, _has_ground: bool, is_perfect: bool) -> void:
 			if hop >= 2:
 				_add_score_points("chain", 80)
 			_panic = clampi(_panic + 5, 0, 100)
-			(e["bubble"] as ComicBubble3D).pop_line(_mutation_line_for_hop(hop), 2.8)
+			(e["bubble"] as ComicBubble3D).pop_line(ComicBubble3D.get_short_rumor_pool("world_04")[randi() % 4], 2.2)
+			ComedySlapstick.pop_hat_and_bounce(e["node"] as Node3D)
 			_check_expose_unlock()
 			break
 

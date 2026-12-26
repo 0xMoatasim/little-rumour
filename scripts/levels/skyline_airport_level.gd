@@ -42,12 +42,12 @@ const TWIST_HEADLINES: PackedStringArray = [
 	"THE VIP SUITCASE IS FULL OF BAGUETTES",
 ]
 const MUTATION_HOP_2_3: PackedStringArray = [
-	"The plane runs on croissants!",
-	"Boarding moved to the roof!",
+	"FLIGHT TO MARS?!",
+	"GATE 999?!",
 ]
 const MUTATION_HOP_4_PLUS: PackedStringArray = [
-	"PIGEONS GET FIRST CLASS!!",
-	"PILOT FORGOT HIS PANTS — NO, HIS PASSPORT!!",
+	"MY SOCKS!!",
+	"NOT A PLANE, SIR!",
 ]
 const DEPARTURE_LINES_NORMAL: PackedStringArray = [
 	"FLIGHT 404  •  ON TIME",
@@ -220,6 +220,10 @@ func _ready() -> void:
 	_spawn_airport_cast()
 	_setup_atmosphere_curiosity_and_wardrobe()
 	_spawn_player_and_camera()
+	var mail_guide := PigeonMailGuide.new()
+	mail_guide.name = "PigeonMailGuide"
+	add_child(mail_guide)
+	mail_guide.setup("world_02", _pigeon, _refill_points)
 	_build_hud_and_overlays()
 	_register_contract_aliases()
 
@@ -971,7 +975,8 @@ func _build_baguette_fanatic_and_cover() -> void:
 	_tourist_fanatic_node = TOURIST_GLB.instantiate() as Node3D
 	_tourist_fanatic_node.name = "BaguetteTouristFanatic"
 	_tourist_fanatic_node.position = _tourist_fanatic_pos
-	_tourist_fanatic_node.rotation.y = atan2(_carousel_center.x - _tourist_fanatic_pos.x, _carousel_center.z - _tourist_fanatic_pos.z)
+	NpcWardrobe.calibrate_character_forward(_tourist_fanatic_node)
+	_tourist_fanatic_node.rotation.y = atan2(-(_carousel_center.x - _tourist_fanatic_pos.x), -(_carousel_center.z - _tourist_fanatic_pos.z))
 	add_child(_tourist_fanatic_node)
 	var bag_mi := _box(_tourist_fanatic_node, null, Vector3(0.42, 1.38, 0.34), Vector3(0.18, 0.16, 1.15), _mat(Color.html("#E59A38"), 0.72), Vector3(18.0, 0.0, 0.0), false)
 	bag_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -1716,7 +1721,8 @@ func _on_drop(drop_pos: Vector3, _has_ground: bool, is_perfect: bool) -> void:
 				_chain_mult = minf(2.0, _chain_mult + 0.15)
 				var b: ComicBubble3D = entry["bubble"] as ComicBubble3D
 				if b != null:
-					b.pop_line(_pick_mutation_line(hop), 2.8)
+					b.pop_line(ComicBubble3D.get_short_rumor_pool("world_02")[randi() % 4], 2.2)
+					ComedySlapstick.pop_hat_and_bounce(cn)
 				_add_points("drops", pts, 6)
 			break
 
@@ -2166,9 +2172,9 @@ func _process(delta: float) -> void:
 	if _tourist_distracted_timer > 0.0:
 		_tourist_distracted_timer = maxf(0.0, _tourist_distracted_timer - dt)
 		if _tourist_fanatic_node != null:
-			_tourist_fanatic_node.rotation.y = lerp_angle(_tourist_fanatic_node.rotation.y, atan2(_pa_booth_pos.x - _tourist_fanatic_pos.x, _pa_booth_pos.z - _tourist_fanatic_pos.z), dt * 4.0)
+			_tourist_fanatic_node.rotation.y = lerp_angle(_tourist_fanatic_node.rotation.y, atan2(-(_pa_booth_pos.x - _tourist_fanatic_pos.x), -(_pa_booth_pos.z - _tourist_fanatic_pos.z)), dt * 4.0)
 	elif _tourist_fanatic_node != null:
-		_tourist_fanatic_node.rotation.y = lerp_angle(_tourist_fanatic_node.rotation.y, atan2(_carousel_center.x - _tourist_fanatic_pos.x, _carousel_center.z - _tourist_fanatic_pos.z), dt * 3.0)
+		_tourist_fanatic_node.rotation.y = lerp_angle(_tourist_fanatic_node.rotation.y, atan2(-(_carousel_center.x - _tourist_fanatic_pos.x), -(_carousel_center.z - _tourist_fanatic_pos.z)), dt * 3.0)
 	var radar_on: bool = is_snack_radar_active()
 	if _snack_radar_mesh != null:
 		_snack_radar_mesh.visible = radar_on

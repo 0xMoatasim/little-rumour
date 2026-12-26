@@ -166,7 +166,7 @@ func _build_stall_and_centerpiece() -> void:
 	for lx: float in [-1.7, 1.7]:
 		_sphere(stall, Vector3(lx, 2.45, 1.08), 0.18, lantern_mat)
 
-	# Animated Vendor behind the counter
+	# Animated Vendor behind the counter facing customers (+Z toward plaza = yaw PI)
 	_vendor = NpcWardrobe.build_stylized_person(stall, "StallVendor", level_id, false, mood_kind, 2)
 	_vendor.position = Vector3(0.0, 0.0, -0.58)
 	_vendor.rotation_degrees = Vector3(0.0, 180.0, 0.0)

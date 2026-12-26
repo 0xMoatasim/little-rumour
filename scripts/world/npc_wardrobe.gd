@@ -82,9 +82,29 @@ static func _ensure_gear_root(node: Node3D) -> Node3D:
 	return gear
 
 
+static func calibrate_character_forward(node: Node3D) -> void:
+	# Level 1 Blender character GLBs face +Z; rotate inner rig by PI so local -Z is visual face forward.
+	# Skip if BusyCitizen already calibrated its ModelRoot, or if already calibrated here.
+	if node == null or (node.has_meta("visual_forward_calibrated") and bool(node.get_meta("visual_forward_calibrated"))):
+		return
+	var rig: Node3D = node.get_node_or_null("CharacterRig") as Node3D
+	if rig != null:
+		rig.rotation.y = PI
+	else:
+		# Direct GLB instance (e.g. COMMUTER_GLB.instantiate()): rotate its first child mesh/skeleton root
+		for ch: Node in node.get_children():
+			if ch is Node3D and ch.name != "WardrobeGear" and ch.name != "ShoppingPouch" and not ch.name.contains("Bubble") and not ch.name.contains("Area"):
+				var c3: Node3D = ch as Node3D
+				if absf(c3.rotation.y) < 0.1:
+					c3.rotation.y = PI
+	node.set_meta("visual_forward_calibrated", true)
+
+
 static func apply_officer_uniform(node: Node3D, level_id: String, mood_kind: String = "day") -> void:
 	if node == null:
 		return
+	if not node.is_class("CharacterBody3D"):
+		calibrate_character_forward(node)
 	var gear: Node3D = _ensure_gear_root(node)
 	var uniform_name: String = str(UNIFORM_LABELS.get(level_id, "old_town_summer_blue"))
 
@@ -132,6 +152,8 @@ static func apply_officer_uniform(node: Node3D, level_id: String, mood_kind: Str
 static func apply_citizen_outfit(node: Node3D, level_id: String, is_child: bool = false, mood_kind: String = "day", seed_idx: int = 0) -> void:
 	if node == null:
 		return
+	if not node.is_class("CharacterBody3D"):
+		calibrate_character_forward(node)
 	var gear: Node3D = _ensure_gear_root(node)
 	var palette_ot: Array[String] = ["#F2C45A", "#E87D6A", "#68B5A8", "#9BC46E"]
 	var palette_ap: Array[String] = ["#3A7CA5", "#E86F51", "#4A5A70", "#E9C46A"]

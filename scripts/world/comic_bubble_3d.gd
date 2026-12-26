@@ -8,11 +8,22 @@ extends Node3D
 @onready var _pointer: Polygon2D = $SubViewport/Root/Pointer
 @onready var _pointer_fill: Polygon2D = $SubViewport/Root/PointerFill
 
-const MAX_VISIBLE_BUBBLES: int = 7
+const MAX_VISIBLE_BUBBLES: int = 4
 const MAX_BUBBLE_WIDTH: float = 280.0
 const VIEWPORT_W: float = 360.0
 const POINTER_ANCHOR_Y: float = 172.0
 static var _active_list: Array[ComicBubble3D] = []
+
+const SHORT_RUMOR_POOLS: Dictionary = {
+	"world_01": ["MAYOR = 3 PIGEONS?!", "NO WAY!!", "MY COFFEE!!", "CHECK THE POND!"],
+	"world_02": ["FLIGHT TO MARS?!", "GATE 999?!", "MY SOCKS!!", "NOT A PLANE, SIR!"],
+	"world_03": ["YETI ATE CHEESE?!", "FONDUE LIFT?!", "TOO SLIPPERY!", "MY SKIS!!"],
+	"world_04": ["PARROT IS BOSS?!", "FAKE PEARL?!", "ACHOO!!", "GRAB THE HAT!"],
+}
+
+
+static func get_short_rumor_pool(level_id: String) -> Array:
+	return SHORT_RUMOR_POOLS.get(level_id, SHORT_RUMOR_POOLS["world_01"]) as Array
 
 
 static func get_active_count() -> int:
@@ -38,6 +49,20 @@ func _ready() -> void:
 	_viewport.transparent_bg = true
 	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	_sprite.texture = _viewport.get_texture()
+	if _label != null:
+		_label.add_theme_font_size_override("font_size", 24)
+		_label.add_theme_color_override("font_color", Color.html("#141E2E"))
+	if _panel != null:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color.html("#FFFBF0")
+		sb.border_color = Color.html("#141E2E")
+		sb.set_border_width_all(3)
+		sb.set_corner_radius_all(12)
+		sb.content_margin_left = 14.0
+		sb.content_margin_right = 14.0
+		sb.content_margin_top = 8.0
+		sb.content_margin_bottom = 8.0
+		_panel.add_theme_stylebox_override("panel", sb)
 	visible = false
 
 
@@ -97,11 +122,9 @@ func pop_line(text_str: String, duration: float = 0.0) -> void:
 			oldest.visible = false
 			oldest._auto_hide = false
 
-	if duration > 0.0:
-		_auto_hide = true
-		_hide_timer = duration
-	else:
-		_auto_hide = false
+	var eff_dur: float = duration if duration > 0.0 else 2.2
+	_auto_hide = true
+	_hide_timer = eff_dur
 
 	var tw: Tween = create_tween()
 	tw.tween_property(self, "scale", Vector3(1.14, 1.14, 1.14), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

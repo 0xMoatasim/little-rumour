@@ -78,11 +78,20 @@ func _process(delta: float) -> void:
 		if n == null or not is_instance_valid(n):
 			continue
 
-		# Face-to-face whisper huddle pause (1.4s)
+		# Face-to-face whisper huddle pause (1.4s): both speaker & listener face each other (-Z forward)
 		var ht: float = float(a["huddle_timer"])
 		if ht > 0.0:
 			ht -= dt
 			a["huddle_timer"] = ht
+			var tidx_face: int = int(a["huddle_target_idx"])
+			if tidx_face >= 0 and tidx_face < _agents.size():
+				var other_n: Node3D = _agents[tidx_face]["node"] as Node3D
+				if other_n != null and is_instance_valid(other_n):
+					var to_o: Vector3 = other_n.global_position - n.global_position
+					to_o.y = 0.0
+					if to_o.length_squared() > 0.01:
+						n.rotation.y = lerp_angle(n.rotation.y, atan2(-to_o.x, -to_o.z), minf(1.0, dt * 8.0))
+						other_n.rotation.y = lerp_angle(other_n.rotation.y, atan2(to_o.x, to_o.z), minf(1.0, dt * 8.0))
 			if ht <= 0.0:
 				var tidx: int = int(a["huddle_target_idx"])
 				if tidx >= 0 and tidx < _agents.size():
