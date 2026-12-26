@@ -3,10 +3,11 @@
 [ext_resource type="Script" path="res://scripts/levels/harbor_night_market_level.gd" id="1_hl"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_twi"]
-sky_top_color = Color(0.102, 0.18, 0.322, 1)
-sky_horizon_color = Color(0.851, 0.549, 0.373, 1)
-ground_bottom_color = Color(0.114, 0.329, 0.427, 1)
-ground_horizon_color = Color(0.208, 0.333, 0.51, 1)
+sky_top_color = Color(0.078, 0.141, 0.259, 1)
+sky_horizon_color = Color(0.851, 0.494, 0.329, 1)
+ground_bottom_color = Color(0.063, 0.184, 0.282, 1)
+ground_horizon_color = Color(0.169, 0.275, 0.439, 1)
+sun_angle_max = 18.0
 
 [sub_resource type="Sky" id="Sky_twi"]
 sky_material = SubResource("ProceduralSkyMaterial_twi")
@@ -15,10 +16,10 @@ sky_material = SubResource("ProceduralSkyMaterial_twi")
 background_mode = 2
 sky = SubResource("Sky_twi")
 ambient_light_source = 3
-ambient_light_color = Color(0.376, 0.498, 0.659, 1)
-ambient_light_energy = 0.42
+ambient_light_color = Color(0.36, 0.48, 0.66, 1)
+ambient_light_energy = 0.46
 tonemap_mode = 2
-tonemap_exposure = 0.96
+tonemap_exposure = 0.98
 glow_enabled = false
 
 [node name="HarborNightMarket" type="Node3D"]
@@ -29,7 +30,7 @@ environment = SubResource("Environment_twi")
 
 [node name="MoonLight" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.766044, -0.413176, 0.492404, 0, 0.766044, 0.642788, -0.642788, -0.492404, 0.586824, 0, 26, 0)
-light_color = Color(0.659, 0.784, 0.961, 1)
-light_energy = 0.58
+light_color = Color(0.643, 0.776, 0.949, 1)
+light_energy = 0.56
 shadow_enabled = true
 shadow_blur = 1.4

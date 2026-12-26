@@ -123,6 +123,10 @@ var _escalation_stage: int = 0
 var _time_t: float = 0.0
 var _run_elapsed_sec: float = 0.0
 var _whistle_cd_timer: float = 0.0
+var _alpine_eagles: Array[Dictionary] = []
+var _alpine_snowflakes: Array[Dictionary] = []
+var _alpine_clouds: Array[Node3D] = []
+var _paraglider_node: Node3D = null
 
 var _hud_layer: CanvasLayer = null
 var _banner_lbl: Label = null
@@ -160,6 +164,7 @@ func _ready() -> void:
 	_build_zone_2_mid_slope_promenade()
 	_build_zone_3_upper_cable_car_station()
 	_build_zone_4_hot_spring_spa()
+	_build_scenic_alpine_amphitheater()
 	_build_navigation_region()
 	_spawn_alpine_cast()
 	_spawn_player_and_camera()
@@ -708,6 +713,184 @@ func _build_twist_clue_node(twist_idx: int) -> Node3D:
 		sm2.position = Vector3(0.0, 0.26, 0.0)
 		root.add_child(sm2)
 	return root
+
+
+func _build_scenic_alpine_amphitheater() -> void:
+	var m_rock := _mat(Color.html("#525E6B"), 0.90)
+	var m_snow_glow := _mat(Color.html("#E8D3DA"), 0.88)
+	var m_pine := _mat(Color.html("#2F5E45"), 0.88)
+	var m_win := _mat(Color.html("#FFD074"), 0.25, 0.0, Color.html("#FFB84C"), 1.4)
+	var m_bunt_r := _mat(Color.html("#C94A38"), 0.84)
+	var m_bunt_w := _mat(Color.html("#F3EEE3"), 0.86)
+	var m_wood := _mat(Color.html("#6A4B35"), 0.87)
+	var m_brass := _mat(Color.html("#D9A83B"), 0.35, 0.62)
+
+	# 16 Tall faceted snow-capped Alpine peaks with golden-pink alpenglow caps
+	for pi: int in range(16):
+		var a: float = TAU * float(pi) / 16.0
+		var r: float = 135.0 + float((pi * 17) % 34)
+		var px: float = cos(a) * r
+		var pz: float = sin(a) * r
+		var ph: float = 42.0 + float((pi * 23) % 36)
+		var pr: float = 24.0 + float((pi * 13) % 16)
+		var base := MeshInstance3D.new()
+		var bm := CylinderMesh.new()
+		bm.top_radius = pr * 0.28
+		bm.bottom_radius = pr
+		bm.height = ph * 0.65
+		bm.radial_segments = 7
+		base.mesh = bm
+		base.material_override = m_rock
+		base.position = Vector3(px, ph * 0.30 - 1.5, pz)
+		add_child(base)
+		var cap := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 1.6
+		cm.bottom_radius = pr * 0.38
+		cm.height = ph * 0.45
+		cm.radial_segments = 7
+		cap.mesh = cm
+		cap.material_override = m_snow_glow
+		cap.position = Vector3(px, ph * 0.78 - 1.5, pz)
+		add_child(cap)
+		var tree := MeshInstance3D.new()
+		var tm := CylinderMesh.new()
+		tm.top_radius = 0.6
+		tm.bottom_radius = 4.6
+		tm.height = 11.0
+		tm.radial_segments = 7
+		tree.mesh = tm
+		tree.material_override = m_pine
+		tree.position = Vector3(px * 0.72, 4.5, pz * 0.72)
+		add_child(tree)
+
+	# 8 Soft drifting valley clouds below the summits
+	var m_cloud := _mat(Color(0.95, 0.93, 0.96, 0.72), 0.92, 0.0, Color.BLACK, 0.0, 0.72)
+	for ci: int in range(8):
+		var cl := Node3D.new()
+		cl.position = Vector3(-110.0 + float(ci) * 32.0, 26.0 + float(ci % 3) * 5.0, -78.0 - float((ci % 2) * 18))
+		for k: int in range(3):
+			var puff := MeshInstance3D.new()
+			var pm := SphereMesh.new()
+			pm.radius = 6.5 + (2.0 if k == 1 else 0.0)
+			pm.height = pm.radius * 0.85
+			puff.mesh = pm
+			puff.material_override = m_cloud
+			puff.position = Vector3(float(k - 1) * 7.5, (1.5 if k == 1 else 0.0), 0.0)
+			puff.scale = Vector3(1.3, 0.62, 0.82)
+			puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			cl.add_child(puff)
+		add_child(cl)
+		_alpine_clouds.append(cl)
+
+	# Glowing amber windows + colorful evergreen/berry window planters on chalets
+	for cp: Vector3 in [Vector3(-28.0, 4.2, 30.3), Vector3(16.0, 4.0, 30.3), Vector3(-28.0, 3.8, 10.0)]:
+		for wx: float in [-2.4, 2.4]:
+			_box(self, null, cp + Vector3(wx, 0.0, 0.0), Vector3(1.6, 1.8, 0.22), m_win, Vector3.ZERO, false)
+			_box(self, null, cp + Vector3(wx, -1.05, 0.35), Vector3(1.9, 0.45, 0.65), m_wood, Vector3.ZERO, false)
+			_box(self, null, cp + Vector3(wx, -0.75, 0.35), Vector3(1.6, 0.35, 0.45), m_bunt_r, Vector3.ZERO, false)
+		_box(self, null, cp + Vector3(5.6, -3.5, -2.5), Vector3(2.2, 1.3, 1.4), m_wood, Vector3.ZERO, false)
+
+	# Red-and-white Alpine village bunting strung across cobblestone square + vintage streetlamps
+	for bx: float in [-16.0, 8.0]:
+		_box(self, null, Vector3(bx, 3.4, 18.0), Vector3(0.26, 6.8, 0.26), m_wood, Vector3.ZERO, false)
+		_box(self, null, Vector3(bx, 3.4, 22.0), Vector3(0.26, 6.8, 0.26), m_brass, Vector3.ZERO, false)
+		var lbulb := MeshInstance3D.new()
+		var lbm := SphereMesh.new()
+		lbm.radius = 0.28
+		lbm.height = 0.42
+		lbulb.mesh = lbm
+		lbulb.material_override = m_win
+		lbulb.position = Vector3(bx, 6.9, 22.0)
+		add_child(lbulb)
+	for bi: int in range(9):
+		var frac: float = float(bi + 1) / 10.0
+		var fx: float = lerpf(-16.0, 8.0, frac)
+		var fy: float = 6.2 - sin(frac * PI) * 0.9
+		_box(self, null, Vector3(fx, fy, 18.0), Vector3(0.75, 0.55, 0.12), m_bunt_r if bi % 2 == 0 else m_bunt_w, Vector3.ZERO, false)
+
+	# Sparkling mountain brook winding cleanly beneath the timber footbridge
+	_box(self, null, Vector3(12.0, 0.05, 7.5), Vector3(44.0, 0.08, 4.4), _mat(Color(0.22, 0.62, 0.78, 0.86), 0.22, 0.14, Color.html("#3AA4C4"), 0.18, 0.86), Vector3(0.0, 8.0, 0.0), false)
+
+	# Mossy boulders & wooden lantern posts framing Hot-Spring Spa Terrace
+	var m_moss := _mat(Color.html("#3B6342"), 0.90)
+	for ri: int in range(5):
+		var a2: float = TAU * float(ri) / 5.0
+		var b_p: Vector3 = _hot_spring_center + Vector3(cos(a2) * 7.8, 0.55, sin(a2) * 7.6)
+		var rock := MeshInstance3D.new()
+		var rsm := SphereMesh.new()
+		rsm.radius = 1.15
+		rsm.height = 1.3
+		rock.mesh = rsm
+		rock.material_override = m_moss if ri % 2 == 0 else m_rock
+		rock.position = b_p
+		add_child(rock)
+		if ri < 2:
+			_box(self, null, b_p + Vector3(0.0, 1.8, 0.0), Vector3(0.24, 2.8, 0.24), m_wood, Vector3.ZERO, false)
+			var lp := MeshInstance3D.new()
+			var lpm := SphereMesh.new()
+			lpm.radius = 0.26
+			lpm.height = 0.36
+			lp.mesh = lpm
+			lp.material_override = m_win
+			lp.position = b_p + Vector3(0.0, 3.3, 0.0)
+			add_child(lp)
+
+	# 4 Circling Golden Eagles + 1 Distant Colorful Paraglider + 24 Drifting Snowflakes
+	var m_eagle := _mat(Color.html("#6A4B2A"), 0.84)
+	for ei: int in range(4):
+		var eg := Node3D.new()
+		_box(eg, null, Vector3.ZERO, Vector3(0.32, 0.16, 0.75), m_eagle, Vector3.ZERO, false)
+		var wl := _box(eg, null, Vector3(-0.68, 0.06, 0.0), Vector3(1.25, 0.08, 0.32), m_eagle, Vector3(0.0, 0.0, 12.0), false)
+		var wr := _box(eg, null, Vector3(0.68, 0.06, 0.0), Vector3(1.25, 0.08, 0.32), m_eagle, Vector3(0.0, 0.0, -12.0), false)
+		add_child(eg)
+		_alpine_eagles.append({"node": eg, "wl": wl, "wr": wr, "radius": 38.0 + float(ei) * 11.0, "height": 26.0 + float(ei % 2) * 7.0, "phase": float(ei) * 1.5, "speed": 0.18 + float(ei % 2) * 0.04})
+
+	_paraglider_node = Node3D.new()
+	_box(_paraglider_node, null, Vector3(0.0, 1.4, 0.0), Vector3(4.6, 0.32, 1.8), _mat(Color.html("#E85D4A"), 0.82), Vector3.ZERO, false)
+	_box(_paraglider_node, null, Vector3(0.0, 0.0, 0.0), Vector3(0.45, 0.85, 0.45), _mat(Color.html("#1F2937"), 0.85), Vector3.ZERO, false)
+	_paraglider_node.position = Vector3(-48.0, 32.0, -56.0)
+	add_child(_paraglider_node)
+
+	var m_sf := _mat(Color.html("#E6F0FA"), 0.85, 0.0, Color.html("#DCEAF8"), 0.55)
+	var sfm := SphereMesh.new()
+	sfm.radius = 0.09
+	sfm.height = 0.18
+	for si: int in range(24):
+		var smi := MeshInstance3D.new()
+		smi.mesh = sfm
+		smi.material_override = m_sf
+		var sp := Vector3(-36.0 + float((si * 13) % 72), 2.0 + float((si * 7) % 18), -26.0 + float((si * 11) % 60))
+		smi.position = sp
+		smi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(smi)
+		_alpine_snowflakes.append({"node": smi, "base": sp, "phase": float(si) * 0.6})
+
+
+func _step_scenic_alpine_life(dt: float) -> void:
+	for cl: Node3D in _alpine_clouds:
+		cl.position.x += dt * 0.55
+		if cl.position.x > 140.0:
+			cl.position.x = -140.0
+	for eg: Dictionary in _alpine_eagles:
+		var gn: Node3D = eg["node"] as Node3D
+		var ang: float = _time_t * float(eg["speed"]) + float(eg["phase"])
+		var r: float = float(eg["radius"])
+		gn.position = Vector3(cos(ang) * r, float(eg["height"]) + sin(ang * 2.0) * 1.2, sin(ang) * r - 12.0)
+		gn.rotation.y = -ang
+		var flap: float = sin(_time_t * 4.5 + float(eg["phase"])) * 0.25
+		(eg["wl"] as Node3D).rotation.z = flap
+		(eg["wr"] as Node3D).rotation.z = -flap
+	if _paraglider_node != null:
+		_paraglider_node.position.x = -52.0 + sin(_time_t * 0.14) * 44.0
+		_paraglider_node.position.y = 30.0 + sin(_time_t * 0.35) * 2.0
+		_paraglider_node.rotation.z = cos(_time_t * 0.14) * 0.14
+	for sf: Dictionary in _alpine_snowflakes:
+		var fn: Node3D = sf["node"] as Node3D
+		var bp: Vector3 = sf["base"] as Vector3
+		var fp: float = float(sf["phase"])
+		fn.position.x = bp.x + sin(_time_t * 0.8 + fp) * 1.4
+		fn.position.y = fmod(bp.y - _time_t * 1.4 + 200.0, 20.0) + 0.5
 
 
 func _build_navigation_region() -> void:
@@ -1407,6 +1590,7 @@ func _process(delta: float) -> void:
 
 	_step_alpine_hazards(dt)
 	_step_ski_patrol_ai(dt)
+	_step_scenic_alpine_life(dt)
 	if _finale_phase != FinalePhase.NONE:
 		_step_finale(dt)
 

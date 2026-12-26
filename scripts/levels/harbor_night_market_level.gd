@@ -1,16 +1,17 @@
 class_name HarborNightMarketLevel
 extends Node3D
 
-# Level 4 Cartridge: Harbor Night Market (Complete, ~150m x 120m, 4 Clear Sightline Zones)
+# Level 4 Cartridge: Harbor Night Market (Scenic Coastal Rebuild, ~150m x 120m playable)
 # Implements LevelContract:
 #   get_refill_points(), get_stunt_nodes(), get_perch_spots(), get_finale_anchor(), apply_escalation_stage(stage)
-# Cozy readable twilight palette: cedar #7B6450, slate #5E6A78, cerulean water #1D546D,
-# <= 6 real-time warm amber OmniLight3D nodes (shadow_enabled=false, radius=14m, energy=1.1).
+# Keeps <= 6 real-time warm amber OmniLight3D nodes, 40 unique harbor citizens, NpcLifeController,
+# 3 steaming food carts (steam_fog), Harbor Patrol AI, and strictly bounded Duck-Raft finale.
 
 const PLAYER_PIGEON_SCENE: PackedScene = preload("res://scenes/player/PlayerPigeon.tscn")
 const CAMERA_RIG_SCENE: PackedScene = preload("res://scenes/player/HeroCameraRig.tscn")
 const BUBBLE_SCENE: PackedScene = preload("res://scenes/world/ComicBubble3D.tscn")
 const OBJECTIVE_HUD_SCENE: PackedScene = preload("res://scenes/ui/ObjectiveHUD.tscn")
+const WATER_SHADER: Shader = preload("res://shaders/harbor_water.gdshader")
 
 const ADMIRAL_PATH: String = "res://assets/models/characters/harbor_admiral.glb"
 const CHEF_PATH: String = "res://assets/models/characters/harbor_noodle_chef.glb"
@@ -26,11 +27,6 @@ const CRANE_PATH: String = "res://assets/models/harbor/harbor_crane.glb"
 const ARCH_PATH: String = "res://assets/models/harbor/lantern_archway.glb"
 
 const COMMUTER_GLB: PackedScene = preload("res://assets/models/characters/citizen_commuter.glb")
-const TOURIST_GLB: PackedScene = preload("res://assets/models/characters/citizen_tourist.glb")
-const JOURNALIST_GLB: PackedScene = preload("res://assets/models/characters/citizen_journalist.glb")
-const GRANDMA_GLB: PackedScene = preload("res://assets/models/characters/citizen_grandma.glb")
-const WAITER_GLB: PackedScene = preload("res://assets/models/characters/citizen_waiter.glb")
-const BAKER_GLB: PackedScene = preload("res://assets/models/characters/citizen_baker.glb")
 const OFFICER_GLB: PackedScene = preload("res://assets/models/characters/citizen_officer.glb")
 
 const TOTAL_CITIZENS_TARGET: int = 40
@@ -73,6 +69,13 @@ var _citizens: Array[Dictionary] = []
 var _officers: Array[Dictionary] = []
 var _omni_count: int = 0
 var _paper_boats: Array[Node3D] = []
+var _moored_ships: Array[Dictionary] = []
+var _seagulls: Array[Dictionary] = []
+var _fireflies: Array[Dictionary] = []
+var _dusk_clouds: Array[Node3D] = []
+var _ferry_follow: PathFollow3D = null
+var _lighthouse_beam_pivot: Node3D = null
+var _tug_steam_puffs: Array[MeshInstance3D] = []
 
 # Harbor Slapstick Hazard: 3 Steaming Dumpling & Noodle Carts (2.5s on / 3.5s off)
 var _steam_carts: Array[Dictionary] = []
@@ -89,7 +92,7 @@ var _foghorn_wave_timer: float = 0.0
 var _foghorn_triggered: bool = false
 
 var _crane_node: Node3D = null
-var _crane_pos: Vector3 = Vector3(26.0, 0.0, -14.0)
+var _crane_pos: Vector3 = Vector3(28.0, 0.0, -14.0)
 var _crane_swinging: bool = false
 var _crane_triggered: bool = false
 var _crane_angle: float = 0.0
@@ -101,6 +104,7 @@ var _arch_ribbons: Array[MeshInstance3D] = []
 
 # Harbor Basin Finale: Giant Inflatable Duck Raft Regatta
 var _basin_center: Vector3 = Vector3(0.0, -0.35, -34.0)
+var _duck_slip_pos: Vector3 = Vector3(-16.0, -0.25, -42.0)
 var _hero_bollard_perch: Vector3 = Vector3(12.2, 1.35, -18.0)
 var _duck_raft: Node3D = null
 var _finale_parrot: Node3D = null
@@ -158,11 +162,14 @@ func _ready() -> void:
 	if _moon_light != null:
 		_moon_light.light_energy = minf(0.62, _moon_light.light_energy)
 
+	_build_scenic_twilight_backdrop()
 	_build_harbor_water_and_piers()
 	_build_zone_1_lantern_promenade()
 	_build_zone_2_timber_cargo_quay()
 	_build_zone_3_moored_tugboat_pier()
 	_build_zone_4_lantern_harbor_basin()
+	_build_nearby_ships_and_ferry()
+	_build_seagulls_and_fireflies()
 	_build_navigation_region()
 	_spawn_harbor_cast()
 	_spawn_player_and_camera()
@@ -256,14 +263,14 @@ func _add_hub_omni(pos: Vector3, col_hex: String = "#FFB85C") -> void:
 	var ol := OmniLight3D.new()
 	ol.position = pos
 	ol.light_color = Color.html(col_hex)
-	ol.light_energy = 1.1
-	ol.omni_range = 14.0
+	ol.light_energy = 1.15
+	ol.omni_range = 15.0
 	ol.shadow_enabled = false
 	add_child(ol)
 	_omni_count += 1
 
 
-func _mat(col: Color, rough: float = 0.87, metal: float = 0.0, emit: Color = Color.BLACK, emit_e: float = 0.0, alpha: float = 1.0) -> StandardMaterial3D:
+func _mat(col: Color, rough: float = 0.86, metal: float = 0.0, emit: Color = Color.BLACK, emit_e: float = 0.0, alpha: float = 1.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(col.r, col.g, col.b, alpha)
 	m.roughness = rough
@@ -297,94 +304,284 @@ func _box(parent: Node3D, col_body: StaticBody3D, pos: Vector3, sz: Vector3, mat
 	return mi
 
 
+func _cyl(parent: Node3D, pos: Vector3, top_r: float, bot_r: float, h: float, mat: Material, rot_deg: Vector3 = Vector3.ZERO, segs: int = 12) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = top_r
+	cm.bottom_radius = bot_r
+	cm.height = h
+	cm.radial_segments = segs
+	mi.mesh = cm
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation_degrees = rot_deg
+	parent.add_child(mi)
+	return mi
+
+
+func _build_scenic_twilight_backdrop() -> void:
+	# Crescent moon glowing softly high over the northern bay
+	var moon := MeshInstance3D.new()
+	var mm := SphereMesh.new()
+	mm.radius = 9.0
+	mm.height = 18.0
+	moon.mesh = mm
+	moon.material_override = _mat(Color.html("#FFF5D6"), 0.2, 0.0, Color.html("#FFE9A8"), 1.5)
+	moon.position = Vector3(-56.0, 68.0, -185.0)
+	moon.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(moon)
+
+	# Twinkling distant stars (emissive tiny spheres, zero OmniLights)
+	var m_star := _mat(Color.html("#FFF8E0"), 0.2, 0.0, Color.html("#FFF4C8"), 1.4)
+	var stm := SphereMesh.new()
+	stm.radius = 0.45
+	stm.height = 0.90
+	var smm := MultiMesh.new()
+	smm.transform_format = MultiMesh.TRANSFORM_3D
+	smm.instance_count = 36
+	smm.mesh = stm
+	for i: int in range(36):
+		var ang: float = float(i) * 0.48 - 2.4
+		var sy: float = 42.0 + float((i * 19) % 48)
+		var sx: float = sin(ang) * 195.0
+		var sz: float = -cos(ang) * 195.0
+		smm.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(sx, sy, sz)))
+	var stars := MultiMeshInstance3D.new()
+	stars.multimesh = smm
+	stars.material_override = m_star
+	stars.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(stars)
+
+	# 8 Puffy coral-bellied / violet-topped dusk clouds
+	var m_c_top := _mat(Color.html("#524A7A"), 0.92, 0.0, Color.html("#3E3860"), 0.25)
+	var m_c_bot := _mat(Color.html("#E89B74"), 0.92, 0.0, Color.html("#D9825C"), 0.35)
+	for ci: int in range(8):
+		var cl := Node3D.new()
+		var cx: float = -150.0 + float(ci) * 44.0
+		var cy: float = 34.0 + float((ci * 7) % 14)
+		var cz: float = -140.0 - float((ci % 3) * 18)
+		cl.position = Vector3(cx, cy, cz)
+		for k: int in range(4):
+			var puff := MeshInstance3D.new()
+			var pm := SphereMesh.new()
+			pm.radius = 8.5 + (3.0 if k == 1 else 0.0)
+			pm.height = pm.radius * 0.95
+			puff.mesh = pm
+			puff.material_override = m_c_bot if k == 0 else m_c_top
+			puff.position = Vector3(float(k - 1) * 9.0, (2.2 if k == 1 else -1.5 if k == 0 else 0.0), 0.0)
+			puff.scale = Vector3(1.4, 0.65, 0.85)
+			puff.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			cl.add_child(puff)
+		add_child(cl)
+		_dusk_clouds.append(cl)
+
+	# 14 Layered coastal mountain silhouettes & rocky harbor islands (radius ~165-210m)
+	var m_mtn_far := _mat(Color.html("#1F2E4C"), 0.92)
+	var m_mtn_mid := _mat(Color.html("#283A5E"), 0.90)
+	var m_win := _mat(Color.html("#FFD074"), 0.2, 0.0, Color.html("#FFB84C"), 1.8)
+	var wm := BoxMesh.new()
+	wm.size = Vector3(1.2, 0.9, 1.2)
+	for mi: int in range(14):
+		var a: float = PI * 0.12 + float(mi) * (PI * 1.76 / 13.0)
+		var r: float = 175.0 + float((mi * 17) % 36)
+		var mx: float = cos(a) * r
+		var mz: float = -sin(a) * r - 18.0
+		var mh: float = 22.0 + float((mi * 29) % 34)
+		var mr: float = 26.0 + float((mi * 13) % 22)
+		var m_col: Material = m_mtn_far if mi % 2 == 0 else m_mtn_mid
+		_cyl(self, Vector3(mx, mh * 0.42 - 1.5, mz), mr * 0.22, mr, mh, m_col, Vector3.ZERO, 9)
+		# Tiny twinkling hillside village lights facing harbor
+		for li: int in range(4):
+			var ldot := MeshInstance3D.new()
+			ldot.mesh = wm
+			ldot.material_override = m_win
+			ldot.position = Vector3(mx * 0.88 + float(li - 2) * 3.8, 3.0 + float(li % 2) * 3.2, mz * 0.88)
+			ldot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(ldot)
+
+
 func _build_harbor_water_and_piers() -> void:
 	var col_root := StaticBody3D.new()
 	col_root.name = "HarborPierBody"
 	col_root.collision_layer = 3
 	add_child(col_root)
 
-	var m_water := _mat(Color.html("#1D546D"), 0.22, 0.18, Color.html("#2D6E8A"), 0.15)
-	var m_slate := _mat(Color.html("#5E6A78"), 0.88)
-	var m_cedar := _mat(Color.html("#7B6450"), 0.88)
-	var m_rail := _mat(Color.html("#544032"), 0.86)
+	# Expansive living stylized harbor water stretching to distant islands
+	var water_mi := MeshInstance3D.new()
+	var wpm := PlaneMesh.new()
+	wpm.size = Vector2(460.0, 460.0)
+	wpm.subdivide_width = 48
+	wpm.subdivide_depth = 48
+	water_mi.mesh = wpm
+	var wmat := ShaderMaterial.new()
+	wmat.shader = WATER_SHADER
+	water_mi.material_override = wmat
+	water_mi.position = Vector3(0.0, -0.45, -30.0)
+	add_child(water_mi)
+	_box(self, col_root, Vector3(0.0, -0.95, 0.0), Vector3(160.0, 0.5, 130.0), _mat(Color.html("#13374B"), 0.9))
 
-	_box(self, col_root, Vector3(0.0, -0.75, 0.0), Vector3(150.0, 0.6, 120.0), m_water)
+	var m_plank := _mat(Color.html("#7B5E47"), 0.88)
+	var m_plank_seam := _mat(Color.html("#523C2B"), 0.90)
+	var m_slate := _mat(Color.html("#58616E"), 0.88)
+	var m_curb := _mat(Color.html("#433124"), 0.86)
+	var m_iron := _mat(Color.html("#222A35"), 0.55, 0.52)
+	var m_foam := _mat(Color(0.86, 0.94, 0.98, 0.48), 0.72, 0.0, Color.BLACK, 0.0, 0.48)
+
+	# Main Promenade Boardwalk Deck + dark timber plank strips
 	_box(self, col_root, Vector3(0.0, -0.15, 22.0), Vector3(88.0, 0.5, 48.0), m_slate)
-	_box(self, col_root, Vector3(30.0, -0.15, -14.0), Vector3(28.0, 0.5, 36.0), m_cedar)
+	_box(self, null, Vector3(0.0, 0.11, 14.0), Vector3(84.0, 0.04, 24.0), m_plank, Vector3.ZERO, false)
+	for gz: float in range(4, 26, 3):
+		_box(self, null, Vector3(0.0, 0.14, gz), Vector3(84.0, 0.02, 0.12), m_plank_seam, Vector3.ZERO, false)
+	# Promenade edge curbing & foam strip
+	_box(self, col_root, Vector3(0.0, 0.35, -1.9), Vector3(88.0, 0.65, 0.65), m_curb)
+	_box(self, null, Vector3(0.0, -0.36, -2.8), Vector3(89.0, 0.06, 1.4), m_foam, Vector3.ZERO, false)
+
+	# Timber Cargo Quay (East) + pilings + curbing + foam + bollards + crates
+	_box(self, col_root, Vector3(30.0, -0.15, -14.0), Vector3(28.0, 0.5, 36.0), m_plank)
+	for gz2: float in range(-30, 4, 4):
+		_box(self, null, Vector3(30.0, 0.12, gz2), Vector3(27.6, 0.02, 0.14), m_plank_seam, Vector3.ZERO, false)
 	for px: float in [18.0, 30.0, 42.0]:
 		for pz: float in [-30.0, -14.0, 2.0]:
-			_box(self, null, Vector3(px, -1.6, pz), Vector3(0.95, 3.0, 0.95), m_rail, Vector3.ZERO, false)
-	_box(self, col_root, Vector3(-30.0, -0.15, -14.0), Vector3(26.0, 0.5, 36.0), m_cedar)
+			_cyl(self, Vector3(px, -1.5, pz), 0.52, 0.56, 3.0, m_curb)
+			_cyl(self, Vector3(px, -0.36, pz), 0.92, 0.98, 0.06, m_foam)
+	_box(self, null, Vector3(16.2, 0.25, -14.0), Vector3(0.55, 0.35, 36.0), m_curb, Vector3.ZERO, false)
+	# Painted cargo crates & barrels on East quay
+	var m_cr1 := _mat(Color.html("#B45309"), 0.85)
+	var m_cr2 := _mat(Color.html("#1D6E7A"), 0.85)
+	var m_cr3 := _mat(Color.html("#9E2F2B"), 0.85)
+	_box(self, col_root, Vector3(38.0, 1.0, -24.0), Vector3(2.4, 2.0, 2.4), m_cr1)
+	_box(self, col_root, Vector3(40.6, 0.85, -23.5), Vector3(1.8, 1.7, 1.8), m_cr2)
+	_box(self, col_root, Vector3(38.2, 2.6, -24.0), Vector3(1.6, 1.4, 1.6), m_cr3)
+	for bz: float in [-6.0, -4.4]:
+		_cyl(self, Vector3(37.5, 0.65, bz), 0.52, 0.48, 1.25, m_cr1)
+
+	# Moored Tugboat Pier (West) + pilings + curbing + foam + iron bollards
+	_box(self, col_root, Vector3(-30.0, -0.15, -14.0), Vector3(26.0, 0.5, 36.0), m_plank)
+	for gz3: float in range(-30, 4, 4):
+		_box(self, null, Vector3(-30.0, 0.12, gz3), Vector3(25.6, 0.02, 0.14), m_plank_seam, Vector3.ZERO, false)
 	for px2: float in [-41.0, -30.0, -19.0]:
 		for pz2: float in [-30.0, -14.0, 2.0]:
-			_box(self, null, Vector3(px2, -1.6, pz2), Vector3(0.95, 3.0, 0.95), m_rail, Vector3.ZERO, false)
-	_box(self, col_root, Vector3(0.0, 0.6, -2.0), Vector3(36.0, 1.0, 0.45), m_rail)
+			_cyl(self, Vector3(px2, -1.5, pz2), 0.52, 0.56, 3.0, m_curb)
+			_cyl(self, Vector3(px2, -0.36, pz2), 0.92, 0.98, 0.06, m_foam)
+	_box(self, null, Vector3(-17.2, 0.25, -14.0), Vector3(0.55, 0.35, 36.0), m_curb, Vector3.ZERO, false)
+	for bol_p: Vector3 in [Vector3(-19.0, 0.55, -24.0), Vector3(-19.0, 0.55, -8.0), Vector3(18.0, 0.55, -22.0), Vector3(18.0, 0.55, -6.0)]:
+		_cyl(self, bol_p, 0.28, 0.34, 0.85, m_iron)
+		_cyl(self, bol_p + Vector3(0.0, 0.45, 0.0), 0.36, 0.30, 0.14, m_iron)
 
 
 func _build_stall(pos: Vector3, canopy_hex: String, add_steam_cart: bool = false, phase_offset: float = 0.0) -> void:
-	var m_wood := _mat(Color.html("#6A4E3B"), 0.87)
+	var m_wood := _mat(Color.html("#6A4B35"), 0.87)
+	var m_dark := _mat(Color.html("#3E2B1E"), 0.86)
 	var m_canopy := _mat(Color.html(canopy_hex), 0.84)
+	var m_menu := _mat(Color.html("#FFE4A8"), 0.45, 0.0, Color.html("#FFB84C"), 0.95)
+	var m_bamboo := _mat(Color.html("#D9B675"), 0.84)
 	var m_lantern := _mat(Color.html("#F5C542"), 0.3, 0.0, Color.html("#FFB84C"), 1.6)
-	_box(self, null, pos + Vector3(0.0, 0.95, 0.0), Vector3(4.6, 1.9, 2.8), m_wood, Vector3.ZERO, false)
-	_box(self, null, pos + Vector3(0.0, 3.1, 0.0), Vector3(5.2, 0.55, 3.4), m_canopy, Vector3(8.0, 0.0, 0.0), false)
-	var lan := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.28
-	sm.height = 0.42
-	lan.mesh = sm
-	lan.material_override = m_lantern
-	lan.position = pos + Vector3(0.0, 2.55, 1.5)
-	lan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(lan)
-	_perch_spots.append(pos + Vector3(0.0, 3.55, 0.0))
+
+	# Counter + corner wooden posts + pitched fabric canopy
+	_box(self, null, pos + Vector3(0.0, 0.85, 0.0), Vector3(4.8, 1.7, 2.6), m_wood, Vector3.ZERO, false)
+	for sx: float in [-2.2, 2.2]:
+		for sz: float in [-1.1, 1.1]:
+			_box(self, null, pos + Vector3(sx, 1.95, sz), Vector3(0.22, 2.6, 0.22), m_dark, Vector3.ZERO, false)
+	_box(self, null, pos + Vector3(0.0, 3.25, 0.0), Vector3(5.5, 0.42, 3.6), m_canopy, Vector3(9.0, 0.0, 0.0), false)
+	# Warm backlit menu sign + bamboo steamer on counter + wooden stool
+	_box(self, null, pos + Vector3(0.0, 2.75, 1.15), Vector3(2.8, 0.65, 0.14), m_menu, Vector3.ZERO, false)
+	_cyl(self, pos + Vector3(-1.1, 1.85, 0.4), 0.36, 0.36, 0.34, m_bamboo)
+	_cyl(self, pos + Vector3(0.8, 0.36, 1.85), 0.32, 0.28, 0.68, m_dark)
+
+	# Hanging warm paper lanterns under canopy eaves (NOT on floor!)
+	for lx: float in [-1.8, 1.8]:
+		var lan := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.24
+		sm.height = 0.38
+		lan.mesh = sm
+		lan.material_override = m_lantern
+		lan.position = pos + Vector3(lx, 2.58, 1.48)
+		lan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(lan)
+	_perch_spots.append(pos + Vector3(0.0, 3.65, 0.0))
 
 	if add_steam_cart:
+		# Subtle rising steam wisps directly above bamboo steamer (no giant pink oval!)
 		var steam_p := MeshInstance3D.new()
 		var spm := SphereMesh.new()
-		spm.radius = 1.65
-		spm.height = 2.4
+		spm.radius = 0.48
+		spm.height = 0.62
 		steam_p.mesh = spm
-		steam_p.material_override = _mat(Color(0.95, 0.96, 0.98, 0.42), 0.92, 0.0, Color.BLACK, 0.0, 0.42)
-		steam_p.position = pos + Vector3(0.0, 2.6, 2.0)
+		steam_p.material_override = _mat(Color(0.94, 0.96, 0.98, 0.36), 0.92, 0.0, Color.BLACK, 0.0, 0.36)
+		steam_p.position = pos + Vector3(-1.1, 2.25, 0.4)
 		steam_p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(steam_p)
-		_steam_carts.append({"pos": pos + Vector3(0.0, 2.6, 2.0), "node": steam_p, "phase": phase_offset, "active": false})
+		_steam_carts.append({"pos": pos + Vector3(-1.1, 2.25, 0.4), "node": steam_p, "phase": phase_offset, "active": false})
 
 
 func _build_zone_1_lantern_promenade() -> void:
-	# 3 Steaming Dumpling & Noodle Carts (2.5s on / 3.5s off)
-	_build_stall(Vector3(-18.0, 0.1, 20.0), "#C94A38", true, 0.0)
-	_build_stall(Vector3(-18.0, 0.1, 32.0), "#E0A42A", true, 2.0)
-	_build_stall(Vector3(18.0, 0.1, 20.0), "#1F7A82", true, 4.0)
-	_build_stall(Vector3(18.0, 0.1, 32.0), "#C94A38", false, 0.0)
+	# 8 Cozy Detailed Market Stalls lining both sides of the bustling promenade
+	_build_stall(Vector3(-19.0, 0.1, 14.0), "#C94A38", true, 0.0)
+	_build_stall(Vector3(-19.0, 0.1, 23.0), "#E0A42A", true, 2.0)
+	_build_stall(Vector3(-19.0, 0.1, 32.0), "#1F7A82", false, 0.0)
+	_build_stall(Vector3(-11.0, 0.1, 38.0), "#B83B3A", false, 0.0)
+	_build_stall(Vector3(19.0, 0.1, 14.0), "#1F7A82", true, 4.0)
+	_build_stall(Vector3(19.0, 0.1, 23.0), "#C94A38", false, 0.0)
+	_build_stall(Vector3(19.0, 0.1, 32.0), "#E0A42A", false, 0.0)
+	_build_stall(Vector3(11.0, 0.1, 38.0), "#2E6B7E", false, 0.0)
 
+	# Grounded wooden lantern poles + real curving dark cords + glowing paper lantern canopies!
+	var m_post := _mat(Color.html("#3E2B1E"), 0.86)
+	var m_cord := _mat(Color.html("#1F1B18"), 0.88)
 	var lan_colors: Array[String] = ["#F5C542", "#E85D4A", "#FFA94D"]
 	var sm := SphereMesh.new()
-	sm.radius = 0.30
-	sm.height = 0.44
-	var m_post := _mat(Color.html("#4A3728"), 0.86)
-	for lz: float in [14.0, 24.0, 34.0]:
-		_box(self, null, Vector3(-13.5, 3.1, lz), Vector3(0.32, 6.2, 0.32), m_post, Vector3.ZERO, false)
-		_box(self, null, Vector3(13.5, 3.1, lz), Vector3(0.32, 6.2, 0.32), m_post, Vector3.ZERO, false)
-		for i: int in range(7):
-			var lx: float = -12.0 + float(i) * 4.0
+	sm.radius = 0.34
+	sm.height = 0.50
+	for lz: float in [12.0, 21.0, 30.0]:
+		_cyl(self, Vector3(-14.0, 3.25, lz), 0.18, 0.22, 6.5, m_post)
+		_cyl(self, Vector3(14.0, 3.25, lz), 0.18, 0.22, 6.5, m_post)
+		# Curved cord segments across the alley
+		for s: int in range(8):
+			var t0: float = float(s) / 8.0
+			var t1: float = float(s + 1) / 8.0
+			var xm: float = lerpf(-14.0, 14.0, (t0 + t1) * 0.5)
+			var ym: float = 6.3 - sin((t0 + t1) * 0.5 * PI) * 1.15
+			_box(self, null, Vector3(xm, ym, lz), Vector3(3.6, 0.07, 0.07), m_cord, Vector3.ZERO, false)
+		for i: int in range(9):
+			var frac: float = float(i + 1) / 10.0
+			var lx: float = lerpf(-13.5, 13.5, frac)
+			var ly: float = 5.9 - sin(frac * PI) * 1.15
 			var lmi := MeshInstance3D.new()
 			lmi.mesh = sm
 			var hc: String = lan_colors[i % lan_colors.size()]
-			lmi.material_override = _mat(Color.html(hc), 0.35, 0.0, Color.html(hc), 1.45)
-			lmi.position = Vector3(lx, 6.2 - sin(float(i) / 6.0 * PI) * 0.65, lz)
+			lmi.material_override = _mat(Color.html(hc), 0.32, 0.0, Color.html(hc), 1.65)
+			lmi.position = Vector3(lx, ly, lz)
 			lmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			add_child(lmi)
 
+	# 4 key hub warm amber OmniLight3Ds (<= 6 total cap!)
 	_add_hub_omni(Vector3(0.0, 5.5, 22.0))
-	_add_hub_omni(Vector3(-18.0, 4.8, 26.0))
-	_add_hub_omni(Vector3(18.0, 4.8, 26.0))
+	_add_hub_omni(Vector3(-18.0, 4.8, 22.0))
+	_add_hub_omni(Vector3(18.0, 4.8, 22.0))
 	_add_hub_omni(Vector3(0.0, 6.5, 6.0), "#FFAE42")
 
-	_box(self, null, Vector3(0.0, 1.4, 22.0), Vector3(1.6, 2.8, 1.6), _mat(Color.html("#D9A83B"), 0.35, 0.62), Vector3.ZERO, false)
+	# Potted coastal shrubs framing corners
+	var m_pot := _mat(Color.html("#8C5230"), 0.86)
+	var m_leaf := _mat(Color.html("#2D6146"), 0.88)
+	for sh_p: Vector3 in [Vector3(-10.0, 0.1, 4.0), Vector3(10.0, 0.1, 4.0), Vector3(-13.0, 0.1, 35.0), Vector3(13.0, 0.1, 35.0)]:
+		_cyl(self, sh_p + Vector3(0.0, 0.4, 0.0), 0.55, 0.42, 0.8, m_pot)
+		var bush := MeshInstance3D.new()
+		var bsm := SphereMesh.new()
+		bsm.radius = 0.85
+		bsm.height = 1.4
+		bush.mesh = bsm
+		bush.material_override = m_leaf
+		bush.position = sh_p + Vector3(0.0, 1.15, 0.0)
+		add_child(bush)
+
+	# Brass Harbor Refill Post (cleanly detailed!)
+	_cyl(self, Vector3(0.0, 1.25, 22.0), 0.55, 0.72, 2.5, _mat(Color.html("#D9A83B"), 0.32, 0.65))
+	_cyl(self, Vector3(0.0, 2.65, 22.0), 0.92, 0.62, 0.35, _mat(Color.html("#9E2F2B"), 0.75))
 	_refill_points.append(Vector3(0.0, 3.1, 22.0))
 	_refill_points.append(Vector3(-24.0, 2.4, -10.0))
 
+	# Grand Paper-Lantern Archway
 	var arch_root := Node3D.new()
 	arch_root.name = "GrandPaperLanternArchway"
 	arch_root.position = _arch_pos
@@ -409,16 +606,24 @@ func _build_zone_1_lantern_promenade() -> void:
 
 
 func _build_zone_2_timber_cargo_quay() -> void:
+	# Truss-framed rotating harbor crane on bolted circular turntable
 	_crane_node = Node3D.new()
 	_crane_node.name = "RotatingHarborCrane"
 	_crane_node.position = _crane_pos
-	_box(self, null, _crane_pos + Vector3(0.0, 0.25, 0.0), Vector3(4.2, 0.5, 4.2), _mat(Color.html("#1F2937"), 0.65, 0.45), Vector3.ZERO, false)
+	var m_turntable := _mat(Color.html("#1F2937"), 0.62, 0.48)
+	var m_saffron := _mat(Color.html("#E6B422"), 0.42, 0.35)
+	_cyl(self, _crane_pos + Vector3(0.0, 0.32, 0.0), 2.8, 3.1, 0.65, m_turntable)
 	add_child(_crane_node)
 	_stunt_nodes.append(_crane_node)
-	if ResourceLoader.exists(CRANE_PATH):
-		var csc: PackedScene = load(CRANE_PATH) as PackedScene
-		if csc != null:
-			_crane_node.add_child(csc.instantiate() as Node3D)
+	# Diagonal truss struts & counterweight cabin
+	_box(_crane_node, null, Vector3(0.0, 1.9, 1.4), Vector3(2.4, 2.2, 2.8), m_turntable, Vector3.ZERO, false)
+	_box(_crane_node, null, Vector3(-0.7, 5.8, -0.4), Vector3(0.32, 8.2, 0.32), m_saffron, Vector3(0.0, 0.0, -4.0), false)
+	_box(_crane_node, null, Vector3(0.7, 5.8, -0.4), Vector3(0.32, 8.2, 0.32), m_saffron, Vector3(0.0, 0.0, 4.0), false)
+	for sy: float in [2.6, 5.0, 7.4]:
+		_box(_crane_node, null, Vector3(0.0, sy, -0.4), Vector3(1.8, 0.22, 0.22), m_saffron, Vector3(0.0, 0.0, 28.0), false)
+	_box(_crane_node, null, Vector3(0.0, 9.8, -4.2), Vector3(0.85, 0.85, 9.6), m_saffron, Vector3.ZERO, false)
+	_cyl(_crane_node, Vector3(0.0, 7.2, -8.2), 0.07, 0.07, 4.8, m_turntable)
+	_box(_crane_node, null, Vector3(0.0, 4.4, -8.2), Vector3(1.9, 1.5, 1.9), _mat(Color.html("#1F7A82"), 0.82), Vector3.ZERO, false)
 	var clbl := Label3D.new()
 	clbl.text = "HARBOR CRANE"
 	clbl.position = Vector3(0.0, 11.4, 0.0)
@@ -428,13 +633,14 @@ func _build_zone_2_timber_cargo_quay() -> void:
 	_crane_node.add_child(clbl)
 	_add_hub_omni(_crane_pos + Vector3(0.0, 6.2, 0.0))
 
+	# 5 Hidden Golden Crumbs placed high on real perches (ZERO yellow balls on floor!)
 	var crumb_m := SphereMesh.new()
 	crumb_m.radius = 0.36
 	crumb_m.height = 0.52
 	var m_crumb := _mat(Color.html("#F5C542"), 0.25, 0.65, Color.html("#F5C542"), 1.0)
 	var perch_pts: Array[Vector3] = [
-		Vector3(26.0, 10.6, -14.0), Vector3(34.0, 4.2, -22.0),
-		Vector3(-18.0, 3.8, 20.0), Vector3(18.0, 3.8, 20.0), Vector3(0.0, 8.8, 6.0),
+		Vector3(28.0, 10.6, -14.0), Vector3(38.0, 4.1, -24.0),
+		Vector3(-19.0, 3.9, 14.0), Vector3(19.0, 3.9, 14.0), Vector3(0.0, 8.8, 6.0),
 	]
 	for pp: Vector3 in perch_pts:
 		_perch_spots.append(pp)
@@ -445,7 +651,7 @@ func _build_zone_2_timber_cargo_quay() -> void:
 		add_child(cmi)
 		_crumbs.append({"node": cmi, "pos": cmi.position, "taken": false})
 
-	var post_pos := Vector3(36.0, 0.2, -4.0)
+	var post_pos := Vector3(38.0, 0.2, -4.0)
 	_box(self, null, post_pos + Vector3(0.0, 1.4, 0.0), Vector3(2.2, 2.6, 0.3), _mat(Color.html("#182436"), 0.80), Vector3.ZERO, false)
 	var p_lbl := Label3D.new()
 	p_lbl.text = "NEXT: GRAND SKY STATION"
@@ -457,6 +663,7 @@ func _build_zone_2_timber_cargo_quay() -> void:
 
 
 func _build_zone_3_moored_tugboat_pier() -> void:
+	# Upgraded red-and-cream tugboat with life ring, rubber tires & tiny smokestack puffs
 	_tugboat_node = Node3D.new()
 	_tugboat_node.name = "MooredTugboat"
 	_tugboat_node.position = _tugboat_pos
@@ -466,6 +673,33 @@ func _build_zone_3_moored_tugboat_pier() -> void:
 		var tsc: PackedScene = load(TUGBOAT_PATH) as PackedScene
 		if tsc != null:
 			_tugboat_node.add_child(tsc.instantiate() as Node3D)
+	# Rubber hull tires + life preserver ring
+	var m_tire := _mat(Color.html("#1B2028"), 0.90)
+	for tz: float in [-2.2, 0.0, 2.2]:
+		_cyl(_tugboat_node, Vector3(2.2, 0.95, tz), 0.42, 0.42, 0.22, m_tire, Vector3(0.0, 0.0, 90.0))
+	var ring := MeshInstance3D.new()
+	var rm := TorusMesh.new()
+	rm.inner_radius = 0.28
+	rm.outer_radius = 0.42
+	ring.mesh = rm
+	ring.material_override = _mat(Color.html("#E85D4A"), 0.65)
+	ring.position = Vector3(1.3, 2.5, 0.2)
+	ring.rotation_degrees = Vector3(0.0, 0.0, 90.0)
+	_tugboat_node.add_child(ring)
+	# Smokestack steam rings
+	var m_ts := _mat(Color(0.94, 0.96, 1.0, 0.34), 0.9, 0.0, Color.BLACK, 0.0, 0.34)
+	for si: int in range(3):
+		var tp := MeshInstance3D.new()
+		var tsm := SphereMesh.new()
+		tsm.radius = 0.42
+		tsm.height = 0.52
+		tp.mesh = tsm
+		tp.material_override = m_ts
+		tp.position = Vector3(0.0, 4.8 + float(si) * 1.1, -2.6)
+		tp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_tugboat_node.add_child(tp)
+		_tug_steam_puffs.append(tp)
+
 	var tlbl := Label3D.new()
 	tlbl.text = "TUGBOAT FOGHORN"
 	tlbl.position = Vector3(0.0, 5.6, 0.0)
@@ -489,34 +723,33 @@ func _build_zone_3_moored_tugboat_pier() -> void:
 
 func _build_zone_4_lantern_harbor_basin() -> void:
 	# Brass harbor bollard perch for Hero Pigeon finale
-	var bollard := MeshInstance3D.new()
-	var bcm := CylinderMesh.new()
-	bcm.top_radius = 0.42
-	bcm.bottom_radius = 0.48
-	bcm.height = 1.25
-	bollard.mesh = bcm
-	bollard.material_override = _mat(Color.html("#D9A83B"), 0.32, 0.68)
-	bollard.position = _hero_bollard_perch - Vector3(0.0, 0.62, 0.0)
-	add_child(bollard)
+	_cyl(self, _hero_bollard_perch - Vector3(0.0, 0.62, 0.0), 0.42, 0.48, 1.25, _mat(Color.html("#D9A83B"), 0.32, 0.68))
 
-	var lh_beam: Node3D = null
+	# Grounded Lighthouse atop a layered rocky breakwater islet with soft conical rotating beam!
+	var lh_pos := Vector3(-48.0, 0.0, -44.0)
+	var m_rock := _mat(Color.html("#3E4752"), 0.90)
+	var m_foam := _mat(Color(0.86, 0.94, 0.98, 0.50), 0.7, 0.0, Color.BLACK, 0.0, 0.50)
+	for ri: int in range(6):
+		var a: float = TAU * float(ri) / 6.0
+		_cyl(self, lh_pos + Vector3(cos(a) * 4.4, -0.1, sin(a) * 4.2), 2.2, 3.4, 2.2, m_rock, Vector3.ZERO, 8)
+	_cyl(self, lh_pos + Vector3(0.0, 0.4, 0.0), 4.6, 5.8, 1.8, m_rock, Vector3.ZERO, 12)
+	_cyl(self, lh_pos + Vector3(0.0, -0.36, 0.0), 7.6, 8.2, 0.08, m_foam, Vector3.ZERO, 18)
+
 	if ResourceLoader.exists(LIGHTHOUSE_PATH):
 		var lh_sc: PackedScene = load(LIGHTHOUSE_PATH) as PackedScene
 		if lh_sc != null:
 			var lh: Node3D = lh_sc.instantiate() as Node3D
 			lh.name = "HarborLighthouse"
-			lh.position = Vector3(-48.0, 0.0, -44.0)
+			lh.position = lh_pos + Vector3(0.0, 0.85, 0.0)
 			add_child(lh)
-			lh_beam = _box(lh, null, Vector3(0.0, 11.2, 7.5), Vector3(1.8, 1.4, 15.0), _mat(Color(1.0, 0.90, 0.55, 0.22), 0.2, 0.0, Color.html("#FFD56B"), 1.2, 0.22), Vector3.ZERO, false)
-	if ResourceLoader.exists(SAMPAN_PATH):
-		var sp_sc: PackedScene = load(SAMPAN_PATH) as PackedScene
-		if sp_sc != null:
-			for sp_pos: Vector3 in [Vector3(14.0, -0.1, -36.0), Vector3(-16.0, -0.1, -32.0)]:
-				var samp: Node3D = sp_sc.instantiate() as Node3D
-				samp.position = sp_pos
-				add_child(samp)
-				_paper_boats.append(samp)
+			_lighthouse_beam_pivot = Node3D.new()
+			_lighthouse_beam_pivot.position = Vector3(0.0, 11.2, 0.0)
+			lh.add_child(_lighthouse_beam_pivot)
+			# Soft transparent conical light beam (NOT a hard grey bar!)
+			var beam := _cyl(_lighthouse_beam_pivot, Vector3(0.0, 0.0, 11.5), 0.45, 4.2, 23.0, _mat(Color(1.0, 0.92, 0.62, 0.16), 0.2, 0.0, Color.html("#FFD56B"), 1.0, 0.16), Vector3(-90.0, 0.0, 0.0), 18)
+			beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
+	# Bobbing lantern boats framing the cove
 	var m_boat := _mat(Color.html("#FAF0D7"), 0.85)
 	var m_glow := _mat(Color.html("#FFB84C"), 0.25, 0.0, Color.html("#FFB84C"), 1.8)
 	for bi: int in range(8):
@@ -535,10 +768,11 @@ func _build_zone_4_lantern_harbor_basin() -> void:
 		add_child(b)
 		_paper_boats.append(b)
 
-	# Giant bright-yellow inflatable Harbor Duck Raft (strictly bounded inside basin)
+	# Finale Giant Inflatable Duck Raft tucked subtly in side boat-slip until finale!
 	_duck_raft = Node3D.new()
 	_duck_raft.name = "InflatableDuckRaft"
-	_duck_raft.position = _basin_center + Vector3(0.0, 0.45, 0.0)
+	_duck_raft.position = _duck_slip_pos
+	_duck_raft.scale = Vector3.ONE * 0.72
 	var m_duck := _mat(Color.html("#F5C542"), 0.38)
 	var m_beak := _mat(Color.html("#F97316"), 0.42)
 	var body := MeshInstance3D.new()
@@ -559,7 +793,6 @@ func _build_zone_4_lantern_harbor_basin() -> void:
 	_box(_duck_raft, null, Vector3(0.0, 1.05, -2.95), Vector3(0.65, 0.28, 0.72), m_beak, Vector3.ZERO, false)
 	add_child(_duck_raft)
 
-	# Cheeky Parrot wearing Admiral's bicorne hat perched on Duck's head during aftermath
 	_finale_parrot = Node3D.new()
 	_finale_parrot.visible = false
 	var pb := MeshInstance3D.new()
@@ -573,21 +806,11 @@ func _build_zone_4_lantern_harbor_basin() -> void:
 	_finale_parrot.position = Vector3(0.0, 2.25, -1.9)
 	_duck_raft.add_child(_finale_parrot)
 
-	# Active twist floating prop beside raft
 	_finale_twist_prop = Node3D.new()
 	_finale_twist_prop.visible = false
 	if _active_twist == 1:
-		# Floating giant noodle bowl
-		var bowl := MeshInstance3D.new()
-		var bm := CylinderMesh.new()
-		bm.top_radius = 0.85
-		bm.bottom_radius = 0.55
-		bm.height = 0.52
-		bowl.mesh = bm
-		bowl.material_override = _mat(Color.html("#C94A38"), 0.55)
-		_finale_twist_prop.add_child(bowl)
+		_cyl(_finale_twist_prop, Vector3.ZERO, 0.85, 0.55, 0.52, _mat(Color.html("#C94A38"), 0.55))
 	else:
-		# Tiny toy tugboat / golden crown float
 		_box(_finale_twist_prop, null, Vector3.ZERO, Vector3(1.1, 0.45, 1.8), _mat(Color.html("#E85D4A"), 0.52), Vector3.ZERO, false)
 		_box(_finale_twist_prop, null, Vector3(0.0, 0.45, 0.0), Vector3(0.65, 0.55, 0.75), _mat(Color.html("#FAF0D7"), 0.75), Vector3.ZERO, false)
 	_finale_twist_prop.position = _basin_center + Vector3(-3.8, 0.15, 2.2)
@@ -608,6 +831,116 @@ func _build_zone_4_lantern_harbor_basin() -> void:
 	_finale_cam_node.fov = 44.0
 	_finale_cam_node.current = false
 	add_child(_finale_cam_node)
+
+
+func _build_nearby_ships_and_ferry() -> void:
+	var m_wood := _mat(Color.html("#593A27"), 0.86)
+	var m_cream := _mat(Color.html("#EFE6D2"), 0.85)
+	var m_glow := _mat(Color.html("#FFD074"), 0.25, 0.0, Color.html("#FFB84C"), 1.65)
+	var m_sail := _mat(Color.html("#F3EAD6"), 0.88)
+
+	# 1) Grand Illuminated Wooden Tall Ship / Schooner moored just off outer East quay
+	var ship := Node3D.new()
+	ship.name = "GrandHarborSchooner"
+	ship.position = Vector3(54.0, 0.0, -56.0)
+	ship.rotation_degrees = Vector3(0.0, -32.0, 0.0)
+	_box(ship, null, Vector3(0.0, 1.4, 0.0), Vector3(7.2, 3.2, 22.0), m_wood, Vector3.ZERO, false)
+	_box(ship, null, Vector3(0.0, 3.4, 6.2), Vector3(6.6, 2.2, 6.8), m_wood, Vector3.ZERO, false)
+	_cyl(ship, Vector3(0.0, 2.6, -13.5), 0.22, 0.35, 8.5, m_wood, Vector3(72.0, 0.0, 0.0))
+	for mz: float in [-5.0, 1.0, 6.5]:
+		_cyl(ship, Vector3(0.0, 9.8, mz), 0.26, 0.36, 15.0, m_wood)
+		_box(ship, null, Vector3(0.0, 11.2, mz), Vector3(7.8, 0.28, 0.28), m_wood, Vector3.ZERO, false)
+		_box(ship, null, Vector3(0.0, 10.6, mz + 0.3), Vector3(6.8, 1.35, 0.9), m_sail, Vector3.ZERO, false)
+	# Glowing cabin portholes & rigging string lights
+	for pz: float in [-6.0, -2.0, 2.0, 6.0]:
+		_box(ship, null, Vector3(-3.65, 2.0, pz), Vector3(0.16, 0.72, 0.72), m_glow, Vector3.ZERO, false)
+		_box(ship, null, Vector3(3.65, 2.0, pz), Vector3(0.16, 0.72, 0.72), m_glow, Vector3.ZERO, false)
+	for li: int in range(6):
+		var ldot := MeshInstance3D.new()
+		var lsm := SphereMesh.new()
+		lsm.radius = 0.24
+		lsm.height = 0.34
+		ldot.mesh = lsm
+		ldot.material_override = m_glow
+		ldot.position = Vector3(0.0, 13.5 - absf(float(li) - 2.5) * 0.9, -5.0 + float(li) * 2.2)
+		ship.add_child(ldot)
+	add_child(ship)
+	_moored_ships.append({"node": ship, "base_y": 0.0, "phase": 0.2})
+
+	# 2) 3 Moored Fishing Trawlers / Sampans with colorful hulls & bow lanterns
+	var trawler_specs: Array = [
+		[Vector3(16.0, -0.05, -44.0), "#1E3A5F", 22.0],
+		[Vector3(-12.0, -0.05, -52.0), "#9E2F2B", -18.0],
+		[Vector3(36.0, -0.05, -40.0), "#1F7A82", 14.0],
+	]
+	for ti: int in range(trawler_specs.size()):
+		var sp: Array = trawler_specs[ti]
+		var tr := Node3D.new()
+		tr.position = sp[0] as Vector3
+		tr.rotation_degrees = Vector3(0.0, float(sp[2]), 0.0)
+		_box(tr, null, Vector3(0.0, 0.65, 0.0), Vector3(3.4, 1.4, 8.2), _mat(Color.html(String(sp[1])), 0.82), Vector3.ZERO, false)
+		_box(tr, null, Vector3(0.0, 1.75, 1.0), Vector3(2.4, 1.6, 3.0), m_cream, Vector3.ZERO, false)
+		_cyl(tr, Vector3(0.0, 3.6, -1.6), 0.14, 0.18, 4.8, m_wood)
+		var bl := MeshInstance3D.new()
+		var bsm := SphereMesh.new()
+		bsm.radius = 0.24
+		bsm.height = 0.34
+		bl.mesh = bsm
+		bl.material_override = m_glow
+		bl.position = Vector3(0.0, 2.2, -3.6)
+		tr.add_child(bl)
+		add_child(tr)
+		_moored_ships.append({"node": tr, "base_y": -0.05, "phase": float(ti) * 1.3})
+
+	# 3) Distant Scenic Harbor Ferry / Coastal Steamer cruising a wide offshore Path3D!
+	var fpath := Path3D.new()
+	fpath.name = "DistantHarborFerryPath"
+	var fc := Curve3D.new()
+	fc.add_point(Vector3(-110.0, 0.0, -86.0))
+	fc.add_point(Vector3(0.0, 0.0, -98.0))
+	fc.add_point(Vector3(110.0, 0.0, -84.0))
+	fc.add_point(Vector3(120.0, 0.0, -116.0))
+	fc.add_point(Vector3(-120.0, 0.0, -116.0))
+	fc.add_point(Vector3(-110.0, 0.0, -86.0))
+	fpath.curve = fc
+	add_child(fpath)
+	_ferry_follow = PathFollow3D.new()
+	_ferry_follow.loop = true
+	_ferry_follow.rotation_mode = PathFollow3D.ROTATION_ORIENTED
+	fpath.add_child(_ferry_follow)
+	var ferry := Node3D.new()
+	_box(ferry, null, Vector3(0.0, 1.2, 0.0), Vector3(5.6, 2.2, 18.0), _mat(Color.html("#1F3A52"), 0.80), Vector3.ZERO, false)
+	_box(ferry, null, Vector3(0.0, 3.0, 0.0), Vector3(4.8, 2.0, 12.6), m_cream, Vector3.ZERO, false)
+	_box(ferry, null, Vector3(0.0, 3.1, 0.0), Vector3(4.95, 0.72, 11.2), m_glow, Vector3.ZERO, false)
+	_cyl(ferry, Vector3(0.0, 5.2, -1.5), 0.75, 0.85, 2.8, _mat(Color.html("#C94A38"), 0.75))
+	# Soft trailing wake foam
+	_box(ferry, null, Vector3(0.0, -0.32, 12.0), Vector3(4.6, 0.08, 12.0), _mat(Color(0.92, 0.96, 1.0, 0.35), 0.8, 0.0, Color.BLACK, 0.0, 0.35), Vector3.ZERO, false)
+	_ferry_follow.add_child(ferry)
+
+
+func _build_seagulls_and_fireflies() -> void:
+	var m_gull := _mat(Color.html("#F4F1EA"), 0.82)
+	for gi: int in range(6):
+		var gull := Node3D.new()
+		_box(gull, null, Vector3.ZERO, Vector3(0.28, 0.16, 0.65), m_gull, Vector3.ZERO, false)
+		var wl := _box(gull, null, Vector3(-0.52, 0.08, 0.0), Vector3(0.95, 0.08, 0.28), m_gull, Vector3(0.0, 0.0, 14.0), false)
+		var wr := _box(gull, null, Vector3(0.52, 0.08, 0.0), Vector3(0.95, 0.08, 0.28), m_gull, Vector3.ZERO, false)
+		add_child(gull)
+		_seagulls.append({"node": gull, "wl": wl, "wr": wr, "radius": 24.0 + float(gi) * 7.5, "height": 18.0 + float(gi % 3) * 4.5, "phase": float(gi) * 1.1, "speed": 0.22 + float(gi % 3) * 0.05})
+
+	var m_ff := _mat(Color.html("#FFE484"), 0.2, 0.0, Color.html("#FFD154"), 1.9)
+	var ffm := SphereMesh.new()
+	ffm.radius = 0.08
+	ffm.height = 0.16
+	for fi: int in range(20):
+		var fmi := MeshInstance3D.new()
+		fmi.mesh = ffm
+		fmi.material_override = m_ff
+		var bp := Vector3(-14.0 + float((fi * 7) % 28), 2.4 + float(fi % 4) * 1.1, 8.0 + float((fi * 5) % 26))
+		fmi.position = bp
+		fmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(fmi)
+		_fireflies.append({"node": fmi, "base": bp, "phase": float(fi) * 0.7})
 
 
 func _build_navigation_region() -> void:
@@ -689,15 +1022,7 @@ func _spawn_harbor_cast() -> void:
 		off.name = "HarborPatrolOfficer"
 		off.position = Vector3(ox, 0.1, -6.0)
 		add_child(off)
-		var lan := MeshInstance3D.new()
-		var lm := CylinderMesh.new()
-		lm.top_radius = 0.12
-		lm.bottom_radius = 0.14
-		lm.height = 0.28
-		lan.mesh = lm
-		lan.material_override = m_lantern
-		lan.position = Vector3(0.38, 1.08, 0.18)
-		off.add_child(lan)
+		_cyl(off, Vector3(0.38, 1.08, 0.18), 0.12, 0.14, 0.28, m_lantern)
 		var ob: ComicBubble3D = BUBBLE_SCENE.instantiate() as ComicBubble3D
 		ob.position = Vector3(0.0, 2.35, 0.0)
 		off.add_child(ob)
@@ -925,7 +1250,6 @@ func _build_victory_drawer() -> void:
 	b_main.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/world/TestPlaza.tscn"))
 	btn_row.add_child(b_main)
 
-	# Coming Soon Preview Modal for Level 5: Grand Sky Station
 	_preview_modal = PanelContainer.new()
 	_preview_modal.visible = false
 	_preview_modal.anchor_left = 0.5
@@ -1103,6 +1427,9 @@ func _start_duck_raft_finale() -> void:
 	_finale_phase = FinalePhase.PIER_SPRINT
 	_finale_timer = 0.0
 	_add_score_points("finale", 500)
+	if _duck_raft != null:
+		_duck_raft.scale = Vector3.ONE
+		_duck_raft.position = _basin_center + Vector3(0.0, 0.45, 0.0)
 	if _pigeon != null:
 		_pigeon.clear_all_hazard_statuses()
 		_pigeon.controls_locked = true
@@ -1182,16 +1509,16 @@ func _step_harbor_hazards_and_ai(dt: float) -> void:
 		var sn: MeshInstance3D = sc["node"] as MeshInstance3D
 		sn.visible = is_on
 		if is_on:
-			sn.position.y = 2.6 + (cyc / 2.5) * 2.2
-			sn.scale = Vector3.ONE * (0.75 + (cyc / 2.5) * 0.65)
-			var sp: Vector3 = sc["pos"] as Vector3
-			if _pigeon != null and _finale_phase == FinalePhase.NONE and _pigeon.global_position.distance_to(sp) < 2.8:
+			var bp: Vector3 = sc["pos"] as Vector3
+			sn.position.y = bp.y + (cyc / 2.5) * 2.1
+			sn.scale = Vector3.ONE * (0.55 + (cyc / 2.5) * 0.55)
+			if _pigeon != null and _finale_phase == FinalePhase.NONE and _pigeon.global_position.distance_to(bp) < 2.4:
 				if not _pigeon.has_hazard_status("steam_fog"):
 					_pigeon.apply_hazard_status("steam_fog", 1.6)
 					_show_banner("STEAM FOG! Press SHIFT/LT to blow clear!", 1.8)
 			for od: Dictionary in _officers:
 				var onode: Node3D = od["node"] as Node3D
-				if onode != null and float(od["sneeze_t"]) <= 0.0 and onode.global_position.distance_to(sp) < 4.2:
+				if onode != null and float(od["sneeze_t"]) <= 0.0 and onode.global_position.distance_to(bp) < 4.2:
 					od["sneeze_t"] = 4.0
 					od["chasing"] = false
 					(od["bubble"] as ComicBubble3D).pop_line("ACHOO! *snort*", 2.6)
@@ -1266,6 +1593,44 @@ func _process(delta: float) -> void:
 	_time_t += dt
 	if _finale_phase == FinalePhase.NONE:
 		_run_elapsed_sec += dt
+
+	if _lighthouse_beam_pivot != null:
+		_lighthouse_beam_pivot.rotation.y += dt * 0.55
+
+	if _ferry_follow != null:
+		_ferry_follow.progress_ratio = fmod(_ferry_follow.progress_ratio + dt * 0.025, 1.0)
+
+	for ms: Dictionary in _moored_ships:
+		var sn: Node3D = ms["node"] as Node3D
+		var ph: float = float(ms["phase"])
+		sn.position.y = float(ms["base_y"]) + sin(_time_t * 1.1 + ph) * 0.14
+		sn.rotation.z = sin(_time_t * 0.85 + ph) * 0.025
+
+	for si: int in range(_tug_steam_puffs.size()):
+		var st: float = fmod(_time_t * 0.45 + float(si) * 0.33, 1.0)
+		_tug_steam_puffs[si].position.y = 4.6 + st * 3.8
+		_tug_steam_puffs[si].scale = Vector3.ONE * (0.65 + st * 0.85)
+
+	for gs: Dictionary in _seagulls:
+		var gn: Node3D = gs["node"] as Node3D
+		var ang: float = _time_t * float(gs["speed"]) + float(gs["phase"])
+		var r: float = float(gs["radius"])
+		gn.position = Vector3(cos(ang) * r, float(gs["height"]) + sin(ang * 2.0) * 1.1, sin(ang) * r - 28.0)
+		gn.rotation.y = -ang
+		var flap: float = sin(_time_t * 6.5 + float(gs["phase"])) * 0.35
+		(gs["wl"] as Node3D).rotation.z = flap
+		(gs["wr"] as Node3D).rotation.z = -flap
+
+	for ff: Dictionary in _fireflies:
+		var fn: Node3D = ff["node"] as Node3D
+		var bp: Vector3 = ff["base"] as Vector3
+		var fp: float = float(ff["phase"])
+		fn.position = bp + Vector3(sin(_time_t * 0.9 + fp) * 0.9, sin(_time_t * 1.4 + fp) * 0.45, cos(_time_t * 0.7 + fp) * 0.9)
+
+	for cl: Node3D in _dusk_clouds:
+		cl.position.x += dt * 0.65
+		if cl.position.x > 180.0:
+			cl.position.x = -180.0
 
 	if _tugboat_node != null:
 		_tugboat_node.position.y = sin(_time_t * 1.4) * 0.14

@@ -142,6 +142,9 @@ func _ready() -> void:
 	life_ctrl.name = "NpcLifeController"
 	life_ctrl.monitor_only = true
 	add_child(life_ctrl)
+	var old_town_polish := OldTownScenicPolish.new()
+	old_town_polish.name = "OldTownScenicPolish"
+	add_child(old_town_polish)
 	for c_ref: BusyCitizen in _citizens:
 		if c_ref != null:
 			var cp: Vector3 = c_ref.global_position

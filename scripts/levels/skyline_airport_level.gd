@@ -72,6 +72,8 @@ var _refill_points: Array[Vector3] = []
 var _perch_spots: Array[Vector3] = []
 var _stunt_nodes: Array[Node3D] = []
 var _clouds: Array[Node3D] = []
+var _atc_radar: Node3D = null
+var _distant_jet_follows: Array[PathFollow3D] = []
 var _windsocks: Array[Node3D] = []
 var _wind_ribbons: Array[MeshInstance3D] = []
 var _sky_rings: Array[Dictionary] = []
@@ -207,6 +209,7 @@ func _ready() -> void:
 	_build_zone_2_security_plaza()
 	_build_zone_3_observation_deck()
 	_build_zone_4_tarmac_apron()
+	_build_scenic_airport_panorama_and_interior()
 	_build_wind_ribbons_and_sky_rings()
 	_build_hvac_and_intake_fan()
 	_build_sliding_doors_and_janitor()
@@ -743,6 +746,139 @@ func _build_zone_4_tarmac_apron() -> void:
 				handler.rotation = Vector3.ZERO
 				_tug_follow.add_child(handler)
 			_box(_tug_follow, null, Vector3(0.0, 1.05, 0.92), Vector3(0.95, 0.08, 0.08), _mat(Color.html("#1F2937"), 0.55, 0.5), Vector3.ZERO, false)
+
+
+func _build_scenic_airport_panorama_and_interior() -> void:
+	var m_hill := _mat(Color.html("#5A8C56"), 0.90)
+	var m_city := _mat(Color.html("#B5C4D4"), 0.88)
+	var m_city_warm := _mat(Color.html("#D9C4B0"), 0.88)
+	var m_oak := _mat(Color.html("#8A5E3B"), 0.85)
+	var m_pot := _mat(Color.html("#A65A38"), 0.86)
+	var m_leaf := _mat(Color.html("#2D6B48"), 0.88)
+	var m_teal := _mat(Color.html("#21768A"), 0.84)
+	var m_mustard := _mat(Color.html("#D9A62E"), 0.84)
+	var m_navy := _mat(Color.html("#182436"), 0.84)
+	var m_glow := _mat(Color.html("#FFD074"), 0.25, 0.0, Color.html("#FFB84C"), 1.35)
+
+	# Rolling sunlit green hills + pastel distant city skyline beyond runway
+	for hi: int in range(10):
+		var hx: float = -135.0 + float(hi) * 30.0
+		var hz: float = -112.0 - float((hi % 3) * 14)
+		var hill := MeshInstance3D.new()
+		var hm := SphereMesh.new()
+		hm.radius = 28.0 + float((hi * 7) % 12)
+		hm.height = 24.0
+		hill.mesh = hm
+		hill.material_override = m_hill
+		hill.position = Vector3(hx, -4.0, hz)
+		add_child(hill)
+	for bi: int in range(12):
+		var bx: float = -88.0 + float(bi) * 16.0
+		var bh: float = 16.0 + float((bi * 13) % 28)
+		_box(self, null, Vector3(bx, bh * 0.5 - 1.0, -96.0), Vector3(10.0, bh, 10.0), m_city if bi % 2 == 0 else m_city_warm, Vector3.ZERO, false)
+
+	# Tall Air Traffic Control Tower with slowly spinning rooftop radar dish
+	var atc := Node3D.new()
+	atc.name = "AirTrafficControlTower"
+	atc.position = Vector3(48.0, 0.0, -48.0)
+	_box(atc, null, Vector3(0.0, 9.0, 0.0), Vector3(4.2, 18.0, 4.2), _mat(Color.html("#E6E0D2"), 0.85), Vector3.ZERO, false)
+	_box(atc, null, Vector3(0.0, 19.2, 0.0), Vector3(7.4, 3.0, 7.4), m_navy, Vector3.ZERO, false)
+	_box(atc, null, Vector3(0.0, 21.0, 0.0), Vector3(7.8, 0.45, 7.8), m_teal, Vector3.ZERO, false)
+	_atc_radar = Node3D.new()
+	_atc_radar.position = Vector3(0.0, 22.6, 0.0)
+	_box(_atc_radar, null, Vector3.ZERO, Vector3(4.8, 0.65, 0.45), _mat(Color.html("#F5C542"), 0.45, 0.45), Vector3.ZERO, false)
+	atc.add_child(_atc_radar)
+	add_child(atc)
+
+	# Warm glowing runway guide lights
+	for rx: float in [-50.0, -34.0, -18.0, -2.0, 14.0, 30.0, 46.0]:
+		var gl := MeshInstance3D.new()
+		var gsm := SphereMesh.new()
+		gsm.radius = 0.24
+		gsm.height = 0.36
+		gl.mesh = gsm
+		gl.material_override = m_glow
+		gl.position = Vector3(rx, 0.22, -52.0)
+		add_child(gl)
+
+	# 2 Distant cruising jetliners high along skyway Path3D
+	var jpath := Path3D.new()
+	jpath.name = "DistantJetSkywayPath"
+	var jc := Curve3D.new()
+	jc.add_point(Vector3(-140.0, 34.0, -82.0))
+	jc.add_point(Vector3(0.0, 38.0, -88.0))
+	jc.add_point(Vector3(140.0, 34.0, -82.0))
+	jc.add_point(Vector3(140.0, 36.0, -120.0))
+	jc.add_point(Vector3(-140.0, 36.0, -120.0))
+	jc.add_point(Vector3(-140.0, 34.0, -82.0))
+	jpath.curve = jc
+	add_child(jpath)
+	for ji: int in range(2):
+		var jf := PathFollow3D.new()
+		jf.loop = true
+		jf.rotation_mode = PathFollow3D.ROTATION_ORIENTED
+		jpath.add_child(jf)
+		jf.progress_ratio = float(ji) * 0.5
+		var jn := Node3D.new()
+		_box(jn, null, Vector3.ZERO, Vector3(1.8, 1.5, 9.0), _mat(Color.html("#EFECE4"), 0.45), Vector3.ZERO, false)
+		_box(jn, null, Vector3(0.0, 0.0, 0.0), Vector3(10.5, 0.25, 2.2), _mat(Color.html("#E05A47"), 0.55), Vector3.ZERO, false)
+		_box(jn, null, Vector3(0.0, 0.0, 14.0), Vector3(0.42, 0.42, 16.0), _mat(Color(0.95, 0.97, 1.0, 0.32), 0.9, 0.0, Color.BLACK, 0.0, 0.32), Vector3.ZERO, false)
+		jf.add_child(jn)
+		_distant_jet_follows.append(jf)
+
+	# Parked service stairs truck & fuel cart beside main jet
+	_box(self, null, Vector3(19.0, 1.4, -36.0), Vector3(2.2, 2.8, 4.4), _mat(Color.html("#F5C542"), 0.65), Vector3.ZERO, false)
+	_box(self, null, Vector3(24.0, 0.85, -39.0), Vector3(2.0, 1.7, 3.6), _mat(Color.html("#E05A47"), 0.65), Vector3.ZERO, false)
+
+	# Warm oak wood-slat ceiling accents (strictly overhead y >= 12.2m!)
+	for sz: float in [-9.0, -3.0, 3.0, 9.0]:
+		_box(self, null, Vector3(0.0, 12.35, sz), Vector3(62.0, 0.25, 0.55), m_oak, Vector3.ZERO, false)
+
+	# Potted lush indoor ficus/palm planters + cozy teal/mustard gate lounge seating
+	for pp: Vector3 in [Vector3(-22.0, 0.0, 12.0), Vector3(22.0, 0.0, 12.0), Vector3(-22.0, 0.0, -4.0), Vector3(22.0, 0.0, -4.0)]:
+		var tub := MeshInstance3D.new()
+		var tm := CylinderMesh.new()
+		tm.top_radius = 0.62
+		tm.bottom_radius = 0.48
+		tm.height = 0.85
+		tub.mesh = tm
+		tub.material_override = m_pot
+		tub.position = pp + Vector3(0.0, 0.42, 0.0)
+		add_child(tub)
+		var foliage := MeshInstance3D.new()
+		var fm := SphereMesh.new()
+		fm.radius = 0.95
+		fm.height = 1.65
+		foliage.mesh = fm
+		foliage.material_override = m_leaf
+		foliage.position = pp + Vector3(0.0, 1.55, 0.0)
+		add_child(foliage)
+	for sx: float in [-12.0, 12.0]:
+		_box(self, null, Vector3(sx, 0.45, 11.5), Vector3(4.2, 0.45, 1.2), m_teal if sx < 0.0 else m_mustard, Vector3.ZERO, false)
+		_box(self, null, Vector3(sx, 0.95, 11.95), Vector3(4.2, 0.85, 0.25), m_teal if sx < 0.0 else m_mustard, Vector3.ZERO, false)
+
+	# Colorful stylized travel posters on side walls
+	var poster_specs: Array = [
+		[Vector3(-30.0, 3.8, -6.0), "VISIT OLD TOWN"],
+		[Vector3(-30.0, 3.8, 4.0), "SKI THE ALPS"],
+		[Vector3(30.0, 3.8, -6.0), "HARBOR MARKET"],
+	]
+	for ps: Array in poster_specs:
+		var pp2: Vector3 = ps[0] as Vector3
+		_box(self, null, pp2, Vector3(0.24, 3.4, 2.6), m_navy, Vector3.ZERO, false)
+		var pl := Label3D.new()
+		pl.text = String(ps[1])
+		pl.position = pp2 + Vector3(0.28 if pp2.x < 0.0 else -0.28, 0.0, 0.0)
+		pl.rotation_degrees = Vector3(0.0, 90.0 if pp2.x < 0.0 else -90.0, 0.0)
+		pl.font_size = 24
+		pl.modulate = Color.html("#F5C542")
+		add_child(pl)
+
+	# Subtle low-alpha diagonal sunlit skylight rays (zero blinding white glare!)
+	var m_ray := _mat(Color(1.0, 0.94, 0.78, 0.07), 0.9, 0.0, Color.html("#FFE8B3"), 0.25, 0.07)
+	for rx2: float in [-14.0, 14.0]:
+		var ray := _box(self, null, Vector3(rx2, 6.2, -2.0), Vector3(3.6, 12.8, 1.8), m_ray, Vector3(0.0, 0.0, 16.0), false)
+		ray.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
 func _build_wind_ribbons_and_sky_rings() -> void:
@@ -1861,6 +1997,11 @@ func _process(delta: float) -> void:
 
 	for ws: Node3D in _windsocks:
 		ws.rotation.y = sin(_time_t * 2.2) * (0.06 if _wind_state == WindState.GUSTING else 0.18)
+
+	if _atc_radar != null:
+		_atc_radar.rotation.y += dt * 1.35
+	for jf: PathFollow3D in _distant_jet_follows:
+		jf.progress_ratio = fmod(jf.progress_ratio + dt * 0.042, 1.0)
 
 	if _tug_follow != null:
 		_tug_follow.progress_ratio = fmod(_tug_follow.progress_ratio + dt * 0.065, 1.0)
