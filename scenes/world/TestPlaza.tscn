@@ -1,0 +1,428 @@
+[gd_scene load_steps=66 format=3]
+
+[ext_resource type="Material" path="res://resources/mat_stone_plaza.tres" id="1_stone"]
+[ext_resource type="Material" path="res://resources/mat_stone_trim.tres" id="2_trim"]
+[ext_resource type="Material" path="res://resources/mat_terracotta_muted.tres" id="3_terra"]
+[ext_resource type="Material" path="res://resources/mat_fountain_water.tres" id="4_water"]
+[ext_resource type="Script" path="res://scripts/core/game_settings.gd" id="5_settings"]
+[ext_resource type="PackedScene" path="res://scenes/player/PlayerPigeon.tscn" id="6_pigeon"]
+[ext_resource type="PackedScene" path="res://scenes/player/HeroCameraRig.tscn" id="7_cam"]
+[ext_resource type="PackedScene" path="res://scenes/ui/Phase1Hud.tscn" id="8_hud"]
+[ext_resource type="Script" path="res://scripts/core/procedural_sfx.gd" id="9_sfx"]
+[ext_resource type="PackedScene" path="res://scenes/world/RumourLetterPickup.tscn" id="10_pickup"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ObjectiveHUD.tscn" id="14_objhud"]
+[ext_resource type="Script" path="res://scripts/world/plaza_decor.gd" id="16_decor"]
+[ext_resource type="Material" path="res://resources/mat_balcony_tiles.tres" id="17_balcony_tiles"]
+[ext_resource type="Material" path="res://resources/mat_walnut_wood.tres" id="18_walnut"]
+[ext_resource type="Shader" path="res://shaders/stylized_surface.gdshader" id="19_surf"]
+[ext_resource type="Script" path="res://scripts/world/alpine_backdrop.gd" id="21_alpine"]
+[ext_resource type="Script" path="res://scripts/world/city_population_director.gd" id="22_city"]
+[ext_resource type="PackedScene" path="res://scenes/ui/VictoryOverlay.tscn" id="23_victory"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HeroIntroCinematic.tscn" id="24_herointro"]
+[ext_resource type="PackedScene" path="res://scenes/ui/IntroVideoPlayer.tscn" id="25_videointro"]
+[ext_resource type="PackedScene" path="res://scenes/ui/TitleOverlay.tscn" id="26_title"]
+[ext_resource type="PackedScene" path="res://scenes/ui/PauseMenu.tscn" id="27_pause"]
+[ext_resource type="Script" path="res://scripts/core/game_manager.gd" id="28_gm"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ScoringGuideOverlay.tscn" id="29_ledger"]
+[ext_resource type="PackedScene" path="res://scenes/ui/DestinationsOverlay.tscn" id="30_dest"]
+[ext_resource type="PackedScene" path="res://scenes/ui/OnboardingDemoOverlay.tscn" id="31_demo"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_sky"]
+sky_top_color = Color(0.239, 0.522, 0.776, 1)
+sky_horizon_color = Color(0.651, 0.824, 0.941, 1)
+ground_bottom_color = Color(0.45, 0.56, 0.68, 1)
+ground_horizon_color = Color(0.72, 0.82, 0.9, 1)
+sun_angle_max = 18.0
+sun_curve = 0.14
+
+[sub_resource type="Sky" id="Sky_main"]
+sky_material = SubResource("ProceduralSkyMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 2
+sky = SubResource("Sky_main")
+ambient_light_source = 2
+ambient_light_color = Color(0.561, 0.698, 0.831, 1)
+ambient_light_sky_contribution = 0.25
+ambient_light_energy = 0.32
+reflected_light_source = 1
+tonemap_mode = 2
+tonemap_exposure = 0.92
+tonemap_white = 1.6
+fog_enabled = true
+fog_light_color = Color(0.75, 0.86, 0.95, 1)
+fog_light_energy = 0.7
+fog_density = 0.0022
+fog_sky_affect = 0.22
+adjustment_enabled = true
+adjustment_brightness = 0.96
+adjustment_contrast = 1.06
+adjustment_saturation = 1.05
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(132, 1, 132)
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(132, 1, 132)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_balcony_deck"]
+size = Vector3(8.5, 0.4, 5.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_balcony_deck"]
+size = Vector3(8.5, 0.4, 5.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pillar"]
+size = Vector3(0.65, 3, 0.65)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pillar"]
+size = Vector3(0.65, 3, 0.65)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_house_back"]
+size = Vector3(11, 7.5, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_house_back"]
+size = Vector3(11, 7.5, 4)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_basin"]
+height = 0.75
+radius = 3.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_basin"]
+top_radius = 3.45
+bottom_radius = 3.6
+height = 0.75
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_water"]
+top_radius = 3.0
+bottom_radius = 3.0
+height = 0.12
+radial_segments = 8
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_pedestal"]
+height = 1.65
+radius = 1.05
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pedestal"]
+top_radius = 1.15
+bottom_radius = 0.75
+height = 1.65
+radial_segments = 8
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_finial"]
+height = 0.7
+radius = 0.52
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_finial"]
+top_radius = 0.54
+bottom_radius = 0.42
+height = 0.7
+radial_segments = 8
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ledge_w"]
+size = Vector3(4.5, 0.5, 5.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ledge_w"]
+size = Vector3(4.5, 0.5, 5.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ledge_e"]
+size = Vector3(5, 5.8, 5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ledge_e"]
+size = Vector3(5, 5.8, 5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_ns"]
+size = Vector3(44, 0.65, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_ns"]
+size = Vector3(44, 0.65, 0.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_ew"]
+size = Vector3(0.9, 0.65, 44)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wall_ew"]
+size = Vector3(0.9, 0.65, 44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rail_front"]
+size = Vector3(2.8, 0.72, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rail_front"]
+size = Vector3(2.8, 0.72, 0.14)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rail_side"]
+size = Vector3(0.14, 0.72, 5.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rail_side"]
+size = Vector3(0.14, 0.72, 5.0)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cafe_table"]
+size = Vector3(0.85, 0.68, 0.85)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cafe_table"]
+size = Vector3(0.85, 0.68, 0.85)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cafe_cream"]
+render_priority = 0
+shader = ExtResource("19_surf")
+shader_parameter/pattern_mode = 0
+shader_parameter/base_color = Color(0.875, 0.784, 0.635, 1)
+shader_parameter/accent_color = Color(0.76, 0.67, 0.53, 1)
+shader_parameter/detail_scale = Vector2(4.5, 4.5)
+shader_parameter/roughness_val = 0.9
+shader_parameter/pattern_strength = 0.34
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fountain_spray"]
+emission_shape = 1
+emission_sphere_radius = 0.28
+direction = Vector3(0, 1, 0)
+spread = 28.0
+initial_velocity_min = 2.6
+initial_velocity_max = 3.8
+gravity = Vector3(0, -8.5, 0)
+scale_min = 0.6
+scale_max = 1.15
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_droplet"]
+transparency = 1
+albedo_color = Color(0.839, 0.933, 0.969, 0.85)
+roughness = 0.25
+
+[sub_resource type="SphereMesh" id="SphereMesh_droplet"]
+material = SubResource("StandardMaterial3D_droplet")
+radius = 0.055
+height = 0.11
+radial_segments = 6
+rings = 4
+
+[sub_resource type="TorusMesh" id="TorusMesh_fountain_rim"]
+inner_radius = 3.22
+outer_radius = 3.66
+rings = 24
+ring_segments = 8
+
+[sub_resource type="TorusMesh" id="TorusMesh_pedestal_rim"]
+inner_radius = 1.02
+outer_radius = 1.32
+rings = 16
+ring_segments = 8
+
+[sub_resource type="SphereMesh" id="SphereMesh_finial_orb"]
+radius = 0.28
+height = 0.56
+radial_segments = 14
+rings = 8
+
+[node name="TestPlaza" type="Node3D"]
+
+[node name="GameSettings" type="Node" parent="."]
+script = ExtResource("5_settings")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.798636, -0.402402, 0.447292, 0, 0.743145, 0.669131, -0.601815, -0.534392, 0.593502, 14, 24, 12)
+light_color = Color(1, 0.933, 0.824, 1)
+light_energy = 0.85
+shadow_enabled = true
+shadow_opacity = 0.42
+shadow_blur = 1.5
+directional_shadow_mode = 2
+directional_shadow_max_distance = 120.0
+
+[node name="Environment" type="Node3D" parent="."]
+
+[node name="PlazaFloor" type="StaticBody3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+collision_layer = 3
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Environment/PlazaFloor"]
+shape = SubResource("BoxShape3D_floor")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Environment/PlazaFloor"]
+material_override = ExtResource("1_stone")
+mesh = SubResource("BoxMesh_floor")
+
+[node name="AlpineBackdrop" type="Node3D" parent="Environment"]
+script = ExtResource("21_alpine")
+
+[node name="StartingBalcony" type="StaticBody3D" parent="Environment"]
+collision_layer = 3
+
+[node name="DeckCol" type="CollisionShape3D" parent="Environment/StartingBalcony"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 11.5)
+shape = SubResource("BoxShape3D_balcony_deck")
+
+[node name="DeckMesh" type="MeshInstance3D" parent="Environment/StartingBalcony/DeckCol"]
+material_override = ExtResource("17_balcony_tiles")
+mesh = SubResource("BoxMesh_balcony_deck")
+
+[node name="PillarL" type="CollisionShape3D" parent="Environment/StartingBalcony"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 1.5, 9.4)
+shape = SubResource("BoxShape3D_pillar")
+
+[node name="PillarLMesh" type="MeshInstance3D" parent="Environment/StartingBalcony/PillarL"]
+material_override = ExtResource("2_trim")
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="PillarR" type="CollisionShape3D" parent="Environment/StartingBalcony"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1.5, 9.4)
+shape = SubResource("BoxShape3D_pillar")
+
+[node name="PillarRMesh" type="MeshInstance3D" parent="Environment/StartingBalcony/PillarR"]
+material_override = ExtResource("2_trim")
+mesh = SubResource("BoxMesh_pillar")
+
+[node name="BalconyFacade" type="CollisionShape3D" parent="Environment/StartingBalcony"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.75, 16)
+shape = SubResource("BoxShape3D_house_back")
+
+[node name="FacadeMesh" type="MeshInstance3D" parent="Environment/StartingBalcony/BalconyFacade"]
+material_override = SubResource("ShaderMaterial_cafe_cream")
+mesh = SubResource("BoxMesh_house_back")
+
+[node name="RailFrontL" type="CollisionShape3D" parent="Environment/StartingBalcony"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.85, 3.56, 8.98)
+shape = SubResource("BoxShape3D_rail_front")
+
+[node name="RailFrontLMesh" type="MeshInstance3D" parent="Environment/StartingBalcony/RailFrontL"]
+material_override = ExtResource("18_walnut")
+mesh = SubResource("BoxMesh_rail_front")
+
+[node name="RailFrontR" type="CollisionShape3D" parent="Environment/StartingBalcony"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 3.56, 8.98)
+shape = SubResource("BoxShape3D_rail_front")
+
+[node name="RailFrontRMesh" type="MeshInstance3D" parent="Environment/StartingBalcony/RailFrontR"]
+material_override = ExtResource("18_walnut")
+mesh = SubResource("BoxMesh_rail_front")
+
+[node name="RailWest" type="CollisionShape3D" parent="Environment/StartingBalcony"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.18, 3.56, 11.45)
+shape = SubResource("BoxShape3D_rail_side")
+
+[node name="RailWestMesh" type="MeshInstance3D" parent="Environment/StartingBalcony/RailWest"]
+material_override = ExtResource("18_walnut")
+mesh = SubResource("BoxMesh_rail_side")
+
+[node name="RailEast" type="CollisionShape3D" parent="Environment/StartingBalcony"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.18, 3.56, 11.45)
+shape = SubResource("BoxShape3D_rail_side")
+
+[node name="RailEastMesh" type="MeshInstance3D" parent="Environment/StartingBalcony/RailEast"]
+material_override = ExtResource("18_walnut")
+mesh = SubResource("BoxMesh_rail_side")
+
+[node name="CafeTableW" type="CollisionShape3D" parent="Environment/StartingBalcony"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.75, 3.54, 11.5)
+shape = SubResource("BoxShape3D_cafe_table")
+
+[node name="CafeTableWMesh" type="MeshInstance3D" parent="Environment/StartingBalcony/CafeTableW"]
+material_override = ExtResource("18_walnut")
+mesh = SubResource("BoxMesh_cafe_table")
+
+[node name="CafeTableE" type="CollisionShape3D" parent="Environment/StartingBalcony"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.75, 3.54, 11.5)
+shape = SubResource("BoxShape3D_cafe_table")
+
+[node name="CafeTableEMesh" type="MeshInstance3D" parent="Environment/StartingBalcony/CafeTableE"]
+material_override = ExtResource("18_walnut")
+mesh = SubResource("BoxMesh_cafe_table")
+
+[node name="CentralFountain" type="StaticBody3D" parent="Environment"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1)
+collision_layer = 3
+
+[node name="BasinCol" type="CollisionShape3D" parent="Environment/CentralFountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.375, 0)
+shape = SubResource("CylinderShape3D_basin")
+
+[node name="BasinMesh" type="MeshInstance3D" parent="Environment/CentralFountain/BasinCol"]
+material_override = ExtResource("2_trim")
+mesh = SubResource("CylinderMesh_basin")
+
+[node name="WaterDisc" type="MeshInstance3D" parent="Environment/CentralFountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+material_override = ExtResource("4_water")
+mesh = SubResource("CylinderMesh_water")
+
+[node name="PedestalCol" type="CollisionShape3D" parent="Environment/CentralFountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.575, 0)
+shape = SubResource("CylinderShape3D_pedestal")
+
+[node name="PedestalMesh" type="MeshInstance3D" parent="Environment/CentralFountain/PedestalCol"]
+material_override = ExtResource("2_trim")
+mesh = SubResource("CylinderMesh_pedestal")
+
+[node name="FinialCol" type="CollisionShape3D" parent="Environment/CentralFountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+shape = SubResource("CylinderShape3D_finial")
+
+[node name="FinialMesh" type="MeshInstance3D" parent="Environment/CentralFountain/FinialCol"]
+material_override = ExtResource("2_trim")
+mesh = SubResource("CylinderMesh_finial")
+
+[node name="BasinLip" type="MeshInstance3D" parent="Environment/CentralFountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76, 0)
+material_override = ExtResource("2_trim")
+mesh = SubResource("TorusMesh_fountain_rim")
+
+[node name="PedestalLip" type="MeshInstance3D" parent="Environment/CentralFountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.38, 0)
+material_override = ExtResource("2_trim")
+mesh = SubResource("TorusMesh_pedestal_rim")
+
+[node name="FinialOrb" type="MeshInstance3D" parent="Environment/CentralFountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.16, 0)
+material_override = ExtResource("2_trim")
+mesh = SubResource("SphereMesh_finial_orb")
+
+[node name="FountainSpray" type="GPUParticles3D" parent="Environment/CentralFountain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
+amount = 28
+lifetime = 0.95
+process_material = SubResource("ParticleProcessMaterial_fountain_spray")
+draw_pass_1 = SubResource("SphereMesh_droplet")
+
+[node name="TownDecor" type="Node3D" parent="Environment"]
+script = ExtResource("16_decor")
+
+[node name="PlayerPigeon" parent="." instance=ExtResource("6_pigeon")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.22, 10.6)
+camera_rig = NodePath("../HeroCameraRig")
+
+[node name="HeroCameraRig" parent="." instance=ExtResource("7_cam")]
+target_pigeon = NodePath("../PlayerPigeon")
+
+[node name="Phase1Hud" parent="." instance=ExtResource("8_hud")]
+player_pigeon = NodePath("../PlayerPigeon")
+
+[node name="ProceduralSfx" type="Node" parent="."]
+script = ExtResource("9_sfx")
+
+[node name="RumourLetterPickup" parent="." instance=ExtResource("10_pickup")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 2.25, -1)
+
+[node name="ObjectiveHUD" parent="." instance=ExtResource("14_objhud")]
+
+[node name="VictoryOverlay" parent="." instance=ExtResource("23_victory")]
+
+[node name="HeroIntroCinematic" parent="." instance=ExtResource("24_herointro")]
+
+[node name="IntroVideoPlayer" parent="." instance=ExtResource("25_videointro")]
+
+[node name="TitleOverlay" parent="." instance=ExtResource("26_title")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("27_pause")]
+
+[node name="ScoringGuideOverlay" parent="." instance=ExtResource("29_ledger")]
+
+[node name="DestinationsOverlay" parent="." instance=ExtResource("30_dest")]
+
+[node name="OnboardingDemoOverlay" parent="." instance=ExtResource("31_demo")]
+
+[node name="CityPopulationDirector" type="Node3D" parent="."]
+script = ExtResource("22_city")
+
+[node name="GameManager" type="Node" parent="."]
+script = ExtResource("28_gm")

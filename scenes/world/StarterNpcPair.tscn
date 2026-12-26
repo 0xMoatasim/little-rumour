@@ -1,0 +1,156 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/starter_npc_pair.gd" id="1_npcpair"]
+[ext_resource type="Shader" path="res://shaders/sunbeam_hotspot.gdshader" id="2_beam_shader"]
+[ext_resource type="PackedScene" path="res://scenes/world/ComicBubble3D.tscn" id="3_bubble"]
+[ext_resource type="Material" path="res://resources/mat_pigeon_outline.tres" id="4_hero_outline"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/citizen_commuter.glb" id="5_commuter_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/citizen_florist.glb" id="6_florist_glb"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_beam"]
+render_priority = 1
+shader = ExtResource("2_beam_shader")
+shader_parameter/beam_color = Color(1, 0.88, 0.52, 1)
+shader_parameter/beam_alpha = 0.16
+shader_parameter/fade_alpha = 1.0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_beam"]
+material = SubResource("ShaderMaterial_beam")
+top_radius = 0.9
+bottom_radius = 2.65
+height = 5.6
+radial_segments = 28
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ring"]
+transparency = 1
+albedo_color = Color(0.92, 0.74, 0.26, 0.48)
+roughness = 0.5
+
+[sub_resource type="TorusMesh" id="TorusMesh_ring"]
+material = SubResource("StandardMaterial3D_ring")
+inner_radius = 4.25
+outer_radius = 4.5
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_arrow"]
+next_pass = ExtResource("4_hero_outline")
+albedo_color = Color(1, 0.83, 0.22, 1)
+roughness = 0.3
+emission_enabled = true
+emission = Color(1, 0.82, 0.2, 1)
+emission_energy_multiplier = 0.55
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_arrow_shaft"]
+material = SubResource("StandardMaterial3D_arrow")
+top_radius = 0.12
+bottom_radius = 0.12
+height = 0.52
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_arrow_head"]
+material = SubResource("StandardMaterial3D_arrow")
+top_radius = 0.32
+bottom_radius = 0.01
+height = 0.44
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_confetti"]
+emission_shape = 1
+emission_sphere_radius = 0.65
+direction = Vector3(0, 1, 0)
+spread = 65.0
+initial_velocity_min = 3.5
+initial_velocity_max = 6.2
+gravity = Vector3(0, -6.5, 0)
+damping_min = 1.2
+damping_max = 2.0
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+scale_min = 0.7
+scale_max = 1.35
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_confetti"]
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1, 0.84, 0.26, 1)
+
+[sub_resource type="QuadMesh" id="QuadMesh_confetti"]
+material = SubResource("StandardMaterial3D_confetti")
+size = Vector2(0.14, 0.09)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_drop_env"]
+albedo_color = Color(0.98, 0.93, 0.78, 1)
+emission_enabled = true
+emission = Color(1, 0.86, 0.42, 1)
+emission_energy_multiplier = 0.55
+
+[sub_resource type="BoxMesh" id="BoxMesh_drop_env"]
+material = SubResource("StandardMaterial3D_drop_env")
+size = Vector3(0.46, 0.05, 0.32)
+
+[node name="StarterNpcPair" type="Node3D"]
+script = ExtResource("1_npcpair")
+
+[node name="NpcA" type="Node3D" parent="."]
+transform = Transform3D(-4.37114e-08, 0, -1, 0, 1, 0, 1, 0, -4.37114e-08, -0.92, 0, 0)
+
+[node name="Model" parent="NpcA" instance=ExtResource("5_commuter_glb")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="ComicBubble" parent="NpcA" instance=ExtResource("3_bubble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.28, 0)
+
+[node name="NpcB" type="Node3D" parent="."]
+transform = Transform3D(-4.37114e-08, 0, 1, 0, 1, 0, -1, 0, -4.37114e-08, 0.92, 0, 0)
+
+[node name="Model" parent="NpcB" instance=ExtResource("6_florist_glb")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="ComicBubble" parent="NpcB" instance=ExtResource("3_bubble")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.34, 0)
+
+[node name="SunbeamHotspot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_beam")
+
+[node name="GroundRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_ring")
+
+[node name="GuideArrow" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.25, 0)
+visible = false
+
+[node name="Shaft" type="MeshInstance3D" parent="GuideArrow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+mesh = SubResource("CylinderMesh_arrow_shaft")
+
+[node name="Head" type="MeshInstance3D" parent="GuideArrow"]
+mesh = SubResource("CylinderMesh_arrow_head")
+
+[node name="IntroBadge" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.18, 0)
+visible = false
+billboard = 1
+text = "2. DROP HERE!"
+font_size = 58
+outline_size = 14
+modulate = Color(1, 0.9, 0.35, 1)
+outline_modulate = Color(0.094, 0.141, 0.212, 1)
+
+[node name="ConfettiBurst" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
+emitting = false
+amount = 34
+lifetime = 1.15
+one_shot = true
+explosiveness = 0.94
+process_material = SubResource("ParticleProcessMaterial_confetti")
+draw_pass_1 = SubResource("QuadMesh_confetti")
+
+[node name="FallingLetter" type="Node3D" parent="."]
+visible = false
+
+[node name="Envelope" type="MeshInstance3D" parent="FallingLetter"]
+mesh = SubResource("BoxMesh_drop_env")

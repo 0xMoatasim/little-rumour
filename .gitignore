@@ -1,0 +1,18 @@
+# Godot 4
+.godot/
+*.tmp
+*.bak
+*.log
+
+# Build outputs & archives
+build/
+dist/*.zip
+dist/web_test/
+
+# Blender backups
+*.blend1
+*.blend2
+
+# OS & editor files
+.DS_Store
+Thumbs.db

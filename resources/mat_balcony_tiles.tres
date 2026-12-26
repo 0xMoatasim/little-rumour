@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://shaders/stylized_surface.gdshader" id="1_surf"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_surf")
+shader_parameter/pattern_mode = 5
+shader_parameter/base_color = Color(0.651, 0.361, 0.263, 1)
+shader_parameter/accent_color = Color(0.388, 0.212, 0.157, 1)
+shader_parameter/detail_scale = Vector2(6, 6)
+shader_parameter/roughness_val = 0.9
+shader_parameter/pattern_strength = 0.42

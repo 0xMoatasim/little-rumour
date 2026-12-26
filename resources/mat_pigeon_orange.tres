@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://shaders/player_rim.gdshader" id="1_rim"]
+[ext_resource type="Material" path="res://resources/mat_pigeon_outline.tres" id="2_outline"]
+
+[resource]
+render_priority = 0
+next_pass = ExtResource("2_outline")
+shader = ExtResource("1_rim")
+shader_parameter/albedo_color = Color(1, 0.549, 0.102, 1)
+shader_parameter/rim_color = Color(1, 0.94, 0.68, 1)
+shader_parameter/rim_power = 2.6
+shader_parameter/rim_intensity = 0.5
+shader_parameter/roughness_amount = 0.38
+shader_parameter/specular_amount = 0.42
+shader_parameter/wind_sway_strength = 0.0
+shader_parameter/wind_speed = 8.5

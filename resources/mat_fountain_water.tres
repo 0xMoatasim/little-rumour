@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://shaders/water_ripple.gdshader" id="1_water"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_water")
+shader_parameter/water_shallow = Color(0.337, 0.62, 0.745, 1)
+shader_parameter/water_deep = Color(0.231, 0.478, 0.588, 1)
+shader_parameter/water_foam = Color(0.839, 0.933, 0.969, 1)
+shader_parameter/alpha_val = 0.92

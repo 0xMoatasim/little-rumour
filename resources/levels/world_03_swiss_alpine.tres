@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="LevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/content/LevelData.gd" id="1_ld"]
+
+[resource]
+script = ExtResource("1_ld")
+id = "swiss_alps"
+title = "Swiss Alpine Village"
+rumor_seed = "THE RESORT MAYOR STOLE THE CHEESE"
+playable_half_x = 72.5
+playable_half_z = 57.5
+total_citizens = 36
+target_panic_percent = 80
+rumor_bank_path = "res://assets/data/rumor_banks/town_square.json"
+par_time_sec = 225.0

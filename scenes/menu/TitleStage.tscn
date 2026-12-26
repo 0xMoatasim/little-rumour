@@ -1,0 +1,75 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/title_stage_director.gd" id="1_dir"]
+[ext_resource type="Shader" path="res://shaders/spy_iris_vignette.gdshader" id="2_iris"]
+
+[sub_resource type="Environment" id="Environment_planet_title"]
+background_mode = 1
+background_color = Color(0.118, 0.314, 0.541, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.58, 0.76, 0.94, 1)
+ambient_light_energy = 0.50
+reflected_light_source = 1
+tonemap_mode = 2
+tonemap_exposure = 1.02
+tonemap_white = 1.6
+fog_enabled = false
+adjustment_enabled = true
+adjustment_brightness = 1.0
+adjustment_contrast = 1.06
+adjustment_saturation = 1.08
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_iris"]
+shader = ExtResource("2_iris")
+shader_parameter/iris_open = 0.0
+shader_parameter/iris_center = Vector2(0.66, 0.52)
+shader_parameter/aspect_ratio = 1.7777
+shader_parameter/shadow_color = Color(0.08, 0.17, 0.30, 1)
+shader_parameter/brass_color = Color(0.95, 0.77, 0.26, 1)
+
+[node name="TitleStage" type="Node3D"]
+script = ExtResource("1_dir")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_planet_title")
+
+[node name="TitleStageCamera" type="Camera3D" parent="."]
+physics_interpolation_mode = 2
+transform = Transform3D(1, 0, 0, 0, 0.996195, 0.087156, 0, -0.087156, 0.996195, -0.35, 1.35, 7.65)
+fov = 40.0
+near = 0.08
+far = 180.0
+
+[node name="WarmKeyLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.766044, -0.321394, 0.55667, 0, 0.866025, 0.5, -0.642788, -0.383022, 0.663414, 5, 7, 5)
+light_color = Color(1, 0.957, 0.871, 1)
+light_energy = 0.95
+shadow_enabled = true
+shadow_opacity = 0.40
+shadow_blur = 1.8
+
+[node name="CoolFillLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866025, 0.17101, -0.469846, 0, 0.939693, 0.34202, 0.5, -0.296198, 0.813798, -6, 3, 4)
+light_color = Color(0.612, 0.792, 0.969, 1)
+light_energy = 0.42
+shadow_enabled = false
+
+[node name="GoldenRimLight" type="SpotLight3D" parent="."]
+transform = Transform3D(0.866025, -0.17101, -0.469846, 0, 0.939693, -0.34202, 0.5, 0.296198, 0.813798, 4.2, 3.6, -2.6)
+light_color = Color(1, 0.855, 0.56, 1)
+light_energy = 4.2
+spot_range = 14.0
+spot_attenuation = 0.75
+spot_angle = 42.0
+
+[node name="IrisLayer" type="CanvasLayer" parent="."]
+layer = 6
+
+[node name="IrisRect" type="ColorRect" parent="IrisLayer"]
+material = SubResource("ShaderMaterial_iris")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

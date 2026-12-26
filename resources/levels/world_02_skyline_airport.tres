@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="LevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/content/LevelData.gd" id="1_ld"]
+
+[resource]
+script = ExtResource("1_ld")
+id = "skyline_airport"
+title = "Skyline Airport"
+rumor_seed = "THE CAPTAIN LOST THE PLANE"
+playable_half_x = 70.0
+playable_half_z = 55.0
+total_citizens = 32
+target_panic_percent = 80
+rumor_bank_path = "res://assets/data/rumor_banks/town_square.json"
+par_time_sec = 210.0

@@ -1,0 +1,130 @@
+[gd_scene load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/rumour_letter_pickup.gd" id="1_pickup"]
+[ext_resource type="Shader" path="res://shaders/sunbeam_hotspot.gdshader" id="2_beam_shader"]
+[ext_resource type="Material" path="res://resources/mat_pigeon_outline.tres" id="3_outline"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_pickup"]
+radius = 3.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_envelope"]
+albedo_color = Color(0.98, 0.93, 0.78, 1)
+roughness = 0.45
+emission_enabled = true
+emission = Color(1, 0.86, 0.42, 1)
+emission_energy_multiplier = 0.65
+
+[sub_resource type="BoxMesh" id="BoxMesh_envelope"]
+material = SubResource("StandardMaterial3D_envelope")
+size = Vector3(0.56, 0.06, 0.38)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_seal"]
+albedo_color = Color(0.86, 0.14, 0.18, 1)
+roughness = 0.3
+emission_enabled = true
+emission = Color(0.9, 0.18, 0.18, 1)
+emission_energy_multiplier = 0.4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_seal"]
+material = SubResource("StandardMaterial3D_seal")
+top_radius = 0.09
+bottom_radius = 0.09
+height = 0.07
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_halo"]
+transparency = 1
+albedo_color = Color(1, 0.88, 0.38, 0.65)
+emission_enabled = true
+emission = Color(1, 0.84, 0.3, 1)
+emission_energy_multiplier = 1.1
+
+[sub_resource type="TorusMesh" id="TorusMesh_halo"]
+material = SubResource("StandardMaterial3D_halo")
+inner_radius = 0.56
+outer_radius = 0.64
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sunbeam"]
+render_priority = 1
+shader = ExtResource("2_beam_shader")
+shader_parameter/beam_color = Color(1, 0.88, 0.52, 1)
+shader_parameter/beam_alpha = 0.2
+shader_parameter/fade_alpha = 1.0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_sunbeam"]
+material = SubResource("ShaderMaterial_sunbeam")
+top_radius = 0.3
+bottom_radius = 0.72
+height = 7.2
+radial_segments = 20
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_arrow"]
+next_pass = ExtResource("3_outline")
+albedo_color = Color(1, 0.83, 0.22, 1)
+roughness = 0.3
+emission_enabled = true
+emission = Color(1, 0.82, 0.2, 1)
+emission_energy_multiplier = 0.55
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_arrow_shaft"]
+material = SubResource("StandardMaterial3D_arrow")
+top_radius = 0.1
+bottom_radius = 0.1
+height = 0.44
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_arrow_head"]
+material = SubResource("StandardMaterial3D_arrow")
+top_radius = 0.26
+bottom_radius = 0.01
+height = 0.38
+
+[node name="RumourLetterPickup" type="Area3D"]
+collision_layer = 16
+collision_mask = 4
+script = ExtResource("1_pickup")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("SphereShape3D_pickup")
+
+[node name="Visual" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48, 0)
+
+[node name="Envelope" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 0.92388, -0.382683, 0, 0.382683, 0.92388, 0, 0, 0)
+mesh = SubResource("BoxMesh_envelope")
+
+[node name="WaxSeal" type="MeshInstance3D" parent="Visual/Envelope"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0.02)
+mesh = SubResource("CylinderMesh_seal")
+
+[node name="Halo" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 0.707107, -0.707107, 0, 0.707107, 0.707107, 0, 0, 0)
+mesh = SubResource("TorusMesh_halo")
+
+[node name="SunbeamHotspot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.55, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_sunbeam")
+
+[node name="GuideArrow" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.68, 0)
+visible = false
+
+[node name="Shaft" type="MeshInstance3D" parent="GuideArrow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.34, 0)
+mesh = SubResource("CylinderMesh_arrow_shaft")
+
+[node name="Head" type="MeshInstance3D" parent="GuideArrow"]
+mesh = SubResource("CylinderMesh_arrow_head")
+
+[node name="IntroBadge" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.52, 0)
+visible = false
+billboard = 1
+text = "1. PICK UP"
+font_size = 56
+outline_size = 14
+modulate = Color(1, 0.9, 0.35, 1)
+outline_modulate = Color(0.094, 0.141, 0.212, 1)

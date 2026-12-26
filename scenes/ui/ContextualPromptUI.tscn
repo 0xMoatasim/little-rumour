@@ -1,0 +1,94 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/contextual_prompt_ui.gd" id="1_prompt"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.094, 0.141, 0.212, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.96, 0.77, 0.26, 0.92)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.05, 0.08, 0.14, 0.35)
+shadow_size = 6
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_keycap"]
+content_margin_left = 8.0
+content_margin_top = 3.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.96, 0.77, 0.26, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="ContextualPromptUI" type="CanvasLayer"]
+layer = 2
+script = ExtResource("1_prompt")
+
+[node name="PromptPill" type="PanelContainer" parent="."]
+visible = false
+offset_right = 156.0
+offset_bottom = 38.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
+
+[node name="HBox" type="HBoxContainer" parent="PromptPill"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="KeyBadge" type="PanelContainer" parent="PromptPill/HBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_keycap")
+
+[node name="KeyLabel" type="Label" parent="PromptPill/HBox/KeyBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_font_sizes/font_size = 13
+text = "SPACE"
+
+[node name="VerbLabel" type="Label" parent="PromptPill/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "Fly"
+
+[node name="EdgeTargetPip" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+mouse_filter = 2
+
+[node name="Arrow" type="Polygon2D" parent="EdgeTargetPip"]
+color = Color(0.96, 0.77, 0.26, 0.98)
+polygon = PackedVector2Array(18, 0, -8, -10, -4, 0, -8, 10)
+
+[node name="LetterIcon" type="ColorRect" parent="EdgeTargetPip"]
+layout_mode = 0
+offset_left = -22.0
+offset_top = -7.0
+offset_right = -4.0
+offset_bottom = 7.0
+mouse_filter = 2
+color = Color(1, 0.97, 0.88, 1)
+
+[node name="WaxDot" type="ColorRect" parent="EdgeTargetPip/LetterIcon"]
+layout_mode = 0
+offset_left = 7.0
+offset_top = 5.0
+offset_right = 11.0
+offset_bottom = 9.0
+mouse_filter = 2
+color = Color(0.85, 0.16, 0.18, 1)

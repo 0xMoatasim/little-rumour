@@ -1,0 +1,1291 @@
+class_name HarborNightMarketLevel
+extends Node3D
+
+# Level 4 Cartridge: Harbor Night Market (Complete, ~150m x 120m, 4 Clear Sightline Zones)
+# Implements LevelContract:
+#   get_refill_points(), get_stunt_nodes(), get_perch_spots(), get_finale_anchor(), apply_escalation_stage(stage)
+# Cozy readable twilight palette: cedar #7B6450, slate #5E6A78, cerulean water #1D546D,
+# <= 6 real-time warm amber OmniLight3D nodes (shadow_enabled=false, radius=14m, energy=1.1).
+
+const PLAYER_PIGEON_SCENE: PackedScene = preload("res://scenes/player/PlayerPigeon.tscn")
+const CAMERA_RIG_SCENE: PackedScene = preload("res://scenes/player/HeroCameraRig.tscn")
+const BUBBLE_SCENE: PackedScene = preload("res://scenes/world/ComicBubble3D.tscn")
+const OBJECTIVE_HUD_SCENE: PackedScene = preload("res://scenes/ui/ObjectiveHUD.tscn")
+
+const ADMIRAL_PATH: String = "res://assets/models/characters/citizen_admiral.glb"
+const CHEF_PATH: String = "res://assets/models/characters/citizen_stall_chef.glb"
+const TUGBOAT_PATH: String = "res://assets/models/harbor/harbor_tugboat.glb"
+const CRANE_PATH: String = "res://assets/models/harbor/harbor_crane.glb"
+const ARCH_PATH: String = "res://assets/models/harbor/lantern_archway.glb"
+
+const COMMUTER_GLB: PackedScene = preload("res://assets/models/characters/citizen_commuter.glb")
+const TOURIST_GLB: PackedScene = preload("res://assets/models/characters/citizen_tourist.glb")
+const JOURNALIST_GLB: PackedScene = preload("res://assets/models/characters/citizen_journalist.glb")
+const GRANDMA_GLB: PackedScene = preload("res://assets/models/characters/citizen_grandma.glb")
+const WAITER_GLB: PackedScene = preload("res://assets/models/characters/citizen_waiter.glb")
+const BAKER_GLB: PackedScene = preload("res://assets/models/characters/citizen_baker.glb")
+const OFFICER_GLB: PackedScene = preload("res://assets/models/characters/citizen_officer.glb")
+
+const TOTAL_CITIZENS_TARGET: int = 40
+const MAX_OMNI_LIGHTS: int = 6
+const EXPOSE_BRIEF_THRESHOLD: int = 22
+const EXPOSE_ALT_BRIEF_THRESHOLD: int = 15
+const BASIN_RADIUS: float = 11.5
+const OFFICER_CONE_DIST: float = 12.5
+const OFFICER_WHISTLE_COOLDOWN_SEC: float = 5.5
+
+const TWIST_HEADLINES: Array[String] = [
+	"THE CAPTAIN'S PARROT WAS ELECTED ADMIRAL",
+	"THE HARBOR CRANE ONLY LIFTS NOODLES",
+	"THE TUGBOAT IS ACTUALLY A GIANT RUBBER DUCK",
+]
+
+const MUTATIONS_HOP_2_3: Array[String] = [
+	"The parrot raised pier taxes!",
+	"Tugboats run on broth!",
+]
+
+const MUTATIONS_HOP_4_PLUS: Array[String] = [
+	"BIRDS OWN THE OCEAN NOW!!",
+	"THE ADMIRAL SALUTED A DUMPLING!!",
+]
+
+enum FinalePhase { NONE, PIER_SPRINT, DUCK_SPLASH, LOOPING_AFTERMATH }
+
+var _pigeon: PlayerPigeon = null
+var _cam_rig: HeroCameraRig = null
+var _moon_light: DirectionalLight3D = null
+var _objective_hud: ObjectiveHUD = null
+var _nav_region: NavigationRegion3D = null
+
+var _refill_points: Array[Vector3] = []
+var _perch_spots: Array[Vector3] = []
+var _stunt_nodes: Array[Node3D] = []
+var _crumbs: Array[Dictionary] = []
+var _citizens: Array[Dictionary] = []
+var _officers: Array[Dictionary] = []
+var _omni_count: int = 0
+var _paper_boats: Array[Node3D] = []
+
+# Harbor Slapstick Hazard: 3 Steaming Dumpling & Noodle Carts (2.5s on / 3.5s off)
+var _steam_carts: Array[Dictionary] = []
+
+var _admiral_node: Node3D = null
+var _admiral_bubble: ComicBubble3D = null
+var _admiral_sweatdrop: Node3D = null
+var _admiral_hanky: Node3D = null
+
+var _tugboat_node: Node3D = null
+var _tugboat_pos: Vector3 = Vector3(-28.0, 0.0, -24.0)
+var _foghorn_wave: MeshInstance3D = null
+var _foghorn_wave_timer: float = 0.0
+var _foghorn_triggered: bool = false
+
+var _crane_node: Node3D = null
+var _crane_pos: Vector3 = Vector3(26.0, 0.0, -14.0)
+var _crane_swinging: bool = false
+var _crane_triggered: bool = false
+var _crane_angle: float = 0.0
+
+var _arch_pos: Vector3 = Vector3(0.0, 0.0, 6.0)
+var _arch_triggered: bool = false
+var _arch_glow_timer: float = 0.0
+var _arch_ribbons: Array[MeshInstance3D] = []
+
+# Harbor Basin Finale: Giant Inflatable Duck Raft Regatta
+var _basin_center: Vector3 = Vector3(0.0, -0.35, -34.0)
+var _hero_bollard_perch: Vector3 = Vector3(12.2, 1.35, -18.0)
+var _duck_raft: Node3D = null
+var _finale_parrot: Node3D = null
+var _finale_twist_prop: Node3D = null
+var _finale_splash_ring: MeshInstance3D = null
+var _finale_phase: int = FinalePhase.NONE
+var _finale_timer: float = 0.0
+var _finale_cam_node: Camera3D = null
+
+var _active_twist: int = 0
+var _score_drops: int = 0
+var _score_chains: int = 0
+var _score_stunts: int = 0
+var _score_finale: int = 0
+var _score: int = 0
+var _panic: int = 0
+var _briefed_count: int = 0
+var _stunts_done: int = 0
+var _crumbs_collected: int = 0
+var _expose_unlocked: bool = false
+var _escalation_stage: int = 0
+var _time_t: float = 0.0
+var _run_elapsed_sec: float = 0.0
+var _whistle_cd_timer: float = 0.0
+
+var _hud_layer: CanvasLayer = null
+var _banner_lbl: Label = null
+var _banner_timer: float = 0.0
+var _menu_panel: PanelContainer = null
+
+# Victory Drawer: THE DAILY CRUMB — HARBOR EDITION
+var _victory_panel: PanelContainer = null
+var _victory_title: Label = null
+var _victory_sub: Label = null
+var _victory_stats: Label = null
+var _victory_cue: Label = null
+var _victory_snapshot_rect: TextureRect = null
+var _victory_next_btn: Button = null
+var _preview_modal: PanelContainer = null
+
+
+func _ready() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	StandingSlotRegistry.ensure_initialized()
+	StandingSlotRegistry.release_all()
+
+	var sm: Node = get_node_or_null("/root/SaveManager")
+	if sm != null and sm.has_method("pick_next_story_twist"):
+		_active_twist = clampi(int(sm.call("pick_next_story_twist")), 0, TWIST_HEADLINES.size() - 1)
+	var score_mgr: Node = get_node_or_null("/root/ScoreManager")
+	if score_mgr != null and score_mgr.has_method("reset_run"):
+		score_mgr.call("reset_run")
+
+	_moon_light = get_node_or_null("MoonLight") as DirectionalLight3D
+	if _moon_light != null:
+		_moon_light.light_energy = minf(0.62, _moon_light.light_energy)
+
+	_build_harbor_water_and_piers()
+	_build_zone_1_lantern_promenade()
+	_build_zone_2_timber_cargo_quay()
+	_build_zone_3_moored_tugboat_pier()
+	_build_zone_4_lantern_harbor_basin()
+	_build_navigation_region()
+	_spawn_harbor_cast()
+	_spawn_player_and_camera()
+	_build_hud_and_aliases()
+	_show_banner("HARBOR NIGHT MARKET • %s" % TWIST_HEADLINES[_active_twist], 4.2)
+
+
+# === LevelContract.gd Required Methods ===
+func get_refill_points() -> Array[Vector3]:
+	return _refill_points.duplicate()
+
+
+func get_stunt_nodes() -> Array[Node3D]:
+	return _stunt_nodes.duplicate()
+
+
+func get_perch_spots() -> Array[Vector3]:
+	return _perch_spots.duplicate()
+
+
+func get_finale_anchor() -> Vector3:
+	return _basin_center + Vector3(0.0, 1.4, 0.0)
+
+
+func apply_escalation_stage(stage: int) -> void:
+	_escalation_stage = clampi(stage, 0, 3)
+
+
+func get_citizen_count() -> int:
+	return _citizens.size()
+
+
+func get_citizen_positions() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for e: Dictionary in _citizens:
+		var n: Node3D = e["node"] as Node3D
+		if n != null:
+			out.append(n.global_position)
+	return out
+
+
+func get_omni_light_count() -> int:
+	return _omni_count
+
+
+func check_officer_los(from_pos: Vector3, to_pos: Vector3) -> bool:
+	if from_pos.distance_to(to_pos) > OFFICER_CONE_DIST:
+		return false
+	var space := get_world_3d().direct_space_state
+	if space == null:
+		return true
+	var q := PhysicsRayQueryParameters3D.create(from_pos + Vector3(0.0, 1.3, 0.0), to_pos + Vector3(0.0, 0.8, 0.0), 1)
+	return space.intersect_ray(q).is_empty()
+
+
+func clamp_basin_point(p: Vector3) -> Vector3:
+	var dx: float = p.x - _basin_center.x
+	var dz: float = p.z - _basin_center.z
+	var d: float = sqrt(dx * dx + dz * dz)
+	if d > BASIN_RADIUS:
+		var s: float = BASIN_RADIUS / maxf(d, 0.001)
+		dx *= s
+		dz *= s
+	return Vector3(_basin_center.x + dx, clampf(p.y, -0.5, 4.5), _basin_center.z + dz)
+
+
+func is_finale_active() -> bool:
+	return _finale_phase != FinalePhase.NONE
+
+
+func get_steam_cart_count() -> int:
+	return _steam_carts.size()
+
+
+func test_steam_fog_and_dive_clear() -> bool:
+	if _pigeon == null:
+		return false
+	_pigeon.apply_hazard_status("steam_fog", 1.6)
+	var applied: bool = _pigeon.has_hazard_status("steam_fog")
+	_pigeon.clear_hazard_status("steam_fog")
+	return applied and not _pigeon.has_hazard_status("steam_fog")
+
+
+func trigger_finale_for_test() -> void:
+	_start_duck_raft_finale()
+
+
+func _add_hub_omni(pos: Vector3, col_hex: String = "#FFB85C") -> void:
+	if _omni_count >= MAX_OMNI_LIGHTS:
+		return
+	var ol := OmniLight3D.new()
+	ol.position = pos
+	ol.light_color = Color.html(col_hex)
+	ol.light_energy = 1.1
+	ol.omni_range = 14.0
+	ol.shadow_enabled = false
+	add_child(ol)
+	_omni_count += 1
+
+
+func _mat(col: Color, rough: float = 0.87, metal: float = 0.0, emit: Color = Color.BLACK, emit_e: float = 0.0, alpha: float = 1.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(col.r, col.g, col.b, alpha)
+	m.roughness = rough
+	m.metallic = metal
+	m.metallic_specular = 0.14 if rough >= 0.80 else 0.45
+	if alpha < 0.99:
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	if emit_e > 0.0:
+		m.emission_enabled = true
+		m.emission = emit
+		m.emission_energy_multiplier = emit_e
+	return m
+
+
+func _box(parent: Node3D, col_body: StaticBody3D, pos: Vector3, sz: Vector3, mat: Material, rot_deg: Vector3 = Vector3.ZERO, with_col: bool = true) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = sz
+	mi.mesh = bm
+	mi.material_override = mat
+	var t := Transform3D(Basis.from_euler(Vector3(deg_to_rad(rot_deg.x), deg_to_rad(rot_deg.y), deg_to_rad(rot_deg.z))), pos)
+	mi.transform = t
+	parent.add_child(mi)
+	if with_col and col_body != null:
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = sz
+		cs.shape = bs
+		cs.transform = t
+		col_body.add_child(cs)
+	return mi
+
+
+func _build_harbor_water_and_piers() -> void:
+	var col_root := StaticBody3D.new()
+	col_root.name = "HarborPierBody"
+	col_root.collision_layer = 3
+	add_child(col_root)
+
+	var m_water := _mat(Color.html("#1D546D"), 0.22, 0.18, Color.html("#2D6E8A"), 0.15)
+	var m_slate := _mat(Color.html("#5E6A78"), 0.88)
+	var m_cedar := _mat(Color.html("#7B6450"), 0.88)
+	var m_rail := _mat(Color.html("#544032"), 0.86)
+
+	_box(self, col_root, Vector3(0.0, -0.75, 0.0), Vector3(150.0, 0.6, 120.0), m_water)
+	_box(self, col_root, Vector3(0.0, -0.15, 22.0), Vector3(88.0, 0.5, 48.0), m_slate)
+	_box(self, col_root, Vector3(30.0, -0.15, -14.0), Vector3(28.0, 0.5, 36.0), m_cedar)
+	for px: float in [18.0, 30.0, 42.0]:
+		for pz: float in [-30.0, -14.0, 2.0]:
+			_box(self, null, Vector3(px, -1.6, pz), Vector3(0.95, 3.0, 0.95), m_rail, Vector3.ZERO, false)
+	_box(self, col_root, Vector3(-30.0, -0.15, -14.0), Vector3(26.0, 0.5, 36.0), m_cedar)
+	for px2: float in [-41.0, -30.0, -19.0]:
+		for pz2: float in [-30.0, -14.0, 2.0]:
+			_box(self, null, Vector3(px2, -1.6, pz2), Vector3(0.95, 3.0, 0.95), m_rail, Vector3.ZERO, false)
+	_box(self, col_root, Vector3(0.0, 0.6, -2.0), Vector3(36.0, 1.0, 0.45), m_rail)
+
+
+func _build_stall(pos: Vector3, canopy_hex: String, add_steam_cart: bool = false, phase_offset: float = 0.0) -> void:
+	var m_wood := _mat(Color.html("#6A4E3B"), 0.87)
+	var m_canopy := _mat(Color.html(canopy_hex), 0.84)
+	var m_lantern := _mat(Color.html("#F5C542"), 0.3, 0.0, Color.html("#FFB84C"), 1.6)
+	_box(self, null, pos + Vector3(0.0, 0.95, 0.0), Vector3(4.6, 1.9, 2.8), m_wood, Vector3.ZERO, false)
+	_box(self, null, pos + Vector3(0.0, 3.1, 0.0), Vector3(5.2, 0.55, 3.4), m_canopy, Vector3(8.0, 0.0, 0.0), false)
+	var lan := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.28
+	sm.height = 0.42
+	lan.mesh = sm
+	lan.material_override = m_lantern
+	lan.position = pos + Vector3(0.0, 2.55, 1.5)
+	lan.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(lan)
+	_perch_spots.append(pos + Vector3(0.0, 3.55, 0.0))
+
+	if add_steam_cart:
+		var steam_p := MeshInstance3D.new()
+		var spm := SphereMesh.new()
+		spm.radius = 1.65
+		spm.height = 2.4
+		steam_p.mesh = spm
+		steam_p.material_override = _mat(Color(0.95, 0.96, 0.98, 0.42), 0.92, 0.0, Color.BLACK, 0.0, 0.42)
+		steam_p.position = pos + Vector3(0.0, 2.6, 2.0)
+		steam_p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(steam_p)
+		_steam_carts.append({"pos": pos + Vector3(0.0, 2.6, 2.0), "node": steam_p, "phase": phase_offset, "active": false})
+
+
+func _build_zone_1_lantern_promenade() -> void:
+	# 3 Steaming Dumpling & Noodle Carts (2.5s on / 3.5s off)
+	_build_stall(Vector3(-18.0, 0.1, 20.0), "#C94A38", true, 0.0)
+	_build_stall(Vector3(-18.0, 0.1, 32.0), "#E0A42A", true, 2.0)
+	_build_stall(Vector3(18.0, 0.1, 20.0), "#1F7A82", true, 4.0)
+	_build_stall(Vector3(18.0, 0.1, 32.0), "#C94A38", false, 0.0)
+
+	var lan_colors: Array[String] = ["#F5C542", "#E85D4A", "#FFA94D"]
+	var sm := SphereMesh.new()
+	sm.radius = 0.30
+	sm.height = 0.44
+	var m_post := _mat(Color.html("#4A3728"), 0.86)
+	for lz: float in [14.0, 24.0, 34.0]:
+		_box(self, null, Vector3(-13.5, 3.1, lz), Vector3(0.32, 6.2, 0.32), m_post, Vector3.ZERO, false)
+		_box(self, null, Vector3(13.5, 3.1, lz), Vector3(0.32, 6.2, 0.32), m_post, Vector3.ZERO, false)
+		for i: int in range(7):
+			var lx: float = -12.0 + float(i) * 4.0
+			var lmi := MeshInstance3D.new()
+			lmi.mesh = sm
+			var hc: String = lan_colors[i % lan_colors.size()]
+			lmi.material_override = _mat(Color.html(hc), 0.35, 0.0, Color.html(hc), 1.45)
+			lmi.position = Vector3(lx, 6.2 - sin(float(i) / 6.0 * PI) * 0.65, lz)
+			lmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(lmi)
+
+	_add_hub_omni(Vector3(0.0, 5.5, 22.0))
+	_add_hub_omni(Vector3(-18.0, 4.8, 26.0))
+	_add_hub_omni(Vector3(18.0, 4.8, 26.0))
+	_add_hub_omni(Vector3(0.0, 6.5, 6.0), "#FFAE42")
+
+	_box(self, null, Vector3(0.0, 1.4, 22.0), Vector3(1.6, 2.8, 1.6), _mat(Color.html("#D9A83B"), 0.35, 0.62), Vector3.ZERO, false)
+	_refill_points.append(Vector3(0.0, 3.1, 22.0))
+	_refill_points.append(Vector3(-24.0, 2.4, -10.0))
+
+	var arch_root := Node3D.new()
+	arch_root.name = "GrandPaperLanternArchway"
+	arch_root.position = _arch_pos
+	add_child(arch_root)
+	_stunt_nodes.append(arch_root)
+	if ResourceLoader.exists(ARCH_PATH):
+		var asc: PackedScene = load(ARCH_PATH) as PackedScene
+		if asc != null:
+			arch_root.add_child(asc.instantiate() as Node3D)
+	var albl := Label3D.new()
+	albl.text = "LANTERN ARCHWAY"
+	albl.position = Vector3(0.0, 9.2, 0.0)
+	albl.font_size = 24
+	albl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	albl.modulate = Color.html("#F5C542")
+	arch_root.add_child(albl)
+	var m_rib := _mat(Color.html("#F5C542"), 0.3, 0.0, Color.html("#F5C542"), 1.3)
+	for ri: int in range(6):
+		var rib := _box(arch_root, null, Vector3(-3.0 + float(ri) * 1.2, 5.4, 0.0), Vector3(0.28, 1.4, 0.12), m_rib, Vector3.ZERO, false)
+		rib.visible = false
+		_arch_ribbons.append(rib)
+
+
+func _build_zone_2_timber_cargo_quay() -> void:
+	_crane_node = Node3D.new()
+	_crane_node.name = "RotatingHarborCrane"
+	_crane_node.position = _crane_pos
+	_box(self, null, _crane_pos + Vector3(0.0, 0.25, 0.0), Vector3(4.2, 0.5, 4.2), _mat(Color.html("#1F2937"), 0.65, 0.45), Vector3.ZERO, false)
+	add_child(_crane_node)
+	_stunt_nodes.append(_crane_node)
+	if ResourceLoader.exists(CRANE_PATH):
+		var csc: PackedScene = load(CRANE_PATH) as PackedScene
+		if csc != null:
+			_crane_node.add_child(csc.instantiate() as Node3D)
+	var clbl := Label3D.new()
+	clbl.text = "HARBOR CRANE"
+	clbl.position = Vector3(0.0, 11.4, 0.0)
+	clbl.font_size = 24
+	clbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	clbl.modulate = Color.html("#F5C542")
+	_crane_node.add_child(clbl)
+	_add_hub_omni(_crane_pos + Vector3(0.0, 6.2, 0.0))
+
+	var crumb_m := SphereMesh.new()
+	crumb_m.radius = 0.36
+	crumb_m.height = 0.52
+	var m_crumb := _mat(Color.html("#F5C542"), 0.25, 0.65, Color.html("#F5C542"), 1.0)
+	var perch_pts: Array[Vector3] = [
+		Vector3(26.0, 10.6, -14.0), Vector3(34.0, 4.2, -22.0),
+		Vector3(-18.0, 3.8, 20.0), Vector3(18.0, 3.8, 20.0), Vector3(0.0, 8.8, 6.0),
+	]
+	for pp: Vector3 in perch_pts:
+		_perch_spots.append(pp)
+		var cmi := MeshInstance3D.new()
+		cmi.mesh = crumb_m
+		cmi.material_override = m_crumb
+		cmi.position = pp + Vector3(0.0, 0.7, 0.0)
+		add_child(cmi)
+		_crumbs.append({"node": cmi, "pos": cmi.position, "taken": false})
+
+	var post_pos := Vector3(36.0, 0.2, -4.0)
+	_box(self, null, post_pos + Vector3(0.0, 1.4, 0.0), Vector3(2.2, 2.6, 0.3), _mat(Color.html("#182436"), 0.80), Vector3.ZERO, false)
+	var p_lbl := Label3D.new()
+	p_lbl.text = "NEXT: GRAND SKY STATION"
+	p_lbl.position = post_pos + Vector3(0.0, 3.1, 0.0)
+	p_lbl.font_size = 22
+	p_lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	p_lbl.modulate = Color.html("#F5C542")
+	add_child(p_lbl)
+
+
+func _build_zone_3_moored_tugboat_pier() -> void:
+	_tugboat_node = Node3D.new()
+	_tugboat_node.name = "MooredTugboat"
+	_tugboat_node.position = _tugboat_pos
+	add_child(_tugboat_node)
+	_stunt_nodes.append(_tugboat_node)
+	if ResourceLoader.exists(TUGBOAT_PATH):
+		var tsc: PackedScene = load(TUGBOAT_PATH) as PackedScene
+		if tsc != null:
+			_tugboat_node.add_child(tsc.instantiate() as Node3D)
+	var tlbl := Label3D.new()
+	tlbl.text = "TUGBOAT FOGHORN"
+	tlbl.position = Vector3(0.0, 5.6, 0.0)
+	tlbl.font_size = 24
+	tlbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	tlbl.modulate = Color.html("#F5C542")
+	_tugboat_node.add_child(tlbl)
+	_add_hub_omni(_tugboat_pos + Vector3(2.0, 5.2, 2.0))
+
+	var wm := TorusMesh.new()
+	wm.inner_radius = 1.6
+	wm.outer_radius = 2.0
+	_foghorn_wave = MeshInstance3D.new()
+	_foghorn_wave.mesh = wm
+	_foghorn_wave.material_override = _mat(Color(0.96, 0.77, 0.26, 0.55), 0.3, 0.0, Color.html("#F5C542"), 1.0, 0.55)
+	_foghorn_wave.position = _tugboat_pos + Vector3(0.0, 4.4, 0.0)
+	_foghorn_wave.visible = false
+	_foghorn_wave.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_foghorn_wave)
+
+
+func _build_zone_4_lantern_harbor_basin() -> void:
+	# Brass harbor bollard perch for Hero Pigeon finale
+	var bollard := MeshInstance3D.new()
+	var bcm := CylinderMesh.new()
+	bcm.top_radius = 0.42
+	bcm.bottom_radius = 0.48
+	bcm.height = 1.25
+	bollard.mesh = bcm
+	bollard.material_override = _mat(Color.html("#D9A83B"), 0.32, 0.68)
+	bollard.position = _hero_bollard_perch - Vector3(0.0, 0.62, 0.0)
+	add_child(bollard)
+
+	var m_boat := _mat(Color.html("#FAF0D7"), 0.85)
+	var m_glow := _mat(Color.html("#FFB84C"), 0.25, 0.0, Color.html("#FFB84C"), 1.8)
+	for bi: int in range(8):
+		var a: float = TAU * float(bi) / 8.0
+		var b := Node3D.new()
+		b.position = _basin_center + Vector3(cos(a) * 10.5, 0.08, sin(a) * 7.5)
+		_box(b, null, Vector3.ZERO, Vector3(0.85, 0.22, 0.50), m_boat, Vector3.ZERO, false)
+		var gl := MeshInstance3D.new()
+		var gsm := SphereMesh.new()
+		gsm.radius = 0.16
+		gsm.height = 0.24
+		gl.mesh = gsm
+		gl.material_override = m_glow
+		gl.position = Vector3(0.0, 0.24, 0.0)
+		b.add_child(gl)
+		add_child(b)
+		_paper_boats.append(b)
+
+	# Giant bright-yellow inflatable Harbor Duck Raft (strictly bounded inside basin)
+	_duck_raft = Node3D.new()
+	_duck_raft.name = "InflatableDuckRaft"
+	_duck_raft.position = _basin_center + Vector3(0.0, 0.45, 0.0)
+	var m_duck := _mat(Color.html("#F5C542"), 0.38)
+	var m_beak := _mat(Color.html("#F97316"), 0.42)
+	var body := MeshInstance3D.new()
+	var dm := TorusMesh.new()
+	dm.inner_radius = 1.4
+	dm.outer_radius = 2.6
+	body.mesh = dm
+	body.material_override = m_duck
+	_duck_raft.add_child(body)
+	var dhead := MeshInstance3D.new()
+	var dhm := SphereMesh.new()
+	dhm.radius = 0.95
+	dhm.height = 1.7
+	dhead.mesh = dhm
+	dhead.material_override = m_duck
+	dhead.position = Vector3(0.0, 1.2, -1.9)
+	_duck_raft.add_child(dhead)
+	_box(_duck_raft, null, Vector3(0.0, 1.05, -2.95), Vector3(0.65, 0.28, 0.72), m_beak, Vector3.ZERO, false)
+	add_child(_duck_raft)
+
+	# Cheeky Parrot wearing Admiral's bicorne hat perched on Duck's head during aftermath
+	_finale_parrot = Node3D.new()
+	_finale_parrot.visible = false
+	var pb := MeshInstance3D.new()
+	var pbm := SphereMesh.new()
+	pbm.radius = 0.28
+	pbm.height = 0.52
+	pb.mesh = pbm
+	pb.material_override = _mat(Color.html("#1F9D55"), 0.72)
+	_finale_parrot.add_child(pb)
+	_box(_finale_parrot, null, Vector3(0.0, 0.36, 0.0), Vector3(0.76, 0.26, 0.30), _mat(Color.html("#182436"), 0.85), Vector3.ZERO, false)
+	_finale_parrot.position = Vector3(0.0, 2.25, -1.9)
+	_duck_raft.add_child(_finale_parrot)
+
+	# Active twist floating prop beside raft
+	_finale_twist_prop = Node3D.new()
+	_finale_twist_prop.visible = false
+	if _active_twist == 1:
+		# Floating giant noodle bowl
+		var bowl := MeshInstance3D.new()
+		var bm := CylinderMesh.new()
+		bm.top_radius = 0.85
+		bm.bottom_radius = 0.55
+		bm.height = 0.52
+		bowl.mesh = bm
+		bowl.material_override = _mat(Color.html("#C94A38"), 0.55)
+		_finale_twist_prop.add_child(bowl)
+	else:
+		# Tiny toy tugboat / golden crown float
+		_box(_finale_twist_prop, null, Vector3.ZERO, Vector3(1.1, 0.45, 1.8), _mat(Color.html("#E85D4A"), 0.52), Vector3.ZERO, false)
+		_box(_finale_twist_prop, null, Vector3(0.0, 0.45, 0.0), Vector3(0.65, 0.55, 0.75), _mat(Color.html("#FAF0D7"), 0.75), Vector3.ZERO, false)
+	_finale_twist_prop.position = _basin_center + Vector3(-3.8, 0.15, 2.2)
+	add_child(_finale_twist_prop)
+
+	var sr := TorusMesh.new()
+	sr.inner_radius = 2.6
+	sr.outer_radius = 3.0
+	_finale_splash_ring = MeshInstance3D.new()
+	_finale_splash_ring.mesh = sr
+	_finale_splash_ring.material_override = _mat(Color(0.88, 0.96, 1.0, 0.65), 0.25, 0.0, Color.html("#88D4FF"), 0.4, 0.65)
+	_finale_splash_ring.position = _basin_center + Vector3(0.0, 0.05, 0.0)
+	_finale_splash_ring.visible = false
+	add_child(_finale_splash_ring)
+
+	_finale_cam_node = Camera3D.new()
+	_finale_cam_node.name = "HarborFinaleCamera"
+	_finale_cam_node.fov = 44.0
+	_finale_cam_node.current = false
+	add_child(_finale_cam_node)
+
+
+func _build_navigation_region() -> void:
+	_nav_region = NavigationRegion3D.new()
+	_nav_region.name = "HarborNavRegion"
+	var nm := NavigationMesh.new()
+	nm.vertices = PackedVector3Array([
+		Vector3(-42, 0.1, -2), Vector3(42, 0.1, -2),
+		Vector3(42, 0.1, 44), Vector3(-42, 0.1, 44),
+	])
+	nm.add_polygon(PackedInt32Array([0, 1, 2, 3]))
+	_nav_region.navigation_mesh = nm
+	add_child(_nav_region)
+
+
+func _spawn_harbor_cast() -> void:
+	var adm_sc: PackedScene = load(ADMIRAL_PATH) as PackedScene if ResourceLoader.exists(ADMIRAL_PATH) else COMMUTER_GLB
+	_admiral_node = adm_sc.instantiate() as Node3D
+	_admiral_node.name = "HarborAdmiralVIP"
+	_admiral_node.position = Vector3(0.0, 0.1, 16.0)
+	add_child(_admiral_node)
+	_admiral_bubble = BUBBLE_SCENE.instantiate() as ComicBubble3D
+	_admiral_bubble.position = Vector3(0.0, 2.4, 0.0)
+	_admiral_node.add_child(_admiral_bubble)
+	_admiral_bubble.pop_line("The parrot files my manifests!", 4.5)
+
+	_admiral_sweatdrop = Node3D.new()
+	_admiral_sweatdrop.visible = false
+	var sd := MeshInstance3D.new()
+	var sds := SphereMesh.new()
+	sds.radius = 0.16
+	sds.height = 0.34
+	sd.mesh = sds
+	sd.material_override = _mat(Color.html("#38BDF8"), 0.2, 0.0, Color.html("#38BDF8"), 0.6)
+	_admiral_sweatdrop.add_child(sd)
+	_admiral_sweatdrop.position = Vector3(0.32, 1.9, 0.12)
+	_admiral_node.add_child(_admiral_sweatdrop)
+
+	_admiral_hanky = _box(_admiral_node, null, Vector3(0.36, 1.55, 0.20), Vector3(0.32, 0.28, 0.04), _mat(Color.html("#F8FAFC"), 0.85), Vector3.ZERO, false)
+	_admiral_hanky.visible = false
+	_citizens.append({"node": _admiral_node, "bubble": _admiral_bubble, "briefed": false, "role": "admiral", "hop": 0})
+
+	var chef_sc: PackedScene = load(CHEF_PATH) as PackedScene if ResourceLoader.exists(CHEF_PATH) else COMMUTER_GLB
+	var pool: Array[PackedScene] = [chef_sc, COMMUTER_GLB, TOURIST_GLB, JOURNALIST_GLB, GRANDMA_GLB, WAITER_GLB, BAKER_GLB, chef_sc]
+	var life_ctrl := NpcLifeController.new()
+	life_ctrl.name = "NpcLifeController"
+	add_child(life_ctrl)
+	var count: int = 0
+	for gx: int in range(-14, 18, 4):
+		for gz: int in range(10, 42, 4):
+			if absf(float(gx)) < 2.6 and absf(float(gz) - 22.0) < 2.6:
+				continue
+			if absf(float(gx)) < 2.5 and absf(float(gz) - 16.0) < 2.5:
+				continue
+			if count >= 37:
+				break
+			var pos := Vector3(float(gx), 0.1, float(gz))
+			var sc: PackedScene = pool[count % pool.size()]
+			var n: Node3D = sc.instantiate() as Node3D
+			n.position = pos
+			n.rotation.y = randf() * TAU
+			add_child(n)
+			StandingSlotRegistry.register_slot("harbor_slot_%d" % count, pos, Vector3.FORWARD, "harbor")
+			life_ctrl.register_agent(n, [pos, pos + Vector3(1.6, 0.0, 0.9), pos + Vector3(-1.5, 0.0, 1.4)], "citizen")
+			var bub: ComicBubble3D = BUBBLE_SCENE.instantiate() as ComicBubble3D
+			bub.position = Vector3(0.0, 2.25, 0.0)
+			n.add_child(bub)
+			_citizens.append({"node": n, "bubble": bub, "briefed": false, "role": "citizen", "hop": count % 5})
+			count += 1
+
+	var m_lantern := _mat(Color.html("#FFB84C"), 0.25, 0.0, Color.html("#FFB84C"), 1.6)
+	for ox: float in [-26.0, 26.0]:
+		var off: Node3D = OFFICER_GLB.instantiate() as Node3D
+		off.name = "HarborPatrolOfficer"
+		off.position = Vector3(ox, 0.1, -6.0)
+		add_child(off)
+		var lan := MeshInstance3D.new()
+		var lm := CylinderMesh.new()
+		lm.top_radius = 0.12
+		lm.bottom_radius = 0.14
+		lm.height = 0.28
+		lan.mesh = lm
+		lan.material_override = m_lantern
+		lan.position = Vector3(0.38, 1.08, 0.18)
+		off.add_child(lan)
+		var ob: ComicBubble3D = BUBBLE_SCENE.instantiate() as ComicBubble3D
+		ob.position = Vector3(0.0, 2.35, 0.0)
+		off.add_child(ob)
+		var od: Dictionary = {
+			"node": off, "bubble": ob, "briefed": false, "role": "harbor_patrol",
+			"chasing": false, "tripped_t": 0.0, "sneeze_t": 0.0, "hop": 0,
+		}
+		_citizens.append(od)
+		_officers.append(od)
+
+
+func _spawn_player_and_camera() -> void:
+	_pigeon = PLAYER_PIGEON_SCENE.instantiate() as PlayerPigeon
+	_pigeon.position = Vector3(0.0, 5.2, 26.0)
+	add_child(_pigeon)
+	_pigeon.reset_for_gameplay(Vector3(0.0, 5.2, 26.0), 3)
+	if _pigeon.has_method("set_finale_clean_scarf"):
+		_pigeon.call("set_finale_clean_scarf", true)
+	_pigeon.rumour_letter_dropped_detailed.connect(_on_drop)
+
+	_cam_rig = CAMERA_RIG_SCENE.instantiate() as HeroCameraRig
+	_cam_rig.target_pigeon = _pigeon
+	add_child(_cam_rig)
+	_cam_rig.start_smooth_handoff(0.25)
+
+
+func _build_hud_and_aliases() -> void:
+	for req: String in ["GameManager", "CityPopulationDirector", "VictoryOverlay"]:
+		if get_node_or_null(req) == null:
+			var stub := Node.new()
+			stub.name = req
+			add_child(stub)
+
+	if OBJECTIVE_HUD_SCENE != null:
+		_objective_hud = OBJECTIVE_HUD_SCENE.instantiate() as ObjectiveHUD
+		if _objective_hud != null:
+			_objective_hud.name = "ObjectiveHUD"
+			add_child(_objective_hud)
+			_objective_hud.unlock_free_roam()
+			_objective_hud._tuck_mini_demo()
+			_objective_hud.pause_requested.connect(func() -> void: _toggle_menu())
+			_objective_hud.set_letter_pouch(3, 3, false)
+			_objective_hud.set_gameplay_header(TWIST_HEADLINES[_active_twist], 0, TOTAL_CITIZENS_TARGET, 0, false, 0, 1.0)
+	if get_node_or_null("ObjectiveHUD") == null:
+		var stub2 := Node.new()
+		stub2.name = "ObjectiveHUD"
+		add_child(stub2)
+
+	_hud_layer = CanvasLayer.new()
+	_hud_layer.layer = 12
+	add_child(_hud_layer)
+	_banner_lbl = Label.new()
+	_banner_lbl.anchor_left = 0.5
+	_banner_lbl.anchor_right = 0.5
+	_banner_lbl.offset_left = -360.0
+	_banner_lbl.offset_right = 360.0
+	_banner_lbl.offset_top = 60.0
+	_banner_lbl.offset_bottom = 92.0
+	_banner_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_banner_lbl.add_theme_font_size_override("font_size", 18)
+	_banner_lbl.add_theme_color_override("font_color", Color.html("#F5C542"))
+	_hud_layer.add_child(_banner_lbl)
+
+	_menu_panel = PanelContainer.new()
+	_menu_panel.visible = false
+	_menu_panel.anchor_left = 0.5
+	_menu_panel.anchor_right = 0.5
+	_menu_panel.anchor_top = 0.5
+	_menu_panel.anchor_bottom = 0.5
+	_menu_panel.offset_left = -160.0
+	_menu_panel.offset_right = 160.0
+	_menu_panel.offset_top = -80.0
+	_menu_panel.offset_bottom = 80.0
+	var psb := StyleBoxFlat.new()
+	psb.bg_color = Color(0.094, 0.141, 0.212, 0.96)
+	psb.border_color = Color.html("#F5C542")
+	psb.set_border_width_all(2)
+	psb.set_corner_radius_all(12)
+	psb.content_margin_left = 18.0
+	psb.content_margin_right = 18.0
+	psb.content_margin_top = 14.0
+	psb.content_margin_bottom = 14.0
+	_menu_panel.add_theme_stylebox_override("panel", psb)
+	_hud_layer.add_child(_menu_panel)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 8)
+	_menu_panel.add_child(vb)
+	var b1 := Button.new()
+	b1.text = "Resume"
+	b1.pressed.connect(_toggle_menu)
+	vb.add_child(b1)
+	var b2 := Button.new()
+	b2.text = "Replay Harbor Night Market"
+	b2.pressed.connect(func() -> void: get_tree().reload_current_scene())
+	vb.add_child(b2)
+	var b3 := Button.new()
+	b3.text = "Main Menu"
+	b3.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/world/TestPlaza.tscn"))
+	vb.add_child(b3)
+
+	_build_victory_drawer()
+
+
+func _build_victory_drawer() -> void:
+	_victory_panel = PanelContainer.new()
+	_victory_panel.visible = false
+	_victory_panel.anchor_left = 0.5
+	_victory_panel.anchor_right = 0.5
+	_victory_panel.anchor_top = 1.0
+	_victory_panel.anchor_bottom = 1.0
+	_victory_panel.offset_left = -380.0
+	_victory_panel.offset_right = 380.0
+	_victory_panel.offset_top = -270.0
+	_victory_panel.offset_bottom = -18.0
+	var paper_sb := StyleBoxFlat.new()
+	paper_sb.bg_color = Color.html("#FAF3E4")
+	paper_sb.border_color = Color.html("#182436")
+	paper_sb.set_border_width_all(3)
+	paper_sb.set_corner_radius_all(12)
+	paper_sb.content_margin_left = 20.0
+	paper_sb.content_margin_right = 20.0
+	paper_sb.content_margin_top = 14.0
+	paper_sb.content_margin_bottom = 14.0
+	_victory_panel.add_theme_stylebox_override("panel", paper_sb)
+	_hud_layer.add_child(_victory_panel)
+
+	var vvb := VBoxContainer.new()
+	vvb.add_theme_constant_override("separation", 6)
+	_victory_panel.add_child(vvb)
+
+	var mast := Label.new()
+	mast.text = "THE DAILY CRUMB  •  HARBOR EDITION  •  BREAKING NEWS"
+	mast.add_theme_font_size_override("font_size", 11)
+	mast.add_theme_color_override("font_color", Color.html("#182436"))
+	vvb.add_child(mast)
+
+	var top_row := HBoxContainer.new()
+	top_row.add_theme_constant_override("separation", 14)
+	vvb.add_child(top_row)
+
+	var info_vb := VBoxContainer.new()
+	info_vb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top_row.add_child(info_vb)
+	_victory_title = Label.new()
+	_victory_title.text = TWIST_HEADLINES[_active_twist]
+	_victory_title.add_theme_font_size_override("font_size", 18)
+	_victory_title.add_theme_color_override("font_color", Color.html("#182436"))
+	info_vb.add_child(_victory_title)
+	_victory_sub = Label.new()
+	_victory_sub.text = "Parrot steals the bicorne hat as the Admiral floats out in a Giant Duck Raft!"
+	_victory_sub.add_theme_font_size_override("font_size", 12)
+	_victory_sub.add_theme_color_override("font_color", Color.html("#334155"))
+	info_vb.add_child(_victory_sub)
+	_victory_stats = Label.new()
+	_victory_stats.add_theme_font_size_override("font_size", 12)
+	_victory_stats.add_theme_color_override("font_color", Color.html("#182436"))
+	info_vb.add_child(_victory_stats)
+	_victory_cue = Label.new()
+	_victory_cue.text = "3-Crown Goal: Trigger more harbor stunts & reach the Harbor Finale faster!"
+	_victory_cue.add_theme_font_size_override("font_size", 12)
+	_victory_cue.add_theme_color_override("font_color", Color.html("#B45309"))
+	info_vb.add_child(_victory_cue)
+
+	_victory_snapshot_rect = TextureRect.new()
+	_victory_snapshot_rect.custom_minimum_size = Vector2(180, 101)
+	_victory_snapshot_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_victory_snapshot_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	top_row.add_child(_victory_snapshot_rect)
+
+	var btn_row := HBoxContainer.new()
+	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	btn_row.add_theme_constant_override("separation", 10)
+	vvb.add_child(btn_row)
+
+	var gold_sb := StyleBoxFlat.new()
+	gold_sb.bg_color = Color.html("#F5C542")
+	gold_sb.set_corner_radius_all(8)
+	gold_sb.content_margin_left = 14.0
+	gold_sb.content_margin_right = 14.0
+	gold_sb.content_margin_top = 8.0
+	gold_sb.content_margin_bottom = 8.0
+
+	_victory_next_btn = Button.new()
+	_victory_next_btn.text = "Next Level"
+	_victory_next_btn.add_theme_stylebox_override("normal", gold_sb)
+	_victory_next_btn.add_theme_stylebox_override("hover", gold_sb)
+	_victory_next_btn.add_theme_stylebox_override("focus", gold_sb)
+	_victory_next_btn.add_theme_color_override("font_color", Color.html("#182436"))
+	_victory_next_btn.add_theme_color_override("font_hover_color", Color.html("#182436"))
+	_victory_next_btn.add_theme_color_override("font_focus_color", Color.html("#182436"))
+	_victory_next_btn.pressed.connect(func() -> void:
+		if _preview_modal != null:
+			_preview_modal.visible = true
+	)
+	btn_row.add_child(_victory_next_btn)
+
+	var b_keep := Button.new()
+	b_keep.text = "Keep Flying"
+	b_keep.pressed.connect(func() -> void:
+		_victory_panel.visible = false
+		if _preview_modal != null:
+			_preview_modal.visible = false
+		if _finale_cam_node != null:
+			_finale_cam_node.current = false
+		if _pigeon != null:
+			_pigeon.controls_locked = false
+			_pigeon.cinematic_override_active = false
+		if _objective_hud != null:
+			var g_root: Control = _objective_hud.get_node_or_null("GameplayHUDRoot") as Control
+			if g_root != null:
+				g_root.visible = true
+	)
+	btn_row.add_child(b_keep)
+
+	var b_again := Button.new()
+	b_again.text = "Play Again (New Twist!)"
+	b_again.pressed.connect(func() -> void: get_tree().reload_current_scene())
+	btn_row.add_child(b_again)
+
+	var b_main := Button.new()
+	b_main.text = "Main Menu"
+	b_main.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/world/TestPlaza.tscn"))
+	btn_row.add_child(b_main)
+
+	# Coming Soon Preview Modal for Level 5: Grand Sky Station
+	_preview_modal = PanelContainer.new()
+	_preview_modal.visible = false
+	_preview_modal.anchor_left = 0.5
+	_preview_modal.anchor_right = 0.5
+	_preview_modal.anchor_top = 0.5
+	_preview_modal.anchor_bottom = 0.5
+	_preview_modal.offset_left = -220.0
+	_preview_modal.offset_right = 220.0
+	_preview_modal.offset_top = -90.0
+	_preview_modal.offset_bottom = 90.0
+	var mod_sb := StyleBoxFlat.new()
+	mod_sb.bg_color = Color(0.094, 0.141, 0.212, 0.98)
+	mod_sb.border_color = Color.html("#F5C542")
+	mod_sb.set_border_width_all(2)
+	mod_sb.set_corner_radius_all(12)
+	mod_sb.content_margin_left = 20.0
+	mod_sb.content_margin_right = 20.0
+	mod_sb.content_margin_top = 16.0
+	mod_sb.content_margin_bottom = 16.0
+	_preview_modal.add_theme_stylebox_override("panel", mod_sb)
+	_hud_layer.add_child(_preview_modal)
+	var mvb := VBoxContainer.new()
+	mvb.add_theme_constant_override("separation", 10)
+	_preview_modal.add_child(mvb)
+	var mlbl := Label.new()
+	mlbl.text = "Next Destination: Grand Sky Station — Coming Soon!"
+	mlbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mlbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mlbl.add_theme_font_size_override("font_size", 16)
+	mlbl.add_theme_color_override("font_color", Color.html("#F5C542"))
+	mvb.add_child(mlbl)
+	var msub := Label.new()
+	msub.text = "Departure Halls, Whistle Conductors & Runaway Suitcases await."
+	msub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	msub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	msub.add_theme_font_size_override("font_size", 12)
+	msub.add_theme_color_override("font_color", Color.html("#E2E8F0"))
+	mvb.add_child(msub)
+	var mclose := Button.new()
+	mclose.text = "Back"
+	mclose.pressed.connect(func() -> void: _preview_modal.visible = false)
+	mvb.add_child(mclose)
+
+
+func _toggle_menu() -> void:
+	if _menu_panel != null:
+		_menu_panel.visible = not _menu_panel.visible
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		var kev: InputEventKey = event as InputEventKey
+		if kev.pressed and not kev.echo and kev.keycode == KEY_ESCAPE:
+			_toggle_menu()
+
+
+func _show_banner(txt: String, dur: float = 2.6) -> void:
+	if _banner_lbl != null:
+		_banner_lbl.text = txt
+		_banner_lbl.visible = true
+		_banner_timer = dur
+
+
+func _add_score_points(kind: String, pts: int) -> void:
+	var sm: Node = get_node_or_null("/root/ScoreManager")
+	match kind:
+		"drop":
+			_score_drops += pts
+			if sm != null and sm.has_method("record_direct_drop"):
+				sm.call("record_direct_drop", pts >= 250)
+		"chain":
+			_score_chains += pts
+		"stunt":
+			_score_stunts += pts
+		"finale":
+			_score_finale += pts
+	_score = _score_drops + _score_chains + _score_stunts + _score_finale
+
+
+func _mutation_line_for_hop(hop: int) -> String:
+	if hop >= 4:
+		return MUTATIONS_HOP_4_PLUS[hop % MUTATIONS_HOP_4_PLUS.size()]
+	if hop >= 2:
+		return MUTATIONS_HOP_2_3[hop % MUTATIONS_HOP_2_3.size()]
+	return "THE PARROT SAID WHAT?!"
+
+
+func _check_expose_unlock() -> void:
+	if _expose_unlocked:
+		return
+	if _briefed_count >= EXPOSE_BRIEF_THRESHOLD or (_briefed_count >= EXPOSE_ALT_BRIEF_THRESHOLD and _stunts_done >= 1):
+		_expose_unlocked = true
+		_show_banner("VIP EXPOSE UNLOCKED! Drop on the Harbor Admiral!", 3.6)
+
+
+func _on_drop(drop_pos: Vector3, _has_ground: bool, is_perfect: bool) -> void:
+	if _finale_phase != FinalePhase.NONE:
+		return
+
+	if _expose_unlocked and _admiral_node != null and drop_pos.distance_to(_admiral_node.global_position) <= 4.2:
+		_add_score_points("drop", 250 if is_perfect else 150)
+		_start_duck_raft_finale()
+		return
+
+	if not _foghorn_triggered and drop_pos.distance_to(_tugboat_pos + Vector3(0.0, 2.0, 0.0)) <= 7.0:
+		_foghorn_triggered = true
+		_stunts_done += 1
+		_foghorn_wave.visible = true
+		_foghorn_wave_timer = 2.2
+		var listeners: int = 0
+		for e: Dictionary in _citizens:
+			var cn: Node3D = e["node"] as Node3D
+			if cn != null and cn.global_position.distance_to(_tugboat_pos) <= 28.0:
+				if not bool(e["briefed"]):
+					e["briefed"] = true
+					_briefed_count += 1
+				listeners += 1
+				(e["bubble"] as ComicBubble3D).pop_line("BWOOOMP! WHAT WAS THAT?!", 2.6)
+		_add_score_points("stunt", 360 + listeners * 85)
+		_panic = clampi(_panic + 20, 0, 100)
+		_show_banner("TUGBOAT FOGHORN! +%d pts" % (360 + listeners * 85), 3.0)
+		_check_expose_unlock()
+		return
+
+	if not _crane_triggered and drop_pos.distance_to(_crane_pos + Vector3(0.0, 2.5, 0.0)) <= 6.5:
+		_crane_triggered = true
+		_crane_swinging = true
+		_stunts_done += 1
+		_add_score_points("stunt", 340)
+		_panic = clampi(_panic + 18, 0, 100)
+		_show_banner("HARBOR CRANE SWING! +340 pts", 3.0)
+		_check_expose_unlock()
+		return
+
+	if not _arch_triggered and drop_pos.distance_to(_arch_pos + Vector3(0.0, 3.0, 0.0)) <= 7.5:
+		_arch_triggered = true
+		_arch_glow_timer = 5.0
+		_stunts_done += 1
+		for r: MeshInstance3D in _arch_ribbons:
+			r.visible = true
+		var viewers: int = 0
+		for e: Dictionary in _citizens:
+			var cn: Node3D = e["node"] as Node3D
+			if cn != null and cn.global_position.distance_to(_arch_pos) <= 18.0:
+				if not bool(e["briefed"]):
+					e["briefed"] = true
+					_briefed_count += 1
+				viewers += 1
+				(e["bubble"] as ComicBubble3D).pop_line("GOLDEN LANTERNS!", 2.8)
+		_add_score_points("stunt", 320 + viewers * 100)
+		_panic = clampi(_panic + 18, 0, 100)
+		_show_banner("GRAND LANTERN ARCHWAY! +%d pts" % (320 + viewers * 100), 3.2)
+		_check_expose_unlock()
+		return
+
+	for e: Dictionary in _citizens:
+		var cn: Node3D = e["node"] as Node3D
+		if cn != null and drop_pos.distance_to(cn.global_position) <= 3.2 and not bool(e["briefed"]):
+			e["briefed"] = true
+			_briefed_count += 1
+			var hop: int = int(e.get("hop", 0))
+			_add_score_points("drop", 250 if is_perfect else 120)
+			if hop >= 2:
+				_add_score_points("chain", 80)
+			_panic = clampi(_panic + 5, 0, 100)
+			(e["bubble"] as ComicBubble3D).pop_line(_mutation_line_for_hop(hop), 2.8)
+			_check_expose_unlock()
+			break
+
+
+func _start_duck_raft_finale() -> void:
+	if _finale_phase != FinalePhase.NONE:
+		return
+	_finale_phase = FinalePhase.PIER_SPRINT
+	_finale_timer = 0.0
+	_add_score_points("finale", 500)
+	if _pigeon != null:
+		_pigeon.clear_all_hazard_statuses()
+		_pigeon.controls_locked = true
+	if _admiral_sweatdrop != null:
+		_admiral_sweatdrop.visible = true
+	if _admiral_bubble != null:
+		_admiral_bubble.pop_line("GIVE BACK MY RANK!!", 3.2)
+	_show_banner("ADMIRAL EXPOSED! PARROT SNATCHED HIS HAT!", 3.2)
+
+
+func _enter_duck_raft_aftermath() -> void:
+	_finale_phase = FinalePhase.LOOPING_AFTERMATH
+	_finale_timer = 0.0
+	if _admiral_node != null:
+		_admiral_node.position = _basin_center + Vector3(0.0, 0.35, 0.0)
+	if _admiral_hanky != null:
+		_admiral_hanky.visible = true
+	if _finale_parrot != null:
+		_finale_parrot.visible = true
+	if _finale_twist_prop != null:
+		_finale_twist_prop.visible = true
+	if _finale_splash_ring != null:
+		_finale_splash_ring.visible = false
+	if _pigeon != null:
+		_pigeon.set_cinematic_hero_pose(_hero_bollard_perch, deg_to_rad(-145.0), false, 0.0, 0.8, 0.05, -0.15)
+	if _objective_hud != null:
+		var g_root: Control = _objective_hud.get_node_or_null("GameplayHUDRoot") as Control
+		if g_root != null:
+			g_root.visible = false
+	var sm: Node = get_node_or_null("/root/SaveManager")
+	if sm != null and sm.has_method("record_world_clear"):
+		sm.call("record_world_clear", "world_04_harbor_night", _score, 3 if _stunts_done >= 2 else 2)
+	if _finale_cam_node != null:
+		_finale_cam_node.global_position = _basin_center + Vector3(13.0, 5.6, 17.0)
+		_finale_cam_node.look_at(_basin_center + Vector3(0.0, 1.0, 0.0), Vector3.UP)
+		_finale_cam_node.current = true
+	_populate_and_show_victory_drawer()
+
+
+func _populate_and_show_victory_drawer() -> void:
+	if _victory_panel == null:
+		return
+	var mins: int = int(_run_elapsed_sec) / 60
+	var secs: int = int(_run_elapsed_sec) % 60
+	var stars: int = 3 if (_score >= 2400 and _stunts_done >= 2) else (2 if _score >= 1300 else 1)
+	_victory_title.text = TWIST_HEADLINES[_active_twist]
+	_victory_sub.text = "Parrot steals the bicorne hat as the Admiral floats out in a Giant Duck Raft!"
+	_victory_stats.text = "Drops: +%d  |  Chains: +%d  |  Stunts: +%d  |  Finale: +%d  |  TOTAL: %d  |  %d★  |  %d:%02d" % [
+		_score_drops, _score_chains, _score_stunts, _score_finale, _score, stars, mins, secs
+	]
+	_victory_cue.visible = (stars < 3)
+	_victory_cue.text = "3-Crown Goal: Trigger more harbor stunts & reach the Harbor Finale faster!"
+	_victory_panel.visible = true
+	if _victory_next_btn != null:
+		_victory_next_btn.grab_focus()
+	if DisplayServer.get_name() != "headless":
+		_capture_victory_snapshot()
+
+
+func _capture_victory_snapshot() -> void:
+	await RenderingServer.frame_post_draw
+	var vp: Viewport = get_viewport()
+	if vp != null and vp.get_texture() != null and _victory_snapshot_rect != null:
+		var img: Image = vp.get_texture().get_image()
+		if img != null and not img.is_empty():
+			_victory_snapshot_rect.texture = ImageTexture.create_from_image(img)
+
+
+func _step_harbor_hazards_and_ai(dt: float) -> void:
+	if _whistle_cd_timer > 0.0:
+		_whistle_cd_timer -= dt
+
+	for sc: Dictionary in _steam_carts:
+		var cyc: float = fmod(_time_t + float(sc["phase"]), 6.0)
+		var is_on: bool = (cyc < 2.5)
+		sc["active"] = is_on
+		var sn: MeshInstance3D = sc["node"] as MeshInstance3D
+		sn.visible = is_on
+		if is_on:
+			sn.position.y = 2.6 + (cyc / 2.5) * 2.2
+			sn.scale = Vector3.ONE * (0.75 + (cyc / 2.5) * 0.65)
+			var sp: Vector3 = sc["pos"] as Vector3
+			if _pigeon != null and _finale_phase == FinalePhase.NONE and _pigeon.global_position.distance_to(sp) < 2.8:
+				if not _pigeon.has_hazard_status("steam_fog"):
+					_pigeon.apply_hazard_status("steam_fog", 1.6)
+					_show_banner("STEAM FOG! Press SHIFT/LT to blow clear!", 1.8)
+			for od: Dictionary in _officers:
+				var onode: Node3D = od["node"] as Node3D
+				if onode != null and float(od["sneeze_t"]) <= 0.0 and onode.global_position.distance_to(sp) < 4.2:
+					od["sneeze_t"] = 4.0
+					od["chasing"] = false
+					(od["bubble"] as ComicBubble3D).pop_line("ACHOO! *snort*", 2.6)
+
+	if _pigeon == null or _finale_phase != FinalePhase.NONE:
+		return
+	var max_chasers: int = 2 if _panic >= 40 else 1
+	var active_chasers: int = 0
+	for od: Dictionary in _officers:
+		var onode: Node3D = od["node"] as Node3D
+		if onode == null:
+			continue
+		if float(od["sneeze_t"]) > 0.0:
+			od["sneeze_t"] = maxf(0.0, float(od["sneeze_t"]) - dt)
+			continue
+		if float(od["tripped_t"]) > 0.0:
+			od["tripped_t"] = maxf(0.0, float(od["tripped_t"]) - dt)
+			onode.rotation.x = -0.65
+			continue
+		onode.rotation.x = 0.0
+		var dist: float = onode.global_position.distance_to(_pigeon.global_position)
+		if active_chasers < max_chasers and dist <= OFFICER_CONE_DIST and check_officer_los(onode.global_position, _pigeon.global_position):
+			active_chasers += 1
+			if not bool(od["chasing"]) and _whistle_cd_timer <= 0.0:
+				_whistle_cd_timer = OFFICER_WHISTLE_COOLDOWN_SEC
+				(od["bubble"] as ComicBubble3D).pop_line("HALT! HARBOR PATROL!", 2.4)
+			od["chasing"] = true
+			var dir: Vector3 = _pigeon.global_position - onode.global_position
+			dir.y = 0.0
+			if dir.length() > 0.1:
+				dir = dir.normalized()
+				onode.global_position += dir * (3.6 * dt)
+			if dist < 1.9:
+				od["chasing"] = false
+				od["tripped_t"] = 2.0
+				_pigeon.dodge_hop_from_officer()
+				(od["bubble"] as ComicBubble3D).pop_line("WHOA! COILED ROPE!", 2.0)
+		else:
+			od["chasing"] = false
+
+
+func _step_finale(dt: float) -> void:
+	_finale_timer += dt
+	if _finale_phase == FinalePhase.PIER_SPRINT:
+		var pr: float = clampf(_finale_timer / 2.2, 0.0, 1.0)
+		if _admiral_node != null:
+			var target: Vector3 = _basin_center + Vector3(0.0, 0.5, 0.0)
+			_admiral_node.position = Vector3(0.0, 0.1, 16.0).lerp(target, pr)
+		if pr >= 1.0:
+			_finale_phase = FinalePhase.DUCK_SPLASH
+			_finale_timer = 0.0
+			if _finale_splash_ring != null:
+				_finale_splash_ring.visible = true
+	elif _finale_phase == FinalePhase.DUCK_SPLASH:
+		if _finale_splash_ring != null:
+			var s: float = 1.0 + _finale_timer * 2.5
+			_finale_splash_ring.scale = Vector3(s, 1.0, s)
+		if _finale_timer >= 0.9:
+			_enter_duck_raft_aftermath()
+	elif _finale_phase == FinalePhase.LOOPING_AFTERMATH:
+		if _duck_raft != null:
+			_duck_raft.position.y = 0.45 + sin(_time_t * 2.0) * 0.12
+			_duck_raft.rotation.z = sin(_time_t * 1.4) * 0.05
+		if _admiral_node != null:
+			_admiral_node.position.y = 0.35 + sin(_time_t * 2.0) * 0.12
+		if _admiral_hanky != null:
+			_admiral_hanky.rotation.z = sin(_time_t * 6.0) * 0.45
+
+
+func _process(delta: float) -> void:
+	var dt: float = minf(delta, 0.05)
+	_time_t += dt
+	if _finale_phase == FinalePhase.NONE:
+		_run_elapsed_sec += dt
+
+	if _tugboat_node != null:
+		_tugboat_node.position.y = sin(_time_t * 1.4) * 0.14
+		_tugboat_node.rotation.z = sin(_time_t * 1.1) * 0.03
+
+	if _crane_swinging and _crane_node != null:
+		_crane_angle = sin(_time_t * 0.85) * 0.65
+		_crane_node.rotation.y = _crane_angle
+
+	if _foghorn_wave_timer > 0.0 and _foghorn_wave != null:
+		_foghorn_wave_timer -= dt
+		var s: float = 1.0 + (1.0 - clampf(_foghorn_wave_timer / 2.2, 0.0, 1.0)) * 7.5
+		_foghorn_wave.scale = Vector3(s, s, s)
+		if _foghorn_wave_timer <= 0.0:
+			_foghorn_wave.visible = false
+
+	if _arch_glow_timer > 0.0:
+		_arch_glow_timer -= dt
+		for i: int in range(_arch_ribbons.size()):
+			_arch_ribbons[i].position.y = 5.4 + sin(_time_t * 3.5 + float(i)) * 0.55
+
+	for bi: int in range(_paper_boats.size()):
+		_paper_boats[bi].position.y = 0.08 + sin(_time_t * 1.8 + float(bi)) * 0.06
+
+	_step_harbor_hazards_and_ai(dt)
+	if _finale_phase != FinalePhase.NONE:
+		_step_finale(dt)
+
+	if _pigeon != null and _finale_phase == FinalePhase.NONE:
+		for cr: Dictionary in _crumbs:
+			if bool(cr["taken"]):
+				continue
+			var cn: MeshInstance3D = cr["node"] as MeshInstance3D
+			cn.rotation.y += dt * 2.4
+			if _pigeon.global_position.distance_to(cr["pos"] as Vector3) < 2.2:
+				cr["taken"] = true
+				cn.visible = false
+				_crumbs_collected += 1
+				_add_score_points("drop", 150)
+				_show_banner("GOLDEN CRUMB %d / 5! +150 pts" % _crumbs_collected, 2.0)
+		for rp: Vector3 in _refill_points:
+			if _pigeon.global_position.distance_to(rp) < 2.6 and _pigeon.letters_held < 3:
+				_pigeon.set_letters(3)
+
+	if _banner_timer > 0.0 and _banner_lbl != null:
+		_banner_timer -= dt
+		if _banner_timer <= 0.0:
+			_banner_lbl.visible = false
+
+	if _objective_hud != null and _finale_phase == FinalePhase.NONE:
+		_objective_hud.set_gameplay_header(TWIST_HEADLINES[_active_twist], _briefed_count, TOTAL_CITIZENS_TARGET, _panic, _expose_unlocked, _score, 1.0)
+		if _pigeon != null:
+			_objective_hud.set_letter_pouch(_pigeon.letters_held, _pigeon.max_letters, _pigeon.letters_held == 0)
+		_objective_hud.update_mission_card(true, _briefed_count, EXPOSE_BRIEF_THRESHOLD, _stunts_done, _expose_unlocked, false, -1.0)
+		if _cam_rig != null and _cam_rig.get_active_camera() != null:
+			_objective_hud.update_compass(_cam_rig.get_active_camera().global_rotation.y, [])

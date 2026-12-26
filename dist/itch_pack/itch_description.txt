@@ -1,0 +1,25 @@
+LITTLE RUMOUR
+One pigeon. Zero manners.
+
+Deliver mail. Ruin plans. Fly across four open, handcrafted 3D worlds in this lighthearted, non-violent comedy game built in Godot 4.8.
+
+FOUR PLAYABLE WORLDS (ALL OPEN FROM LAUNCH)
+1. Sunlit Old Town — Cobblestone square, Koi Pond, Clock Tower, and the Mayor's big splash.
+2. Skyline Airport — Departures board, Gate B PA booth, moving luggage carousel, and runaway crosswinds.
+3. Swiss Alpine Village — Terraced chalets, grounded cable-car lift, echo horn, giant cheese wheel, and steaming hot-spring spa.
+4. Harbor Night Market — Glowing lantern promenade, rotating cargo crane, tugboat foghorn, and a giant inflatable duck raft.
+(5. Grand Sky Station — Coming soon!)
+
+CONTROLS
+- Move: WASD / Arrow Keys (Left Stick)
+- Fly / Flap: Space (A)
+- Dive Boost: Shift (LT)
+- Hover Brake: Q (LB)
+- Drop Letter: Click / E (X / RT)
+- Swoop Tease: Right-Click / F (B)
+- Chirp: C (Y)
+- Pause / Settings: Esc (Start)
+- Cursor Mode: Free Cursor by default
+
+CREDITS
+Built with Godot 4.8 (OpenGL 3.3 Compatibility) and Blender 5.3.

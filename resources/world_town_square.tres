@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="LevelWorldConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/core/level_world_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+world_id = "town_square"
+world_title = "Sunlit Town Square"
+rumor_seed = "THE MAYOR IS AN ALIEN"
+playable_half_x = 54.0
+playable_half_z = 54.0
+wind_push_accel = 36.0
+total_citizens = 28
+target_panic_percent = 80
+ambient_pigeon_count = 6
+rumor_lines = PackedStringArray("...HE SAID WHAT?!", "THE MAYOR IS AN ALIEN?!", "NO WAY!", "REALLY?!", "HE WAS SPOTTED!", "CHECK HIS TOP HAT!!")

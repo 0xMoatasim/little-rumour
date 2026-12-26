@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "project": "LITTLE RUMOUR",
+  "guardrail": "Build-time AI only. Zero runtime network calls or model weights in export.",
+  "assets": [
+    {
+      "id": "rumor_bank_town_square",
+      "output_path": "res://assets/data/rumor_banks/town_square.json",
+      "model": "Authored + Qwen2.5-1.5B-Instruct (offline fixture)",
+      "version": "1.0",
+      "license": "Apache-2.0 / Project Authored",
+      "prompt_seed_hash": "town_square_seeds_v1",
+      "reviewer": "TechDirector",
+      "review_status": "approved"
+    },
+    {
+      "id": "rumor_bank_fallback",
+      "output_path": "res://assets/data/rumor_banks/fallback.json",
+      "model": "Authored",
+      "version": "1.0",
+      "license": "Project Authored",
+      "prompt_seed_hash": "fallback_v1",
+      "reviewer": "TechDirector",
+      "review_status": "approved"
+    },
+    {
+      "id": "voice_captions_pack",
+      "output_path": "res://assets/audio/voices/captions.json",
+      "model": "Kokoro-82M / offline_tone_fixture",
+      "version": "0.1",
+      "license": "Apache-2.0 / CC0-1.0",
+      "prompt_seed_hash": "barks_v1",
+      "reviewer": "Pending Audio Bake",
+      "review_status": "TODO_bake"
+    }
+  ]
+}

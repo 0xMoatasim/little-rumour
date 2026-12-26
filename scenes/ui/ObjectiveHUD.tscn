@@ -1,0 +1,729 @@
+[gd_scene load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/objective_hud.gd" id="1_objhud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ControlsMiniDemo.tscn" id="2_minidemo"]
+[ext_resource type="Texture2D" path="res://assets/icons/icon_guide.svg" id="3_guide"]
+[ext_resource type="Texture2D" path="res://assets/icons/icon_star.svg" id="4_star"]
+[ext_resource type="Texture2D" path="res://assets/icons/icon_pause.svg" id="5_pause"]
+[ext_resource type="Texture2D" path="res://assets/icons/icon_envelope.svg" id="6_env"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_top_bar"]
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+bg_color = Color(0.094, 0.141, 0.212, 0.92)
+border_width_bottom = 2
+border_color = Color(0.96, 0.77, 0.26, 0.5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_prompt_pill"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 22.0
+content_margin_bottom = 12.0
+bg_color = Color(0.094, 0.141, 0.212, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.96, 0.77, 0.26, 0.9)
+corner_radius_top_left = 22
+corner_radius_top_right = 22
+corner_radius_bottom_right = 22
+corner_radius_bottom_left = 22
+shadow_color = Color(0.05, 0.08, 0.14, 0.35)
+shadow_size = 10
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_keycap"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 7.0
+bg_color = Color(0.96, 0.77, 0.26, 1)
+border_width_bottom = 3
+border_color = Color(0.72, 0.51, 0.12, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_keycap_dim"]
+content_margin_left = 7.0
+content_margin_top = 2.0
+content_margin_right = 7.0
+content_margin_bottom = 3.0
+bg_color = Color(0.22, 0.3, 0.42, 1)
+border_width_bottom = 2
+border_color = Color(0.13, 0.18, 0.26, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_skip_normal"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(0.96, 0.77, 0.26, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(1, 0.94, 0.65, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+shadow_color = Color(0.05, 0.08, 0.14, 0.45)
+shadow_size = 8
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_skip_hover"]
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 10.0
+bg_color = Color(1, 0.85, 0.38, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 4
+border_color = Color(1, 0.98, 0.82, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.094, 0.141, 0.212, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.96, 0.77, 0.26, 0.65)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_combo"]
+content_margin_left = 18.0
+content_margin_top = 6.0
+content_margin_right = 18.0
+content_margin_bottom = 6.0
+bg_color = Color(0.96, 0.77, 0.26, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.094, 0.141, 0.212, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_env_full"]
+content_margin_left = 8.0
+content_margin_top = 4.0
+content_margin_right = 8.0
+content_margin_bottom = 4.0
+bg_color = Color(0.96, 0.77, 0.26, 1)
+border_width_bottom = 2
+border_color = Color(0.72, 0.51, 0.12, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_util_chip"]
+content_margin_left = 10.0
+content_margin_top = 5.0
+content_margin_right = 10.0
+content_margin_bottom = 5.0
+bg_color = Color(0.094, 0.141, 0.212, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.91, 0.72, 0.29, 0.75)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="ObjectiveHUD" type="CanvasLayer"]
+layer = 3
+script = ExtResource("1_objhud")
+
+[node name="GameplayHUDRoot" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="WorldBeaconLayer" type="Control" parent="GameplayHUDRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="FloatingScoreLayer" type="Control" parent="GameplayHUDRoot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopCinemaBar" type="PanelContainer" parent="GameplayHUDRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 44.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_top_bar")
+
+[node name="HBox" type="HBoxContainer" parent="GameplayHUDRoot/TopCinemaBar"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="HeaderText" type="RichTextLabel" parent="GameplayHUDRoot/TopCinemaBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.973, 0.957, 0.918, 1)
+theme_override_font_sizes/normal_font_size = 15
+theme_override_font_sizes/bold_font_size = 15
+bbcode_enabled = true
+text = "[center]DOSSIER ACTIVE[/center]"
+fit_content = true
+scroll_active = false
+
+[node name="BuzzBadge" type="PanelContainer" parent="GameplayHUDRoot/TopCinemaBar/HBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_keycap_dim")
+
+[node name="BuzzLabel" type="Label" parent="GameplayHUDRoot/TopCinemaBar/HBox/BuzzBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.77, 0.26, 1)
+theme_override_font_sizes/font_size = 14
+text = "BUZZ: 0%"
+
+[node name="Badges" type="HBoxContainer" parent="GameplayHUDRoot/TopCinemaBar/HBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Badge0" type="Label" parent="GameplayHUDRoot/TopCinemaBar/HBox/Badges"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.77, 0.26, 1)
+theme_override_font_sizes/font_size = 14
+text = "1. Fly"
+
+[node name="Badge1" type="Label" parent="GameplayHUDRoot/TopCinemaBar/HBox/Badges"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.76, 0.85, 1)
+theme_override_font_sizes/font_size = 14
+text = "2. Grab"
+
+[node name="Badge2" type="Label" parent="GameplayHUDRoot/TopCinemaBar/HBox/Badges"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.76, 0.85, 1)
+theme_override_font_sizes/font_size = 14
+text = "3. Drop"
+
+[node name="Badge3" type="Label" parent="GameplayHUDRoot/TopCinemaBar/HBox/Badges"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.76, 0.85, 1)
+theme_override_font_sizes/font_size = 14
+text = "4. Swoop"
+
+[node name="UtilityRow" type="HBoxContainer" parent="GameplayHUDRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -362.0
+offset_top = 50.0
+offset_right = -18.0
+offset_bottom = 82.0
+grow_horizontal = 0
+theme_override_constants/separation = 8
+alignment = 2
+
+[node name="GuideBtn" type="Button" parent="GameplayHUDRoot/UtilityRow"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.973, 0.957, 0.918, 1)
+theme_override_colors/font_hover_color = Color(0.96, 0.77, 0.26, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_util_chip")
+theme_override_styles/hover = SubResource("StyleBoxFlat_util_chip")
+text = "Guide (H)"
+icon = ExtResource("3_guide")
+expand_icon = true
+
+[node name="PointsBtn" type="Button" parent="GameplayHUDRoot/UtilityRow"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.96, 0.77, 0.26, 1)
+theme_override_colors/font_hover_color = Color(1, 0.88, 0.45, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_util_chip")
+theme_override_styles/hover = SubResource("StyleBoxFlat_util_chip")
+text = "Points (P)"
+icon = ExtResource("4_star")
+expand_icon = true
+
+[node name="PauseBtn" type="Button" parent="GameplayHUDRoot/UtilityRow"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.973, 0.957, 0.918, 1)
+theme_override_colors/font_hover_color = Color(0.96, 0.77, 0.26, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_util_chip")
+theme_override_styles/hover = SubResource("StyleBoxFlat_util_chip")
+text = "Esc • Pause"
+icon = ExtResource("5_pause")
+expand_icon = true
+
+[node name="MissionCard" type="PanelContainer" parent="GameplayHUDRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -296.0
+offset_top = 88.0
+offset_right = -18.0
+offset_bottom = 212.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="GameplayHUDRoot/MissionCard"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="MissionTitle" type="Label" parent="GameplayHUDRoot/MissionCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.77, 0.26, 1)
+theme_override_font_sizes/font_size = 14
+text = "FIELD BRIEFING"
+
+[node name="GoalSpread" type="Label" parent="GameplayHUDRoot/MissionCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.973, 0.957, 0.918, 1)
+theme_override_font_sizes/font_size = 14
+text = "[ ] Brief Citizens (0 / 16)"
+
+[node name="GoalSetPieces" type="Label" parent="GameplayHUDRoot/MissionCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.973, 0.957, 0.918, 1)
+theme_override_font_sizes/font_size = 14
+text = "[ ] Town Stunts (0 / 3)"
+
+[node name="GoalMayor" type="Label" parent="GameplayHUDRoot/MissionCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.89, 0.95, 1)
+theme_override_font_sizes/font_size = 14
+text = "[ ] Expose Mayor (16 or 10 + 1 Stunt)"
+
+[node name="ControlsMiniDemo" parent="GameplayHUDRoot" instance=ExtResource("2_minidemo")]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 264.0
+offset_top = -154.0
+offset_right = -18.0
+offset_bottom = -46.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="LetterPouch" type="PanelContainer" parent="GameplayHUDRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -122.0
+offset_right = 290.0
+offset_bottom = -48.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="GameplayHUDRoot/LetterPouch"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="Row" type="HBoxContainer" parent="GameplayHUDRoot/LetterPouch/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Env0" type="PanelContainer" parent="GameplayHUDRoot/LetterPouch/VBox/Row"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_env_full")
+
+[node name="Icon" type="TextureRect" parent="GameplayHUDRoot/LetterPouch/VBox/Row/Env0"]
+custom_minimum_size = Vector2(22, 18)
+layout_mode = 2
+texture = ExtResource("6_env")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Env1" type="PanelContainer" parent="GameplayHUDRoot/LetterPouch/VBox/Row"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_env_full")
+
+[node name="Icon" type="TextureRect" parent="GameplayHUDRoot/LetterPouch/VBox/Row/Env1"]
+custom_minimum_size = Vector2(22, 18)
+layout_mode = 2
+texture = ExtResource("6_env")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Env2" type="PanelContainer" parent="GameplayHUDRoot/LetterPouch/VBox/Row"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_env_full")
+
+[node name="Icon" type="TextureRect" parent="GameplayHUDRoot/LetterPouch/VBox/Row/Env2"]
+custom_minimum_size = Vector2(22, 18)
+layout_mode = 2
+texture = ExtResource("6_env")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Status" type="Label" parent="GameplayHUDRoot/LetterPouch/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.77, 0.26, 1)
+theme_override_font_sizes/font_size = 14
+text = "LETTERS: 3 / 3"
+horizontal_alignment = 1
+
+[node name="ContextChip" type="PanelContainer" parent="GameplayHUDRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -165.0
+offset_top = -116.0
+offset_right = 165.0
+offset_bottom = -74.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_prompt_pill")
+
+[node name="HBox" type="HBoxContainer" parent="GameplayHUDRoot/ContextChip"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="KeyBadge" type="PanelContainer" parent="GameplayHUDRoot/ContextChip/HBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_keycap")
+
+[node name="KeyText" type="Label" parent="GameplayHUDRoot/ContextChip/HBox/KeyBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_font_sizes/font_size = 14
+text = "Click / E"
+
+[node name="ActionText" type="Label" parent="GameplayHUDRoot/ContextChip/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.99, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "Deliver Rumour"
+
+[node name="ComboBadge" type="PanelContainer" parent="GameplayHUDRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -135.0
+offset_top = 100.0
+offset_right = 135.0
+offset_bottom = 142.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_combo")
+
+[node name="ComboLabel" type="Label" parent="GameplayHUDRoot/ComboBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_font_sizes/font_size = 18
+text = "CHAIN x3!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BottomActionStrip" type="PanelContainer" parent="GameplayHUDRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -38.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_top_bar")
+
+[node name="CenterText" type="RichTextLabel" parent="GameplayHUDRoot/BottomActionStrip"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.973, 0.957, 0.918, 1)
+theme_override_font_sizes/normal_font_size = 14
+theme_override_font_sizes/bold_font_size = 14
+bbcode_enabled = true
+text = "[center][b][color=#f5c542][WASD][/color][/b] Move   |   [b][color=#f5c542][Space][/color][/b] Fly   |   [b][color=#f5c542][Click / E][/color][/b] Drop   |   [b][color=#f5c542][F / R-Click][/color][/b] Swoop   |   [b][color=#f5c542][Alt][/color][/b] Cursor   |   [b][color=#f5c542][Esc][/color][/b] Pause[/center]"
+fit_content = true
+scroll_active = false
+
+[node name="DistrictBanner" type="PanelContainer" parent="GameplayHUDRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -165.0
+offset_top = 56.0
+offset_right = 165.0
+offset_bottom = 90.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_top_bar")
+
+[node name="DistrictLabel" type="Label" parent="GameplayHUDRoot/DistrictBanner"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.77, 0.26, 1)
+theme_override_font_sizes/font_size = 15
+text = "CENTRAL FOUNTAIN SQUARE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="IntroTitleCard" type="VBoxContainer" parent="."]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -360.0
+offset_top = 42.0
+offset_right = 360.0
+offset_bottom = 148.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="IntroTitleCard"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.96, 0.85, 1)
+theme_override_colors/font_shadow_color = Color(0.094, 0.141, 0.212, 0.95)
+theme_override_colors/font_outline_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 48
+text = "LITTLE RUMOUR"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="IntroTitleCard"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.78, 0.28, 1)
+theme_override_colors/font_outline_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+text = "Small Bird. Serious Misinformation."
+horizontal_alignment = 1
+
+[node name="SkipTutorialButton" type="Button" parent="."]
+visible = false
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -168.0
+offset_top = -84.0
+offset_right = -24.0
+offset_bottom = -34.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_colors/font_hover_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_colors/font_pressed_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_skip_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_skip_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_skip_hover")
+text = "Skip  [Tab]"
+
+[node name="ActiveStepPrompt" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -98.0
+offset_right = 250.0
+offset_bottom = -26.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_prompt_pill")
+
+[node name="HBox" type="HBoxContainer" parent="ActiveStepPrompt"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="WasdCluster" type="Control" parent="ActiveStepPrompt/HBox"]
+visible = false
+custom_minimum_size = Vector2(96, 48)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="WCap" type="PanelContainer" parent="ActiveStepPrompt/HBox/WasdCluster"]
+layout_mode = 0
+offset_left = 34.0
+offset_top = 0.0
+offset_right = 62.0
+offset_bottom = 22.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_keycap")
+
+[node name="W" type="Label" parent="ActiveStepPrompt/HBox/WasdCluster/WCap"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_font_sizes/font_size = 12
+text = "W"
+horizontal_alignment = 1
+
+[node name="ACap" type="PanelContainer" parent="ActiveStepPrompt/HBox/WasdCluster"]
+layout_mode = 0
+offset_left = 4.0
+offset_top = 25.0
+offset_right = 31.0
+offset_bottom = 47.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_keycap_dim")
+
+[node name="A" type="Label" parent="ActiveStepPrompt/HBox/WasdCluster/ACap"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.92, 0.98, 1)
+theme_override_font_sizes/font_size = 12
+text = "A"
+horizontal_alignment = 1
+
+[node name="SCap" type="PanelContainer" parent="ActiveStepPrompt/HBox/WasdCluster"]
+layout_mode = 0
+offset_left = 34.0
+offset_top = 25.0
+offset_right = 62.0
+offset_bottom = 47.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_keycap_dim")
+
+[node name="S" type="Label" parent="ActiveStepPrompt/HBox/WasdCluster/SCap"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.92, 0.98, 1)
+theme_override_font_sizes/font_size = 12
+text = "S"
+horizontal_alignment = 1
+
+[node name="DCap" type="PanelContainer" parent="ActiveStepPrompt/HBox/WasdCluster"]
+layout_mode = 0
+offset_left = 65.0
+offset_top = 25.0
+offset_right = 92.0
+offset_bottom = 47.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_keycap_dim")
+
+[node name="D" type="Label" parent="ActiveStepPrompt/HBox/WasdCluster/DCap"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.92, 0.98, 1)
+theme_override_font_sizes/font_size = 12
+text = "D"
+horizontal_alignment = 1
+
+[node name="SingleKeycap" type="PanelContainer" parent="ActiveStepPrompt/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_keycap")
+
+[node name="KeyText" type="Label" parent="ActiveStepPrompt/HBox/SingleKeycap"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_font_sizes/font_size = 16
+text = "SPACE"
+
+[node name="OrLabel" type="Label" parent="ActiveStepPrompt/HBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 0.96, 1)
+theme_override_font_sizes/font_size = 14
+text = "or"
+
+[node name="SecondKeycap" type="PanelContainer" parent="ActiveStepPrompt/HBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_keycap")
+
+[node name="KeyText" type="Label" parent="ActiveStepPrompt/HBox/SecondKeycap"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_font_sizes/font_size = 16
+text = "E"
+
+[node name="TextCol" type="VBoxContainer" parent="ActiveStepPrompt/HBox"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 2
+
+[node name="MainText" type="Label" parent="ActiveStepPrompt/HBox/TextCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.99, 1, 1)
+theme_override_font_sizes/font_size = 17
+text = "Press [SPACE] to Fly!"
+
+[node name="SubText" type="Label" parent="ActiveStepPrompt/HBox/TextCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.89, 0.96, 1)
+theme_override_font_sizes/font_size = 14
+text = "Hold SPACE to climb"

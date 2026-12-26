@@ -1,0 +1,17 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/wind_ribbon_cue.gd" id="1_ribbon"]
+[ext_resource type="Shader" path="res://shaders/wind_ribbon.gdshader" id="2_ribbon_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ribbon"]
+render_priority = 2
+shader = ExtResource("2_ribbon_shader")
+shader_parameter/ribbon_color = Color(0.95, 0.97, 1, 1)
+shader_parameter/scroll_speed = 0.85
+shader_parameter/base_alpha = 0.58
+shader_parameter/fade_alpha = 1.0
+
+[node name="WindRibbonCue" type="MeshInstance3D"]
+material_override = SubResource("ShaderMaterial_ribbon")
+cast_shadow = 0
+script = ExtResource("1_ribbon")

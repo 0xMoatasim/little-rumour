@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "target_lufs": -16.0,
+  "entries": {
+    "pigeon": {
+      "id": "pigeon_coo",
+      "file": "res://assets/audio/voices/pigeon_coo.ogg",
+      "text": "Coo. Memorandum delivered.",
+      "model": "offline_tone_fixture",
+      "license": "CC0-1.0",
+      "review_status": "TODO_bake"
+    },
+    "pigeon_victory": {
+      "id": "pigeon_victory",
+      "file": "res://assets/audio/voices/pigeon_victory.ogg",
+      "text": "Case closed. Breadcrumbs secured.",
+      "model": "offline_tone_fixture",
+      "license": "CC0-1.0",
+      "review_status": "TODO_bake"
+    },
+    "citizen_drop": {
+      "id": "citizen_drop",
+      "file": "res://assets/audio/voices/citizen_drop.ogg",
+      "text": "Wait—who notarized this pigeon memo?!",
+      "model": "offline_tone_fixture",
+      "license": "CC0-1.0",
+      "review_status": "TODO_bake"
+    },
+    "citizen_huddle": {
+      "id": "citizen_huddle",
+      "file": "res://assets/audio/voices/citizen_huddle.ogg",
+      "text": "Keep it quiet—check the Mayor's top hat!",
+      "model": "offline_tone_fixture",
+      "license": "CC0-1.0",
+      "review_status": "TODO_bake"
+    },
+    "citizen_slip": {
+      "id": "citizen_slip",
+      "file": "res://assets/audio/voices/citizen_slip.ogg",
+      "text": "Whoa—loose pamphlet!",
+      "model": "offline_tone_fixture",
+      "license": "CC0-1.0",
+      "review_status": "TODO_bake"
+    },
+    "citizen_rescue": {
+      "id": "citizen_rescue",
+      "file": "res://assets/audio/voices/citizen_rescue.ogg",
+      "text": "Thank goodness! The koi were staring!",
+      "model": "offline_tone_fixture",
+      "license": "CC0-1.0",
+      "review_status": "TODO_bake"
+    },
+    "mayor_calm": {
+      "id": "mayor_calm",
+      "file": "res://assets/audio/voices/mayor_calm.ogg",
+      "text": "Everything is strictly terrestrial!",
+      "model": "offline_tone_fixture",
+      "license": "CC0-1.0",
+      "review_status": "TODO_bake"
+    },
+    "mayor_exposed": {
+      "id": "mayor_exposed",
+      "file": "res://assets/audio/voices/mayor_exposed.ogg",
+      "text": "My orbital permit is purely ceremonial!",
+      "model": "offline_tone_fixture",
+      "license": "CC0-1.0",
+      "review_status": "TODO_bake"
+    },
+    "mayor_pond": {
+      "id": "mayor_pond",
+      "file": "res://assets/audio/voices/mayor_pond.ogg",
+      "text": "Routine buoyancy inspection! Nothing to see!",
+      "model": "offline_tone_fixture",
+      "license": "CC0-1.0",
+      "review_status": "TODO_bake"
+    },
+    "officer_hey": {
+      "id": "officer_hey",
+      "file": "res://assets/audio/voices/officer_hey.ogg",
+      "text": "Halt! Unlicensed whispering in Zone B!",
+      "model": "offline_tone_fixture",
+      "license": "CC0-1.0",
+      "review_status": "TODO_bake"
+    },
+    "officer_oof": {
+      "id": "officer_oof",
+      "file": "res://assets/audio/voices/officer_oof.ogg",
+      "text": "Oof! Filing a triple-carbon complaint!",
+      "model": "offline_tone_fixture",
+      "license": "CC0-1.0",
+      "review_status": "TODO_bake"
+    }
+  }
+}

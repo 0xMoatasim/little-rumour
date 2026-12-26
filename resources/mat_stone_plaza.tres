@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://shaders/cobblestone_plaza.gdshader" id="1_shader"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_shader")
+shader_parameter/stone_a = Color(0.651, 0.616, 0.557, 1)
+shader_parameter/stone_b = Color(0.576, 0.541, 0.49, 1)
+shader_parameter/ring_stone = Color(0.71, 0.675, 0.612, 1)
+shader_parameter/accent_mosaic = Color(0.71, 0.365, 0.255, 1)
+shader_parameter/curb_slate = Color(0.494, 0.475, 0.439, 1)
+shader_parameter/mortar_color = Color(0.349, 0.322, 0.282, 1)
+shader_parameter/plaza_center_xz = Vector2(0, -1)
+shader_parameter/roughness_val = 0.9

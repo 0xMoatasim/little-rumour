@@ -1,0 +1,71 @@
+{
+  "world_id": "town_square",
+  "tone_guide": "Deadpan bureaucratic case-file language, absurd specificity, pigeon self-importance, family-friendly, zero meme-speak.",
+  "categories": [
+    {
+      "target": "drop_reaction",
+      "speaker_archetypes": ["commuter", "baker", "florist", "tourist", "journalist", "grandma", "waiter"],
+      "tones": ["deadpan", "alarmed", "bureaucratic"],
+      "hop_min": 0,
+      "hop_max": 1,
+      "seeds": [
+        "According to this damp pamphlet, the Mayor's top hat has a municipal permit for orbital telemetry.",
+        "This envelope is stamped 'EYES ONLY' in breadcrumb ink. Who authorized this?!",
+        "Wait—clause 4B says the Mayor blinks horizontally on alternate Tuesdays!",
+        "My croissant receipt does NOT mention an extraterrestrial annex!"
+      ]
+    },
+    {
+      "target": "huddle_whisper",
+      "speaker_archetypes": ["commuter", "baker", "florist", "tourist", "journalist", "grandma", "waiter"],
+      "tones": ["conspiratorial", "bureaucratic", "deadpan"],
+      "hop_min": 1,
+      "hop_max": 4,
+      "seeds": [
+        "Keep your voice down—the baker's cousin saw the Mayor filing taxes in binary.",
+        "Form 12-P clearly states his umbrella is actually a folding antenna.",
+        "Have you noticed he never orders decaf? Only 'unleaded'!",
+        "A very authoritative pigeon just dropped a notarized memo on my shoulder."
+      ]
+    },
+    {
+      "target": "panic_shout",
+      "speaker_archetypes": ["commuter", "baker", "florist", "tourist", "journalist", "grandma", "waiter"],
+      "tones": ["alarmed", "theatrical"],
+      "hop_min": 2,
+      "hop_max": 6,
+      "seeds": [
+        "CHECK HIS TOP HAT! THERE IS A BLINKING ANTENNA UNDER THE RIBBON!",
+        "THE KOI FISH SIGNED A NON-DISCLOSURE AGREEMENT!",
+        "CANCEL THE RIBBON-CUTTING! HE IS PHONING MOTHERSHIP CITY HALL!",
+        "EVEN THE FOUNTAIN PIGEONS HAVE CLEARANCE LEVEL FIVE!"
+      ]
+    },
+    {
+      "target": "mayor_gossip",
+      "speaker_archetypes": ["mayor", "journalist", "grandma", "tourist"],
+      "tones": ["pompous", "flustered", "deadpan"],
+      "hop_min": 0,
+      "hop_max": 6,
+      "seeds": [
+        "My top hat is regulation civic felt! Stop inspecting the ventilation!",
+        "I have a perfectly normal human number of elbows!",
+        "This pond was scheduled for a routine buoyancy audit, nothing more!",
+        "Who gave a street pigeon access to the municipal stationery?!"
+      ]
+    },
+    {
+      "target": "officer_grumble",
+      "speaker_archetypes": ["officer"],
+      "tones": ["bureaucratic", "grumpy"],
+      "hop_min": 0,
+      "hop_max": 6,
+      "seeds": [
+        "Move along! Unlicensed whispering in a public plaza is a Class-C nuisance!",
+        "That pigeon is violating Airspace Ordinance 7 and basic civic dignity!",
+        "I just ironed this uniform—do not drop classified stationery on my brim!",
+        "Cease all unauthorized huddles immediately! Where is my whistle?!"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,401 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/controls_mini_demo.gd" id="1_demo"]
+[ext_resource type="Script" path="res://scripts/ui/skip_hero_button.gd" id="2_skipbtn"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.094, 0.141, 0.212, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 3
+border_color = Color(0.91, 0.72, 0.29, 0.88)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0.04, 0.06, 0.1, 0.45)
+shadow_size = 10
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill"]
+content_margin_left = 10.0
+content_margin_top = 2.0
+content_margin_right = 10.0
+content_margin_bottom = 2.0
+bg_color = Color(0.165, 0.235, 0.345, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.91, 0.72, 0.29, 0.65)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tile"]
+content_margin_left = 4.0
+content_margin_top = 3.0
+content_margin_right = 4.0
+content_margin_bottom = 3.0
+bg_color = Color(0.133, 0.196, 0.294, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.91, 0.72, 0.29, 0.45)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="ControlsMiniDemo" type="Control"]
+custom_minimum_size = Vector2(780, 108)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 780.0
+offset_bottom = 108.0
+mouse_filter = 2
+script = ExtResource("1_demo")
+
+[node name="Card" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="Margin" type="MarginContainer" parent="Card"]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Card/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="TopRow" type="HBoxContainer" parent="Card/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Lbl" type="Label" parent="Card/Margin/VBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.91, 0.72, 0.29, 1)
+theme_override_font_sizes/font_size = 12
+text = "FIELD BASICS  •  TRY ALL"
+
+[node name="ProgressPill" type="PanelContainer" parent="Card/Margin/VBox/TopRow"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_pill")
+
+[node name="Txt" type="Label" parent="Card/Margin/VBox/TopRow/ProgressPill"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.95, 0.89, 1)
+theme_override_font_sizes/font_size = 11
+text = "0 / 7"
+
+[node name="SkipBtn" type="Button" parent="Card/Margin/VBox/TopRow"]
+custom_minimum_size = Vector2(156, 30)
+layout_mode = 2
+mouse_filter = 0
+script = ExtResource("2_skipbtn")
+label_text = "Skip All"
+compact_mode = true
+
+[node name="TilesRow" type="HBoxContainer" parent="Card/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="MoveTile" type="PanelContainer" parent="Card/Margin/VBox/TilesRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_tile")
+
+[node name="V" type="VBoxContainer" parent="Card/Margin/VBox/TilesRow/MoveTile"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Stage" type="Control" parent="Card/Margin/VBox/TilesRow/MoveTile/V"]
+custom_minimum_size = Vector2(84, 42)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Canvas" type="Control" parent="Card/Margin/VBox/TilesRow/MoveTile/V/Stage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CheckBadge" type="Control" parent="Card/Margin/VBox/TilesRow/MoveTile/V/Stage"]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -17.0
+offset_top = 1.0
+offset_right = -1.0
+offset_bottom = 17.0
+grow_horizontal = 0
+
+[node name="Cap" type="Label" parent="Card/Margin/VBox/TilesRow/MoveTile/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.95, 0.89, 1)
+theme_override_font_sizes/font_size = 11
+text = "Move"
+horizontal_alignment = 1
+
+[node name="FlyTile" type="PanelContainer" parent="Card/Margin/VBox/TilesRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_tile")
+
+[node name="V" type="VBoxContainer" parent="Card/Margin/VBox/TilesRow/FlyTile"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Stage" type="Control" parent="Card/Margin/VBox/TilesRow/FlyTile/V"]
+custom_minimum_size = Vector2(84, 42)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Canvas" type="Control" parent="Card/Margin/VBox/TilesRow/FlyTile/V/Stage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CheckBadge" type="Control" parent="Card/Margin/VBox/TilesRow/FlyTile/V/Stage"]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -17.0
+offset_top = 1.0
+offset_right = -1.0
+offset_bottom = 17.0
+grow_horizontal = 0
+
+[node name="Cap" type="Label" parent="Card/Margin/VBox/TilesRow/FlyTile/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.95, 0.89, 1)
+theme_override_font_sizes/font_size = 11
+text = "Fly"
+horizontal_alignment = 1
+
+[node name="DiveTile" type="PanelContainer" parent="Card/Margin/VBox/TilesRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_tile")
+
+[node name="V" type="VBoxContainer" parent="Card/Margin/VBox/TilesRow/DiveTile"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Stage" type="Control" parent="Card/Margin/VBox/TilesRow/DiveTile/V"]
+custom_minimum_size = Vector2(84, 42)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Canvas" type="Control" parent="Card/Margin/VBox/TilesRow/DiveTile/V/Stage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CheckBadge" type="Control" parent="Card/Margin/VBox/TilesRow/DiveTile/V/Stage"]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -17.0
+offset_top = 1.0
+offset_right = -1.0
+offset_bottom = 17.0
+grow_horizontal = 0
+
+[node name="Cap" type="Label" parent="Card/Margin/VBox/TilesRow/DiveTile/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.95, 0.89, 1)
+theme_override_font_sizes/font_size = 11
+text = "Dive"
+horizontal_alignment = 1
+
+[node name="HoverTile" type="PanelContainer" parent="Card/Margin/VBox/TilesRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_tile")
+
+[node name="V" type="VBoxContainer" parent="Card/Margin/VBox/TilesRow/HoverTile"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Stage" type="Control" parent="Card/Margin/VBox/TilesRow/HoverTile/V"]
+custom_minimum_size = Vector2(84, 42)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Canvas" type="Control" parent="Card/Margin/VBox/TilesRow/HoverTile/V/Stage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CheckBadge" type="Control" parent="Card/Margin/VBox/TilesRow/HoverTile/V/Stage"]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -17.0
+offset_top = 1.0
+offset_right = -1.0
+offset_bottom = 17.0
+grow_horizontal = 0
+
+[node name="Cap" type="Label" parent="Card/Margin/VBox/TilesRow/HoverTile/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.95, 0.89, 1)
+theme_override_font_sizes/font_size = 11
+text = "Hover"
+horizontal_alignment = 1
+
+[node name="DropTile" type="PanelContainer" parent="Card/Margin/VBox/TilesRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_tile")
+
+[node name="V" type="VBoxContainer" parent="Card/Margin/VBox/TilesRow/DropTile"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Stage" type="Control" parent="Card/Margin/VBox/TilesRow/DropTile/V"]
+custom_minimum_size = Vector2(84, 42)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Canvas" type="Control" parent="Card/Margin/VBox/TilesRow/DropTile/V/Stage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CheckBadge" type="Control" parent="Card/Margin/VBox/TilesRow/DropTile/V/Stage"]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -17.0
+offset_top = 1.0
+offset_right = -1.0
+offset_bottom = 17.0
+grow_horizontal = 0
+
+[node name="Cap" type="Label" parent="Card/Margin/VBox/TilesRow/DropTile/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.95, 0.89, 1)
+theme_override_font_sizes/font_size = 11
+text = "Drop"
+horizontal_alignment = 1
+
+[node name="SwoopTile" type="PanelContainer" parent="Card/Margin/VBox/TilesRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_tile")
+
+[node name="V" type="VBoxContainer" parent="Card/Margin/VBox/TilesRow/SwoopTile"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Stage" type="Control" parent="Card/Margin/VBox/TilesRow/SwoopTile/V"]
+custom_minimum_size = Vector2(84, 42)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Canvas" type="Control" parent="Card/Margin/VBox/TilesRow/SwoopTile/V/Stage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CheckBadge" type="Control" parent="Card/Margin/VBox/TilesRow/SwoopTile/V/Stage"]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -17.0
+offset_top = 1.0
+offset_right = -1.0
+offset_bottom = 17.0
+grow_horizontal = 0
+
+[node name="Cap" type="Label" parent="Card/Margin/VBox/TilesRow/SwoopTile/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.95, 0.89, 1)
+theme_override_font_sizes/font_size = 11
+text = "Swoop"
+horizontal_alignment = 1
+
+[node name="ChirpTile" type="PanelContainer" parent="Card/Margin/VBox/TilesRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_tile")
+
+[node name="V" type="VBoxContainer" parent="Card/Margin/VBox/TilesRow/ChirpTile"]
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Stage" type="Control" parent="Card/Margin/VBox/TilesRow/ChirpTile/V"]
+custom_minimum_size = Vector2(84, 42)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Canvas" type="Control" parent="Card/Margin/VBox/TilesRow/ChirpTile/V/Stage"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CheckBadge" type="Control" parent="Card/Margin/VBox/TilesRow/ChirpTile/V/Stage"]
+visible = false
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -17.0
+offset_top = 1.0
+offset_right = -1.0
+offset_bottom = 17.0
+grow_horizontal = 0
+
+[node name="Cap" type="Label" parent="Card/Margin/VBox/TilesRow/ChirpTile/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.95, 0.89, 1)
+theme_override_font_sizes/font_size = 11
+text = "Chirp"
+horizontal_alignment = 1

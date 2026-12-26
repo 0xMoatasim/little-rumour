@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="LevelData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/content/LevelData.gd" id="1_ld"]
+
+[resource]
+script = ExtResource("1_ld")
+id = "harbor_night"
+title = "Harbor Night Market"
+rumor_seed = "THE ADMIRAL'S PARROT RUNS THE DOCKS"
+playable_half_x = 75.0
+playable_half_z = 60.0
+total_citizens = 40
+target_panic_percent = 82
+rumor_bank_path = "res://assets/data/rumor_banks/town_square.json"
+par_time_sec = 240.0

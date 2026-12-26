@@ -1,0 +1,78 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/comic_bubble_3d.gd" id="1_bubble"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_comic"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.984, 0.969, 0.925, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 5
+border_color = Color(0.078, 0.106, 0.161, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[node name="ComicBubble3D" type="Node3D"]
+script = ExtResource("1_bubble")
+
+[node name="SubViewport" type="SubViewport" parent="."]
+transparent_bg = true
+handle_input_locally = false
+size = Vector2i(360, 220)
+render_target_update_mode = 1
+
+[node name="Root" type="Control" parent="SubViewport"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Pointer" type="Polygon2D" parent="SubViewport/Root"]
+position = Vector2(180, 152)
+color = Color(0.078, 0.106, 0.161, 1)
+polygon = PackedVector2Array(-14, -4, 14, -4, 0, 26)
+
+[node name="PointerFill" type="Polygon2D" parent="SubViewport/Root"]
+position = Vector2(180, 148)
+color = Color(0.984, 0.969, 0.925, 1)
+polygon = PackedVector2Array(-10, -4, 10, -4, 0, 19)
+
+[node name="BubblePanel" type="PanelContainer" parent="SubViewport/Root"]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 48.0
+offset_right = 320.0
+offset_bottom = 152.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_comic")
+
+[node name="Margin" type="MarginContainer" parent="SubViewport/Root/BubblePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 2
+
+[node name="TextLabel" type="Label" parent="SubViewport/Root/BubblePanel/Margin"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.078, 0.106, 0.161, 1)
+theme_override_font_sizes/font_size = 20
+text = "...HE SAID WHAT?!"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Sprite3D" type="Sprite3D" parent="."]
+pixel_size = 0.0066
+billboard = 1
+transparent = true
+shaded = false
+render_priority = 5

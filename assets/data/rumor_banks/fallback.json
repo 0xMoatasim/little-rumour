@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "world_id": "fallback",
+  "approved_only": true,
+  "entries": [
+    {
+      "id": "drop_reaction_01_1034625c35",
+      "text": "According to this damp pamphlet, the Mayor's top hat has an orbital permit.",
+      "speaker_archetype": "commuter",
+      "tone": "bureaucratic",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "commuter",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_02_684130954c",
+      "text": "This envelope is stamped 'EYES ONLY' in sourdough ink. Who authorized this?!",
+      "speaker_archetype": "baker",
+      "tone": "deadpan",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "baker",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_03_ae90824cdf",
+      "text": "Clause 4B says the Mayor blinks horizontally on alternate Tuesdays!",
+      "speaker_archetype": "florist",
+      "tone": "alarmed",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "florist",
+        "alarmed",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_04_7c8f5e5c27",
+      "text": "My croissant receipt does NOT mention an extraterrestrial annex!",
+      "speaker_archetype": "tourist",
+      "tone": "bureaucratic",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "tourist",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_05_b56e5158a9",
+      "text": "Why is this municipal memo notarized with a pigeon footprint?!",
+      "speaker_archetype": "journalist",
+      "tone": "deadpan",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "journalist",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_06_80bd8af6a9",
+      "text": "Section 9 states his umbrella doubles as a long-range saucer beacon!",
+      "speaker_archetype": "grandma",
+      "tone": "alarmed",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "grandma",
+        "alarmed",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_07_2e32a1bf3b",
+      "text": "Wait—this leaflet lists the Mayor's blood type as 'Sparkling Comet'!",
+      "speaker_archetype": "waiter",
+      "tone": "bureaucratic",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "waiter",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_08_90acefbb78",
+      "text": "Who filed Form 88-Z: 'Unexplained Hovering Behind the Town Hall'?!",
+      "speaker_archetype": "commuter",
+      "tone": "deadpan",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "commuter",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_09_563bc6a710",
+      "text": "This flyer says the Mayor's pocket watch runs on moon-cheese!",
+      "speaker_archetype": "baker",
+      "tone": "alarmed",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "baker",
+        "alarmed",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_10_c9c4ceb2c9",
+      "text": "I only asked for the weather forecast, not an intergalactic audit!",
+      "speaker_archetype": "florist",
+      "tone": "bureaucratic",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "florist",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    }
+  ]
+}

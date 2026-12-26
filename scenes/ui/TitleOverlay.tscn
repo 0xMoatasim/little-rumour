@@ -1,0 +1,273 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/title_overlay.gd" id="1_title"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_gold"]
+content_margin_left = 28.0
+content_margin_top = 12.0
+content_margin_right = 28.0
+content_margin_bottom = 12.0
+bg_color = Color(0.91, 0.72, 0.29, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 5
+border_color = Color(0.094, 0.141, 0.212, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+shadow_color = Color(0.05, 0.08, 0.14, 0.45)
+shadow_size = 10
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_link"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.094, 0.141, 0.212, 0.90)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 3
+border_color = Color(0.91, 0.72, 0.29, 0.75)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_secret_wax"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.76, 0.19, 0.23, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.96, 0.77, 0.26, 1)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+
+[node name="TitleOverlay" type="CanvasLayer"]
+layer = 7
+script = ExtResource("1_title")
+
+[node name="CustomIntroAnimationSlot" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopEmblem" type="VBoxContainer" parent="."]
+anchors_preset = 0
+offset_left = 36.0
+offset_top = 34.0
+offset_right = 680.0
+offset_bottom = 160.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="TitleRow" type="HBoxContainer" parent="TopEmblem"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="TopEmblem/TitleRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.94, 0.78, 1)
+theme_override_colors/font_shadow_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_colors/font_outline_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_constants/shadow_offset_x = 4
+theme_override_constants/shadow_offset_y = 6
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 58
+text = "LITTLE RUMOUR"
+
+[node name="CrownBadge" type="Label" parent="TopEmblem/TitleRow"]
+layout_mode = 2
+rotation = 0.226893
+theme_override_colors/font_color = Color(0.99, 0.85, 0.30, 1)
+theme_override_colors/font_outline_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 24
+text = "♛"
+
+[node name="Tagline" type="Label" parent="TopEmblem"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.953, 0.89, 1)
+theme_override_colors/font_outline_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 18
+text = "One pigeon. Zero manners."
+
+[node name="ActionDock" type="VBoxContainer" parent="."]
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 36.0
+offset_top = -124.0
+offset_right = 276.0
+offset_bottom = 136.0
+grow_vertical = 2
+theme_override_constants/separation = 14
+
+[node name="PlayBtn" type="Button" parent="ActionDock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_colors/font_hover_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_colors/font_focus_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_colors/font_pressed_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_font_sizes/font_size = 21
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_gold")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_gold")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_gold")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_gold")
+text = "Play"
+
+[node name="DestinationsBtn" type="Button" parent="ActionDock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.953, 0.89, 1)
+theme_override_colors/font_hover_color = Color(0.91, 0.72, 0.29, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_link")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_link")
+text = "Worlds"
+
+[node name="SettingsBtn" type="Button" parent="ActionDock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.953, 0.89, 1)
+theme_override_colors/font_hover_color = Color(0.91, 0.72, 0.29, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_link")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_link")
+text = "Settings"
+
+[node name="QuitBtn" type="Button" parent="ActionDock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.953, 0.89, 1)
+theme_override_colors/font_hover_color = Color(0.98, 0.56, 0.56, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_link")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_link")
+text = "Quit"
+
+[node name="BottomUtilityStrip" type="HBoxContainer" parent="."]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 36.0
+offset_top = -54.0
+offset_right = 680.0
+offset_bottom = -20.0
+grow_vertical = 0
+theme_override_constants/separation = 8
+
+[node name="PointsBtn" type="Button" parent="BottomUtilityStrip"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.953, 0.89, 1)
+theme_override_colors/font_hover_color = Color(0.91, 0.72, 0.29, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_link")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_link")
+text = "Ledger"
+
+[node name="MusicRow" type="HBoxContainer" parent="BottomUtilityStrip"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="PrevMusicBtn" type="Button" parent="BottomUtilityStrip/MusicRow"]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.72, 0.29, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_link")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_link")
+text = "◂"
+
+[node name="MusicBtn" type="Button" parent="BottomUtilityStrip/MusicRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.953, 0.89, 1)
+theme_override_colors/font_hover_color = Color(0.91, 0.72, 0.29, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_link")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_link")
+text = "Music: Café Mischief"
+
+[node name="NextMusicBtn" type="Button" parent="BottomUtilityStrip/MusicRow"]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.72, 0.29, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_link")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_link")
+text = "▸"
+
+[node name="SecretWaxBtn" type="Button" parent="."]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -74.0
+offset_top = -112.0
+offset_right = -24.0
+offset_bottom = -62.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.98, 0.953, 0.89, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_secret_wax")
+theme_override_styles/hover = SubResource("StyleBoxFlat_secret_wax")
+text = "?"
+
+[node name="SecretGagToast" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -430.0
+offset_top = -170.0
+offset_right = -24.0
+offset_bottom = -122.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_btn_link")
+
+[node name="Txt" type="Label" parent="SecretGagToast"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.77, 0.26, 1)
+theme_override_font_sizes/font_size = 13
+text = "NOTHING TO SEE HERE. DEFINITELY HUMAN."
+horizontal_alignment = 1
+
+[node name="DeviceBadge" type="PanelContainer" parent="."]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -218.0
+offset_top = -52.0
+offset_right = -24.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_btn_link")
+
+[node name="Lbl" type="Label" parent="DeviceBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.92, 0.98, 1)
+theme_override_font_sizes/font_size = 12
+text = "Keyboard + Mouse"
+horizontal_alignment = 1

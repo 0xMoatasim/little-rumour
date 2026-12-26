@@ -1,0 +1,162 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player_pigeon.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/hero_pigeon_hq.glb" id="2_hero_glb"]
+[ext_resource type="Shader" path="res://shaders/ground_shadow.gdshader" id="3_sh_shader"]
+[ext_resource type="Shader" path="res://shaders/drop_reticle.gdshader" id="4_ret_shader"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+radius = 0.23
+height = 0.56
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_letter_paper"]
+albedo_color = Color(0.97, 0.94, 0.88, 1)
+roughness = 0.88
+metallic_specular = 0.12
+
+[sub_resource type="BoxMesh" id="BoxMesh_beak_letter"]
+material = SubResource("StandardMaterial3D_letter_paper")
+size = Vector3(0.24, 0.026, 0.165)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wax_seal"]
+albedo_color = Color(0.84, 0.14, 0.2, 1)
+roughness = 0.48
+metallic_specular = 0.25
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_beak_seal"]
+material = SubResource("StandardMaterial3D_wax_seal")
+top_radius = 0.036
+bottom_radius = 0.04
+height = 0.018
+radial_segments = 12
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_trail"]
+emission_shape = 1
+emission_sphere_radius = 0.18
+direction = Vector3(0, 0.3, 1)
+spread = 42.0
+initial_velocity_min = 1.2
+initial_velocity_max = 2.8
+gravity = Vector3(0, -1.6, 0)
+damping_min = 1.2
+damping_max = 2.4
+angular_velocity_min = -180.0
+angular_velocity_max = 180.0
+scale_min = 0.75
+scale_max = 1.25
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_burst"]
+emission_shape = 1
+emission_sphere_radius = 0.22
+direction = Vector3(0, 1, 0)
+spread = 75.0
+initial_velocity_min = 2.2
+initial_velocity_max = 4.4
+gravity = Vector3(0, -2.4, 0)
+damping_min = 1.8
+damping_max = 3.2
+angular_velocity_min = -240.0
+angular_velocity_max = 240.0
+scale_min = 0.85
+scale_max = 1.4
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_feather"]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(0.99, 0.99, 1, 0.95)
+
+[sub_resource type="QuadMesh" id="QuadMesh_feather"]
+material = SubResource("StandardMaterial3D_feather")
+size = Vector2(0.16, 0.07)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_shadow"]
+render_priority = 2
+shader = ExtResource("3_sh_shader")
+shader_parameter/shadow_color = Color(0.114, 0.145, 0.2, 1)
+shader_parameter/shadow_opacity = 0.55
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_shadow"]
+material = SubResource("ShaderMaterial_shadow")
+size = Vector2(1, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_reticle"]
+render_priority = 3
+shader = ExtResource("4_ret_shader")
+shader_parameter/ring_color = Color(0.98, 0.8, 0.22, 1)
+shader_parameter/inner_radius = 0.36
+shader_parameter/outer_radius = 0.47
+shader_parameter/ring_alpha = 0.92
+shader_parameter/pulse_speed = 4.5
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_reticle"]
+material = SubResource("ShaderMaterial_reticle")
+size = Vector2(1, 1)
+
+[node name="PlayerPigeon" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_script")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="VisualRoot" type="Node3D" parent="."]
+
+[node name="HeroModel" parent="VisualRoot" instance=ExtResource("2_hero_glb")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="BeakLetter" type="MeshInstance3D" parent="VisualRoot"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 0.965926, -0.258819, 0, 0.258819, 0.965926, 0, 0.52, -0.45)
+mesh = SubResource("BoxMesh_beak_letter")
+
+[node name="WaxSeal" type="MeshInstance3D" parent="VisualRoot/BeakLetter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.014, -0.015)
+mesh = SubResource("CylinderMesh_beak_seal")
+
+[node name="FeatherTrailParticles" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.12)
+emitting = false
+amount = 22
+lifetime = 0.75
+process_material = SubResource("ParticleProcessMaterial_trail")
+draw_pass_1 = SubResource("QuadMesh_feather")
+
+[node name="TakeoffBurstParticles" type="GPUParticles3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+emitting = false
+amount = 14
+lifetime = 0.65
+one_shot = true
+explosiveness = 0.92
+process_material = SubResource("ParticleProcessMaterial_burst")
+draw_pass_1 = SubResource("QuadMesh_feather")
+
+[node name="GroundRay" type="RayCast3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+target_position = Vector3(0, -40, 0)
+collision_mask = 1
+
+[node name="ShadowAndReticlePivot" type="Node3D" parent="."]
+
+[node name="ProjectedShadow" type="MeshInstance3D" parent="ShadowAndReticlePivot"]
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_shadow")
+
+[node name="DropReticle" type="MeshInstance3D" parent="ShadowAndReticlePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_reticle")
+
+[node name="ClickCue" type="Label3D" parent="ShadowAndReticlePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0.42, 0)
+visible = false
+billboard = 1
+text = "[CLICK] ✉"
+font_size = 44
+outline_size = 12
+modulate = Color(0.34, 0.96, 0.6, 1)
+outline_modulate = Color(0.094, 0.141, 0.212, 1)

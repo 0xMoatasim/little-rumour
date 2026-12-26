@@ -1,0 +1,37 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/swiss_alpine_level.gd" id="1_alpine"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_alpine"]
+sky_top_color = Color(0.18, 0.44, 0.74, 1)
+sky_horizon_color = Color(0.74, 0.84, 0.94, 1)
+ground_bottom_color = Color(0.32, 0.40, 0.48, 1)
+ground_horizon_color = Color(0.66, 0.76, 0.86, 1)
+
+[sub_resource type="Sky" id="Sky_alpine"]
+sky_material = SubResource("ProceduralSkyMaterial_alpine")
+
+[sub_resource type="Environment" id="Environment_alpine"]
+background_mode = 2
+sky = SubResource("Sky_alpine")
+ambient_light_source = 2
+ambient_light_color = Color(0.490, 0.643, 0.808, 1)
+ambient_light_energy = 0.34
+tonemap_mode = 2
+tonemap_exposure = 0.90
+glow_enabled = false
+
+[node name="SwissAlpineVillage" type="Node3D"]
+script = ExtResource("1_alpine")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_alpine")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.766044, -0.321394, 0.55667, 0, 0.866025, 0.5, -0.642788, -0.383022, 0.663414, 28, 42, 24)
+light_color = Color(1, 0.957, 0.878, 1)
+light_energy = 0.82
+shadow_enabled = true
+shadow_opacity = 0.42
+shadow_blur = 1.6
+directional_shadow_max_distance = 140.0

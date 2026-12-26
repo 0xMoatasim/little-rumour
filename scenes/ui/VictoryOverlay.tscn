@@ -1,0 +1,672 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/victory_overlay.gd" id="1_victory"]
+[ext_resource type="Texture2D" path="res://assets/icons/icon_crown.svg" id="2_crown"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_newspaper"]
+bg_color = Color(0.98, 0.953, 0.89, 0.98)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 7
+border_color = Color(0.094, 0.141, 0.212, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0.04, 0.07, 0.12, 0.45)
+shadow_size = 20
+shadow_offset = Vector2(0, 6)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_masthead"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.094, 0.141, 0.212, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_style_badge"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.96, 0.77, 0.26, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.76, 0.56, 0.14, 0.75)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_new_best"]
+content_margin_left = 10.0
+content_margin_top = 3.0
+content_margin_right = 10.0
+content_margin_bottom = 3.0
+bg_color = Color(0.78, 0.17, 0.18, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.96, 0.82, 0.36, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_teaser"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.91, 0.875, 0.8, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.45, 0.48, 0.54, 0.55)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_coming_soon"]
+content_margin_left = 7.0
+content_margin_top = 2.0
+content_margin_right = 7.0
+content_margin_bottom = 2.0
+bg_color = Color(0.28, 0.34, 0.44, 0.85)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_gold"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.96, 0.77, 0.26, 1)
+border_width_bottom = 3
+border_color = Color(0.72, 0.51, 0.12, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_navy"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+bg_color = Color(0.145, 0.212, 0.314, 1)
+border_width_bottom = 3
+border_color = Color(0.06, 0.09, 0.14, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_ghost"]
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+bg_color = Color(0.2, 0.29, 0.42, 0.92)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_photo_frame"]
+content_margin_left = 6.0
+content_margin_top = 6.0
+content_margin_right = 6.0
+content_margin_bottom = 6.0
+bg_color = Color(0.94, 0.91, 0.84, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.094, 0.141, 0.212, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rule"]
+bg_color = Color(0.094, 0.141, 0.212, 0.24)
+
+[node name="VictoryOverlay" type="CanvasLayer"]
+layer = 6
+script = ExtResource("1_victory")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.05, 0.08, 0.14, 0.0)
+
+[node name="LayoutRoot" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="NewspaperCard" type="PanelContainer" parent="LayoutRoot"]
+custom_minimum_size = Vector2(780, 0)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -410.0
+offset_top = -274.0
+offset_right = 410.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_newspaper")
+
+[node name="Margin" type="MarginContainer" parent="LayoutRoot/NewspaperCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="LayoutRoot/NewspaperCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Masthead" type="PanelContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_masthead")
+
+[node name="MastHBox" type="HBoxContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox/Masthead"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MastLabel" type="Label" parent="LayoutRoot/NewspaperCard/Margin/VBox/Masthead/MastHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.77, 0.26, 1)
+theme_override_font_sizes/font_size = 13
+text = "THE DAILY CRUMB  •  CITY EDITION  •  BREAKING NEWS"
+
+[node name="ExpandBtn" type="Button" parent="LayoutRoot/NewspaperCard/Margin/VBox/Masthead/MastHBox"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.98, 0.953, 0.89, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_ghost")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_ghost")
+text = "Expand Newspaper"
+
+[node name="HideBtn" type="Button" parent="LayoutRoot/NewspaperCard/Margin/VBox/Masthead/MastHBox"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.98, 0.953, 0.89, 1)
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_ghost")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_ghost")
+text = "Hide Card"
+
+[node name="HeadlineRow" type="HBoxContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Headline" type="Label" parent="LayoutRoot/NewspaperCard/Margin/VBox/HeadlineRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_font_sizes/font_size = 26
+text = "MAYOR EXPOSED AS ALIEN!"
+horizontal_alignment = 1
+
+[node name="NewBestStamp" type="PanelContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox/HeadlineRow"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+rotation = -0.10472
+theme_override_styles/panel = SubResource("StyleBoxFlat_new_best")
+
+[node name="Txt" type="Label" parent="LayoutRoot/NewspaperCard/Margin/VBox/HeadlineRow/NewBestStamp"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.95, 0.82, 1)
+theme_override_font_sizes/font_size = 12
+text = "NEW BEST!"
+
+[node name="Subhead" type="Label" parent="LayoutRoot/NewspaperCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.28, 0.34, 0.44, 1)
+theme_override_font_sizes/font_size = 13
+text = "\"He jumped right in to avoid answering one question.\""
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="CompactStatusRow" type="HBoxContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="TitleBadge" type="PanelContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox/CompactStatusRow"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_style_badge")
+
+[node name="TitleText" type="Label" parent="LayoutRoot/NewspaperCard/Margin/VBox/CompactStatusRow/TitleBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_font_sizes/font_size = 12
+text = "SNIPER COURIER"
+
+[node name="StyleBadge" type="PanelContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox/CompactStatusRow"]
+visible = false
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_style_badge")
+
+[node name="Txt" type="Label" parent="LayoutRoot/NewspaperCard/Margin/VBox/CompactStatusRow/StyleBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_font_sizes/font_size = 12
+text = "+BONK STYLE!"
+
+[node name="StarsRow" type="HBoxContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox/CompactStatusRow"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="Star0" type="TextureRect" parent="LayoutRoot/NewspaperCard/Margin/VBox/CompactStatusRow/StarsRow"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("2_crown")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Star1" type="TextureRect" parent="LayoutRoot/NewspaperCard/Margin/VBox/CompactStatusRow/StarsRow"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("2_crown")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Star2" type="TextureRect" parent="LayoutRoot/NewspaperCard/Margin/VBox/CompactStatusRow/StarsRow"]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("2_crown")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="StoryRow" type="HBoxContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="PhotoFrame" type="PanelContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox/StoryRow"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_photo_frame")
+
+[node name="PhotoVBox" type="VBoxContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox/StoryRow/PhotoFrame"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SnapshotRect" type="TextureRect" parent="LayoutRoot/NewspaperCard/Margin/VBox/StoryRow/PhotoFrame/PhotoVBox"]
+custom_minimum_size = Vector2(260, 146)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="FallbackSeal" type="PanelContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox/StoryRow/PhotoFrame/PhotoVBox"]
+visible = false
+custom_minimum_size = Vector2(260, 146)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_teaser")
+
+[node name="SealVBox" type="VBoxContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox/StoryRow/PhotoFrame/PhotoVBox/FallbackSeal"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="CrownIcon" type="TextureRect" parent="LayoutRoot/NewspaperCard/Margin/VBox/StoryRow/PhotoFrame/PhotoVBox/FallbackSeal/SealVBox"]
+custom_minimum_size = Vector2(44, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("2_crown")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="SealLbl" type="Label" parent="LayoutRoot/NewspaperCard/Margin/VBox/StoryRow/PhotoFrame/PhotoVBox/FallbackSeal/SealVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.145, 0.212, 0.314, 1)
+theme_override_font_sizes/font_size = 12
+text = "PIGEON PRESS ARCHIVE
+EXHIBIT A: FILED"
+horizontal_alignment = 1
+
+[node name="PhotoCaption" type="Label" parent="LayoutRoot/NewspaperCard/Margin/VBox/StoryRow/PhotoFrame/PhotoVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.145, 0.212, 0.314, 1)
+theme_override_font_sizes/font_size = 11
+text = "ACTUAL PHOTO: Pond dignity at historic low."
+horizontal_alignment = 1
+
+[node name="RightCol" type="VBoxContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox/StoryRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_constants/separation = 6
+
+[node name="WitnessHeader" type="Label" parent="LayoutRoot/NewspaperCard/Margin/VBox/StoryRow/RightCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_font_sizes/font_size = 11
+text = "EYEWITNESS QUOTES:"
+
+[node name="WitnessQuote1" type="Label" parent="LayoutRoot/NewspaperCard/Margin/VBox/StoryRow/RightCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.28, 0.38, 1)
+theme_override_font_sizes/font_size = 12
+text = "\"My cat hissed at Town Hall three days ago!\" — Mrs. Gable"
+autowrap_mode = 3
+
+[node name="WitnessQuote2" type="Label" parent="LayoutRoot/NewspaperCard/Margin/VBox/StoryRow/RightCol"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.28, 0.38, 1)
+theme_override_font_sizes/font_size = 12
+text = "\"Best Tuesday scandal we've had all year!\" — Bystander"
+autowrap_mode = 3
+
+[node name="Divider1" type="Panel" parent="LayoutRoot/NewspaperCard/Margin/VBox"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_rule")
+
+[node name="StatsLabel" type="Label" parent="LayoutRoot/NewspaperCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.145, 0.212, 0.314, 1)
+theme_override_font_sizes/font_size = 14
+text = "Drops: +0   |   Chains: +0   |   Set-Pieces: +0   |   Finale: +0   |   TOTAL: 0"
+horizontal_alignment = 1
+
+[node name="MetricsLabel" type="Label" parent="LayoutRoot/NewspaperCard/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.28, 0.34, 0.44, 1)
+theme_override_font_sizes/font_size = 12
+text = "Peak Panic: 100%   |   Perfect Drops: 0   |   Max Chain: 1   |   Set-Pieces: 3 / 3   |   Time: 1:24"
+horizontal_alignment = 1
+
+[node name="NextStarCue" type="Label" parent="LayoutRoot/NewspaperCard/Margin/VBox"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.32, 0.08, 1)
+theme_override_font_sizes/font_size = 12
+text = "3-Crown Goal: Reach 2,400+ pts + stunts & car bonk — nearly scandalous enough."
+horizontal_alignment = 1
+
+[node name="TeaserSection" type="VBoxContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Divider2" type="Panel" parent="LayoutRoot/NewspaperCard/Margin/VBox/TeaserSection"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_rule")
+
+[node name="TeaserHeader" type="Label" parent="LayoutRoot/NewspaperCard/Margin/VBox/TeaserSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.28, 0.34, 0.44, 1)
+theme_override_font_sizes/font_size = 12
+text = "UPCOMING EDITIONS"
+horizontal_alignment = 1
+
+[node name="TeasersRow" type="HBoxContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox/TeaserSection"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="Level2Card" type="PanelContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox/TeaserSection/TeasersRow"]
+modulate = Color(0.92, 0.9, 0.86, 0.86)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_teaser")
+
+[node name="V" type="VBoxContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox/TeaserSection/TeasersRow/Level2Card"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Top" type="HBoxContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox/TeaserSection/TeasersRow/Level2Card/V"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Kicker" type="Label" parent="LayoutRoot/NewspaperCard/Margin/VBox/TeaserSection/TeasersRow/Level2Card/V/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.22, 0.28, 0.38, 1)
+theme_override_font_sizes/font_size = 11
+text = "2. SKYLINE AIRPORT"
+
+[node name="Stamp" type="PanelContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox/TeaserSection/TeasersRow/Level2Card/V/Top"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_coming_soon")
+
+[node name="L" type="Label" parent="LayoutRoot/NewspaperCard/Margin/VBox/TeaserSection/TeasersRow/Level2Card/V/Top/Stamp"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.95, 0.89, 1)
+theme_override_font_sizes/font_size = 10
+text = "COMING SOON"
+
+[node name="Head" type="Label" parent="LayoutRoot/NewspaperCard/Margin/VBox/TeaserSection/TeasersRow/Level2Card/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.145, 0.212, 0.314, 1)
+theme_override_font_sizes/font_size = 12
+text = "Terminals, Luggage Carousels & Tarmac Guards"
+autowrap_mode = 3
+
+[node name="Level3Card" type="PanelContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox/TeaserSection/TeasersRow"]
+modulate = Color(0.92, 0.9, 0.86, 0.86)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_teaser")
+
+[node name="V" type="VBoxContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox/TeaserSection/TeasersRow/Level3Card"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="Top" type="HBoxContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox/TeaserSection/TeasersRow/Level3Card/V"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Kicker" type="Label" parent="LayoutRoot/NewspaperCard/Margin/VBox/TeaserSection/TeasersRow/Level3Card/V/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.22, 0.28, 0.38, 1)
+theme_override_font_sizes/font_size = 11
+text = "3. SWISS ALPINE VILLAGE"
+
+[node name="Stamp" type="PanelContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox/TeaserSection/TeasersRow/Level3Card/V/Top"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_coming_soon")
+
+[node name="L" type="Label" parent="LayoutRoot/NewspaperCard/Margin/VBox/TeaserSection/TeasersRow/Level3Card/V/Top/Stamp"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.95, 0.89, 1)
+theme_override_font_sizes/font_size = 10
+text = "COMING SOON"
+
+[node name="Head" type="Label" parent="LayoutRoot/NewspaperCard/Margin/VBox/TeaserSection/TeasersRow/Level3Card/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.145, 0.212, 0.314, 1)
+theme_override_font_sizes/font_size = 12
+text = "Terraced Chalets, Cable-Car Gondolas & Echo Horns"
+autowrap_mode = 3
+
+[node name="ButtonsRow" type="HBoxContainer" parent="LayoutRoot/NewspaperCard/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="NextLevelBtn" type="Button" parent="LayoutRoot/NewspaperCard/Margin/VBox/ButtonsRow"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_colors/font_hover_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_colors/font_focus_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_colors/font_pressed_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_gold")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_gold")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_gold")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_gold")
+text = "Next Level"
+
+[node name="KeepFlyingBtn" type="Button" parent="LayoutRoot/NewspaperCard/Margin/VBox/ButtonsRow"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.98, 0.99, 1, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_navy")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_navy")
+text = "Keep Flying"
+
+[node name="ReplayBtn" type="Button" parent="LayoutRoot/NewspaperCard/Margin/VBox/ButtonsRow"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.98, 0.99, 1, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_navy")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_navy")
+text = "Play Again (New Twist!)"
+
+[node name="MenuBtn" type="Button" parent="LayoutRoot/NewspaperCard/Margin/VBox/ButtonsRow"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.98, 0.99, 1, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_navy")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_navy")
+text = "Main Menu"
+
+[node name="ShowCardBtn" type="Button" parent="LayoutRoot"]
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -168.0
+offset_top = -54.0
+offset_right = -20.0
+offset_bottom = -16.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_colors/font_hover_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_colors/font_focus_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_colors/font_pressed_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_gold")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_gold")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_gold")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_gold")
+text = "Show Summary"
+
+[node name="NextLevelPreview" type="PanelContainer" parent="LayoutRoot"]
+visible = false
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -260.0
+offset_top = -120.0
+offset_right = 260.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_newspaper")
+
+[node name="Margin" type="MarginContainer" parent="LayoutRoot/NextLevelPreview"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 18
+
+[node name="V" type="VBoxContainer" parent="LayoutRoot/NextLevelPreview/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Top" type="HBoxContainer" parent="LayoutRoot/NextLevelPreview/Margin/V"]
+layout_mode = 2
+
+[node name="Tag" type="Label" parent="LayoutRoot/NextLevelPreview/Margin/V/Top"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_font_sizes/font_size = 18
+text = "LEVEL 2: SKYLINE AIRPORT"
+
+[node name="Badge" type="PanelContainer" parent="LayoutRoot/NextLevelPreview/Margin/V/Top"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_coming_soon")
+
+[node name="Lbl" type="Label" parent="LayoutRoot/NextLevelPreview/Margin/V/Top/Badge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.95, 0.89, 1)
+theme_override_font_sizes/font_size = 11
+text = "COMING SOON"
+
+[node name="Body" type="Label" parent="LayoutRoot/NextLevelPreview/Margin/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.22, 0.28, 0.38, 1)
+theme_override_font_sizes/font_size = 14
+text = "Terminals, Luggage Carousels, Runway Gusts & Tarmac Guards. Next stop for high-altitude municipal gossip."
+autowrap_mode = 3
+
+[node name="Row" type="HBoxContainer" parent="LayoutRoot/NextLevelPreview/Margin/V"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="DestinationsBtn" type="Button" parent="LayoutRoot/NextLevelPreview/Margin/V/Row"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_gold")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_gold")
+text = "Destinations"
+
+[node name="BackBtn" type="Button" parent="LayoutRoot/NextLevelPreview/Margin/V/Row"]
+layout_mode = 2
+focus_mode = 0
+theme_override_colors/font_color = Color(0.98, 0.99, 1, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_navy")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_navy")
+text = "Back"

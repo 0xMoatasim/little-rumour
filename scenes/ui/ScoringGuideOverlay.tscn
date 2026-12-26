@@ -1,0 +1,349 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/scoring_guide_overlay.gd" id="1_ledger"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ControlsMiniDemo.tscn" id="2_demo"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.094, 0.141, 0.212, 0.98)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 7
+border_color = Color(0.91, 0.72, 0.29, 0.95)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.03, 0.05, 0.09, 0.65)
+shadow_size = 22
+shadow_offset = Vector2(0, 8)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rule_card"]
+content_margin_left = 14.0
+content_margin_top = 12.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.98, 0.953, 0.89, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.91, 0.72, 0.29, 0.9)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_gold"]
+content_margin_left = 22.0
+content_margin_top = 9.0
+content_margin_right = 22.0
+content_margin_bottom = 9.0
+bg_color = Color(0.91, 0.72, 0.29, 1)
+border_width_bottom = 3
+border_color = Color(0.68, 0.49, 0.12, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_timeline"]
+content_margin_left = 14.0
+content_margin_top = 9.0
+content_margin_right = 14.0
+content_margin_bottom = 9.0
+bg_color = Color(0.145, 0.212, 0.314, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.91, 0.72, 0.29, 0.65)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="ScoringGuideOverlay" type="CanvasLayer"]
+layer = 11
+script = ExtResource("1_ledger")
+
+[node name="Dim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.07, 0.12, 0.68)
+
+[node name="Center" type="CenterContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="LedgerCard" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(880, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="Margin" type="MarginContainer" parent="Center/LedgerCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 18
+
+[node name="VBox" type="VBoxContainer" parent="Center/LedgerCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderBox" type="VBoxContainer" parent="Center/LedgerCard/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Center/LedgerCard/Margin/VBox/HeaderBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.72, 0.29, 1)
+theme_override_font_sizes/font_size = 26
+text = "THE PIGEON LEDGER"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="Center/LedgerCard/Margin/VBox/HeaderBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.87, 0.94, 1)
+theme_override_font_sizes/font_size = 14
+text = "Classified field accounting for municipal misinformation."
+horizontal_alignment = 1
+
+[node name="TabsRow" type="HBoxContainer" parent="Center/LedgerCard/Margin/VBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="TabControls" type="Button" parent="Center/LedgerCard/Margin/VBox/TabsRow"]
+visible = false
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Controls"
+
+[node name="TabUniversal" type="Button" parent="Center/LedgerCard/Margin/VBox/TabsRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Universal Rules"
+
+[node name="TabDestinations" type="Button" parent="Center/LedgerCard/Margin/VBox/TabsRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Destination Bonuses"
+
+[node name="TabCareer" type="Button" parent="Center/LedgerCard/Margin/VBox/TabsRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "All Worlds (Combined)"
+
+[node name="TabStars" type="Button" parent="Center/LedgerCard/Margin/VBox/TabsRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "Stars & Finale"
+
+[node name="ContentBox" type="Control" parent="Center/LedgerCard/Margin/VBox"]
+custom_minimum_size = Vector2(832, 410)
+layout_mode = 2
+
+[node name="PageControls" type="VBoxContainer" parent="Center/LedgerCard/Margin/VBox/ContentBox"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+
+[node name="DemoCenter" type="CenterContainer" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageControls"]
+layout_mode = 2
+
+[node name="ControlsMiniDemo" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageControls/DemoCenter" instance=ExtResource("2_demo")]
+layout_mode = 2
+
+[node name="ControlsNote" type="Label" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageControls"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.89, 0.96, 1)
+theme_override_font_sizes/font_size = 14
+text = "Hold [Alt] anytime during flight to release the cursor. Press [C] for a cheeky distract chirp."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ReplayRow" type="CenterContainer" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageControls"]
+layout_mode = 2
+
+[node name="ReplayBasicsBtn" type="Button" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageControls/ReplayRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_gold")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_gold")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_gold")
+text = "Replay All Basics"
+
+[node name="PageUniversal" type="ScrollContainer" parent="Center/LedgerCard/Margin/VBox/ContentBox"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Grid" type="GridContainer" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageUniversal"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="PageDestinations" type="ScrollContainer" parent="Center/LedgerCard/Margin/VBox/ContentBox"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="List" type="VBoxContainer" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageDestinations"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="PageCareer" type="VBoxContainer" parent="Center/LedgerCard/Margin/VBox/ContentBox"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 12
+
+[node name="RankBanner" type="PanelContainer" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageCareer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_timeline")
+
+[node name="RankLabel" type="Label" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageCareer/RankBanner"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.77, 0.26, 1)
+theme_override_font_sizes/font_size = 18
+text = "Career Rank: Probationary Bird"
+horizontal_alignment = 1
+
+[node name="StatsGrid" type="GridContainer" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageCareer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
+columns = 2
+
+[node name="PageStars" type="VBoxContainer" parent="Center/LedgerCard/Margin/VBox/ContentBox"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+
+[node name="StarsGrid" type="HBoxContainer" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageStars"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Star1" type="PanelContainer" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageStars/StarsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_rule_card")
+
+[node name="V" type="VBoxContainer" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageStars/StarsGrid/Star1"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Head" type="Label" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageStars/StarsGrid/Star1/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_font_sizes/font_size = 17
+text = "1 Crown Star"
+
+[node name="Body" type="Label" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageStars/StarsGrid/Star1/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.24, 0.30, 0.38, 1)
+theme_override_font_sizes/font_size = 14
+text = "Expose the local target and finish the job. Respectable debut."
+autowrap_mode = 2
+
+[node name="Star2" type="PanelContainer" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageStars/StarsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_rule_card")
+
+[node name="V" type="VBoxContainer" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageStars/StarsGrid/Star2"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Head" type="Label" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageStars/StarsGrid/Star2/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_font_sizes/font_size = 17
+text = "2 Crown Stars"
+
+[node name="Body" type="Label" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageStars/StarsGrid/Star2/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.24, 0.30, 0.38, 1)
+theme_override_font_sizes/font_size = 14
+text = "Clear 2,500 pts OR trigger 2 town stunts."
+autowrap_mode = 2
+
+[node name="Star3" type="PanelContainer" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageStars/StarsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_rule_card")
+
+[node name="V" type="VBoxContainer" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageStars/StarsGrid/Star3"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Head" type="Label" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageStars/StarsGrid/Star3/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_font_sizes/font_size = 17
+text = "3 Crown Stars"
+
+[node name="Body" type="Label" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageStars/StarsGrid/Star3/V"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.24, 0.30, 0.38, 1)
+theme_override_font_sizes/font_size = 14
+text = "Clear 4,500 pts, 2+ stunts, and intercept the finale escape."
+autowrap_mode = 2
+
+[node name="FinaleStrip" type="PanelContainer" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageStars"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_timeline")
+
+[node name="Label" type="Label" parent="Center/LedgerCard/Margin/VBox/ContentBox/PageStars/FinaleStrip"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.953, 0.89, 1)
+theme_override_font_sizes/font_size = 15
+text = "Finale Sequence:  Spread  ->  Escalate  ->  Chase  ->  Headline"
+horizontal_alignment = 1
+
+[node name="FooterRow" type="HBoxContainer" parent="Center/LedgerCard/Margin/VBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="GotItBtn" type="Button" parent="Center/LedgerCard/Margin/VBox/FooterRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.094, 0.141, 0.212, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_gold")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_gold")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_gold")
+text = "Understood"

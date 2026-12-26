@@ -1,0 +1,1807 @@
+{
+  "schema_version": 1,
+  "world_id": "town_square",
+  "approved_only": true,
+  "entries": [
+    {
+      "id": "drop_reaction_01_1034625c35",
+      "text": "According to this damp pamphlet, the Mayor's top hat has an orbital permit.",
+      "speaker_archetype": "commuter",
+      "tone": "bureaucratic",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "commuter",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_02_684130954c",
+      "text": "This envelope is stamped 'EYES ONLY' in sourdough ink. Who authorized this?!",
+      "speaker_archetype": "baker",
+      "tone": "deadpan",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "baker",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_03_ae90824cdf",
+      "text": "Clause 4B says the Mayor blinks horizontally on alternate Tuesdays!",
+      "speaker_archetype": "florist",
+      "tone": "alarmed",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "florist",
+        "alarmed",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_04_7c8f5e5c27",
+      "text": "My croissant receipt does NOT mention an extraterrestrial annex!",
+      "speaker_archetype": "tourist",
+      "tone": "bureaucratic",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "tourist",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_05_b56e5158a9",
+      "text": "Why is this municipal memo notarized with a pigeon footprint?!",
+      "speaker_archetype": "journalist",
+      "tone": "deadpan",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "journalist",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_06_80bd8af6a9",
+      "text": "Section 9 states his umbrella doubles as a long-range saucer beacon!",
+      "speaker_archetype": "grandma",
+      "tone": "alarmed",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "grandma",
+        "alarmed",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_07_2e32a1bf3b",
+      "text": "Wait—this leaflet lists the Mayor's blood type as 'Sparkling Comet'!",
+      "speaker_archetype": "waiter",
+      "tone": "bureaucratic",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "waiter",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_08_90acefbb78",
+      "text": "Who filed Form 88-Z: 'Unexplained Hovering Behind the Town Hall'?!",
+      "speaker_archetype": "commuter",
+      "tone": "deadpan",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "commuter",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_09_563bc6a710",
+      "text": "This flyer says the Mayor's pocket watch runs on moon-cheese!",
+      "speaker_archetype": "baker",
+      "tone": "alarmed",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "baker",
+        "alarmed",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_10_c9c4ceb2c9",
+      "text": "I only asked for the weather forecast, not an intergalactic audit!",
+      "speaker_archetype": "florist",
+      "tone": "bureaucratic",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "florist",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_11_ac8f093f7e",
+      "text": "Exhibit A clearly shows the Mayor saluting a streetlamp at dawn!",
+      "speaker_archetype": "tourist",
+      "tone": "deadpan",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "tourist",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_12_fc244f08a0",
+      "text": "Why does this briefing warn citizens against 'suspiciously polite antennae'?!",
+      "speaker_archetype": "journalist",
+      "tone": "alarmed",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "journalist",
+        "alarmed",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_13_5b885df5ca",
+      "text": "Page two claims the Mayor's briefcase hums in F-sharp!",
+      "speaker_archetype": "grandma",
+      "tone": "bureaucratic",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "grandma",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_14_91cbce29ac",
+      "text": "Is 'Certified Human Official' supposed to be spelled with three asterisks?!",
+      "speaker_archetype": "waiter",
+      "tone": "deadpan",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "waiter",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_15_be678b752d",
+      "text": "This dossier says the Mayor refuses to sit in chairs with fewer than six legs!",
+      "speaker_archetype": "commuter",
+      "tone": "alarmed",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "commuter",
+        "alarmed",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_16_b0aa91b2dc",
+      "text": "Someone stamped 'CONFIDENTIAL: DO NOT FEED' across the Mayor's portrait!",
+      "speaker_archetype": "baker",
+      "tone": "bureaucratic",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "baker",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_17_b1a1175bbd",
+      "text": "My morning paper didn't mention a UFO parking permit in Zone B!",
+      "speaker_archetype": "florist",
+      "tone": "deadpan",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "florist",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_18_0fd48fe9bd",
+      "text": "Why is there a diagram of the Mayor's hat labeled 'DOCKING BAY'?!",
+      "speaker_archetype": "tourist",
+      "tone": "alarmed",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "tourist",
+        "alarmed",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_19_f0edf6a018",
+      "text": "Regulation 12-C forbids citizens from asking why his shadow glows green!",
+      "speaker_archetype": "journalist",
+      "tone": "bureaucratic",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "journalist",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "drop_reaction_20_08ff678666",
+      "text": "This leaflet is signed 'Special Agent Coo.' Should I be concerned?!",
+      "speaker_archetype": "grandma",
+      "tone": "deadpan",
+      "target": "drop_reaction",
+      "hop_min": 0,
+      "hop_max": 1,
+      "spoiler_level": 0,
+      "weight": 1,
+      "tags": [
+        "drop_reaction",
+        "grandma",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "huddle_whisper_01_a4c147c408",
+      "text": "Keep your voice down—the baker's cousin saw him filing taxes in binary.",
+      "speaker_archetype": "commuter",
+      "tone": "conspiratorial",
+      "target": "huddle_whisper",
+      "hop_min": 1,
+      "hop_max": 4,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "huddle_whisper",
+        "commuter",
+        "conspiratorial",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "huddle_whisper_02_51e479e746",
+      "text": "Form 12-P states his umbrella is actually a folding telemetry dish.",
+      "speaker_archetype": "baker",
+      "tone": "bureaucratic",
+      "target": "huddle_whisper",
+      "hop_min": 1,
+      "hop_max": 4,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "huddle_whisper",
+        "baker",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "huddle_whisper_03_8d51bf026e",
+      "text": "Have you noticed he never orders decaf? Only 'high-octane unleaded'!",
+      "speaker_archetype": "florist",
+      "tone": "deadpan",
+      "target": "huddle_whisper",
+      "hop_min": 1,
+      "hop_max": 4,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "huddle_whisper",
+        "florist",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "huddle_whisper_04_ea7bb6a3b6",
+      "text": "A very authoritative pigeon just dropped a notarized memo on my shoulder.",
+      "speaker_archetype": "tourist",
+      "tone": "conspiratorial",
+      "target": "huddle_whisper",
+      "hop_min": 1,
+      "hop_max": 4,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "huddle_whisper",
+        "tourist",
+        "conspiratorial",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "huddle_whisper_05_1630397a9f",
+      "text": "My neighbor heard the Mayor practicing human laughter in the stairwell.",
+      "speaker_archetype": "journalist",
+      "tone": "bureaucratic",
+      "target": "huddle_whisper",
+      "hop_min": 1,
+      "hop_max": 4,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "huddle_whisper",
+        "journalist",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "huddle_whisper_06_c4799da184",
+      "text": "Apparently his top hat requires two AAA batteries and a clearance badge.",
+      "speaker_archetype": "grandma",
+      "tone": "deadpan",
+      "target": "huddle_whisper",
+      "hop_min": 1,
+      "hop_max": 4,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "huddle_whisper",
+        "grandma",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "huddle_whisper_07_5b2db7e837",
+      "text": "Wait until you hear about the secret saucer bay under the fountain!",
+      "speaker_archetype": "waiter",
+      "tone": "conspiratorial",
+      "target": "huddle_whisper",
+      "hop_min": 1,
+      "hop_max": 4,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "huddle_whisper",
+        "waiter",
+        "conspiratorial",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "huddle_whisper_08_cac157cf27",
+      "text": "Word on Market Street is he pays parking tickets in glowing pebbles.",
+      "speaker_archetype": "commuter",
+      "tone": "bureaucratic",
+      "target": "huddle_whisper",
+      "hop_min": 1,
+      "hop_max": 4,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "huddle_whisper",
+        "commuter",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "huddle_whisper_09_7914e5a70b",
+      "text": "The florist says his roses lean away whenever the Mayor walks past.",
+      "speaker_archetype": "baker",
+      "tone": "deadpan",
+      "target": "huddle_whisper",
+      "hop_min": 1,
+      "hop_max": 4,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "huddle_whisper",
+        "baker",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "huddle_whisper_10_35a3dd3942",
+      "text": "I heard he failed his basic gravity compliance inspection last Thursday!",
+      "speaker_archetype": "florist",
+      "tone": "conspiratorial",
+      "target": "huddle_whisper",
+      "hop_min": 1,
+      "hop_max": 4,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "huddle_whisper",
+        "florist",
+        "conspiratorial",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "huddle_whisper_11_43276786f2",
+      "text": "Sources confirm the Mayor's mustache is clipped on with magnetic clamps.",
+      "speaker_archetype": "tourist",
+      "tone": "bureaucratic",
+      "target": "huddle_whisper",
+      "hop_min": 1,
+      "hop_max": 4,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "huddle_whisper",
+        "tourist",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "huddle_whisper_12_f68aaba136",
+      "text": "They say he only eats soup with a protractor. Very suspicious.",
+      "speaker_archetype": "journalist",
+      "tone": "deadpan",
+      "target": "huddle_whisper",
+      "hop_min": 1,
+      "hop_max": 4,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "huddle_whisper",
+        "journalist",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "huddle_whisper_13_cfe36e6c0f",
+      "text": "Check the ledger: three crates of 'cloud polish' were billed to City Hall!",
+      "speaker_archetype": "grandma",
+      "tone": "conspiratorial",
+      "target": "huddle_whisper",
+      "hop_min": 1,
+      "hop_max": 4,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "huddle_whisper",
+        "grandma",
+        "conspiratorial",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "huddle_whisper_14_bfbfdd307c",
+      "text": "My uncle's barber's cat saw the Mayor's hat blink twice at noon.",
+      "speaker_archetype": "waiter",
+      "tone": "bureaucratic",
+      "target": "huddle_whisper",
+      "hop_min": 1,
+      "hop_max": 4,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "huddle_whisper",
+        "waiter",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "huddle_whisper_15_3b42d0961d",
+      "text": "Confidentially, he refers to Tuesday as 'Earth Rotation Cycle 2.'",
+      "speaker_archetype": "commuter",
+      "tone": "deadpan",
+      "target": "huddle_whisper",
+      "hop_min": 1,
+      "hop_max": 4,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "huddle_whisper",
+        "commuter",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "huddle_whisper_16_61fc661a20",
+      "text": "A reliable courier bird confirmed the Mayor's shoes have hover-soles.",
+      "speaker_archetype": "baker",
+      "tone": "conspiratorial",
+      "target": "huddle_whisper",
+      "hop_min": 1,
+      "hop_max": 4,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "huddle_whisper",
+        "baker",
+        "conspiratorial",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "huddle_whisper_17_99712f5f3c",
+      "text": "Don't repeat this, but his birth certificate is printed on tin foil.",
+      "speaker_archetype": "florist",
+      "tone": "bureaucratic",
+      "target": "huddle_whisper",
+      "hop_min": 1,
+      "hop_max": 4,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "huddle_whisper",
+        "florist",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "huddle_whisper_18_3e1d407947",
+      "text": "The café waiter swears the Mayor tipped him in meteorite dust.",
+      "speaker_archetype": "tourist",
+      "tone": "deadpan",
+      "target": "huddle_whisper",
+      "hop_min": 1,
+      "hop_max": 4,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "huddle_whisper",
+        "tourist",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "huddle_whisper_19_5d8028964d",
+      "text": "Rumor is the Town Clock chimes extra loud to drown out his spacesuit!",
+      "speaker_archetype": "journalist",
+      "tone": "conspiratorial",
+      "target": "huddle_whisper",
+      "hop_min": 1,
+      "hop_max": 4,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "huddle_whisper",
+        "journalist",
+        "conspiratorial",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "huddle_whisper_20_caa00d6483",
+      "text": "Every pigeon in the square has a higher security clearance than us!",
+      "speaker_archetype": "grandma",
+      "tone": "bureaucratic",
+      "target": "huddle_whisper",
+      "hop_min": 1,
+      "hop_max": 4,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "huddle_whisper",
+        "grandma",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "panic_shout_01_6801f7debb",
+      "text": "CHECK HIS TOP HAT! THERE IS A BLINKING ANTENNA UNDER THE RIBBON!",
+      "speaker_archetype": "commuter",
+      "tone": "alarmed",
+      "target": "panic_shout",
+      "hop_min": 2,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "panic_shout",
+        "commuter",
+        "alarmed",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "panic_shout_02_1d09d28980",
+      "text": "THE KOI FISH SIGNED A NON-DISCLOSURE AGREEMENT! WE ARE DOOMED!",
+      "speaker_archetype": "baker",
+      "tone": "theatrical",
+      "target": "panic_shout",
+      "hop_min": 2,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "panic_shout",
+        "baker",
+        "theatrical",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "panic_shout_03_dd269aa504",
+      "text": "CANCEL THE RIBBON-CUTTING! HE IS PHONING MOTHERSHIP CITY HALL!",
+      "speaker_archetype": "florist",
+      "tone": "alarmed",
+      "target": "panic_shout",
+      "hop_min": 2,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "panic_shout",
+        "florist",
+        "alarmed",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "panic_shout_04_4f97184c5c",
+      "text": "EVEN THE FOUNTAIN PIGEONS HAVE CLEARANCE LEVEL FIVE!",
+      "speaker_archetype": "tourist",
+      "tone": "theatrical",
+      "target": "panic_shout",
+      "hop_min": 2,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "panic_shout",
+        "tourist",
+        "theatrical",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "panic_shout_05_c22e0f9555",
+      "text": "HIS UMBRELLA JUST UNFOLDED INTO A SATELLITE DISH!",
+      "speaker_archetype": "journalist",
+      "tone": "alarmed",
+      "target": "panic_shout",
+      "hop_min": 2,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "panic_shout",
+        "journalist",
+        "alarmed",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "panic_shout_06_ae37a2a955",
+      "text": "ALERT THE PRESS! THE MAYOR'S SHADOW HAS THREE EXTRA ANTENNAE!",
+      "speaker_archetype": "grandma",
+      "tone": "theatrical",
+      "target": "panic_shout",
+      "hop_min": 2,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "panic_shout",
+        "grandma",
+        "theatrical",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "panic_shout_07_f626d78626",
+      "text": "EVERYONE TO THE SQUARE! HE IS CHARGING HIS HAT AT THE LAMPPOST!",
+      "speaker_archetype": "waiter",
+      "tone": "alarmed",
+      "target": "panic_shout",
+      "hop_min": 2,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "panic_shout",
+        "waiter",
+        "alarmed",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "panic_shout_08_4799c4d470",
+      "text": "DO NOT ACCEPT HIS COMPLIMENTARY MINTS! THEY ARE TELEMETRY BEACONS!",
+      "speaker_archetype": "commuter",
+      "tone": "theatrical",
+      "target": "panic_shout",
+      "hop_min": 2,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "panic_shout",
+        "commuter",
+        "theatrical",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "panic_shout_09_5027ea453c",
+      "text": "THE TOWN HALL BASEMENT IS FULL OF HOVERING FILING CABINETS!",
+      "speaker_archetype": "baker",
+      "tone": "alarmed",
+      "target": "panic_shout",
+      "hop_min": 2,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "panic_shout",
+        "baker",
+        "alarmed",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "panic_shout_10_8db910eb0f",
+      "text": "SOMEONE CALL AN ACCOUNTANT! HIS TAXES ARE WRITTEN IN STAR-CHARTS!",
+      "speaker_archetype": "florist",
+      "tone": "theatrical",
+      "target": "panic_shout",
+      "hop_min": 2,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "panic_shout",
+        "florist",
+        "theatrical",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "panic_shout_11_91ca9afa29",
+      "text": "THE MAYOR JUST SNEEZED IN MORSE CODE! RUN FOR THE FOUNTAIN!",
+      "speaker_archetype": "tourist",
+      "tone": "alarmed",
+      "target": "panic_shout",
+      "hop_min": 2,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "panic_shout",
+        "tourist",
+        "alarmed",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "panic_shout_12_e7b393500c",
+      "text": "HIDE THE CROISSANTS! HE IS SCANNING OUR BAKERY INVENTORY!",
+      "speaker_archetype": "journalist",
+      "tone": "theatrical",
+      "target": "panic_shout",
+      "hop_min": 2,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "panic_shout",
+        "journalist",
+        "theatrical",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "panic_shout_13_dc5be7b170",
+      "text": "I SAW HIS MONOCLE PROJECT A HOLOGRAM OF SATURN!",
+      "speaker_archetype": "grandma",
+      "tone": "alarmed",
+      "target": "panic_shout",
+      "hop_min": 2,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "panic_shout",
+        "grandma",
+        "alarmed",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "panic_shout_14_9926c9099c",
+      "text": "THE PIGEON WAS RIGHT! THE MAYOR IS THREE ALIENS IN A FROCK COAT!",
+      "speaker_archetype": "waiter",
+      "tone": "theatrical",
+      "target": "panic_shout",
+      "hop_min": 2,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "panic_shout",
+        "waiter",
+        "theatrical",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "panic_shout_15_f3a7e2289b",
+      "text": "EMERGENCY AUDIT! INSPECT THAT MAN'S RIBBON-CUTTING SCISSORS!",
+      "speaker_archetype": "commuter",
+      "tone": "alarmed",
+      "target": "panic_shout",
+      "hop_min": 2,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "panic_shout",
+        "commuter",
+        "alarmed",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "panic_shout_16_20be23c25e",
+      "text": "THE MAYOR'S CAR DOESN'T EVEN HAVE A GAS TANK—IT RUNS ON GOSSIP!",
+      "speaker_archetype": "baker",
+      "tone": "theatrical",
+      "target": "panic_shout",
+      "hop_min": 2,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "panic_shout",
+        "baker",
+        "theatrical",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "panic_shout_17_d0c7c46c08",
+      "text": "SOUND THE CLOCK TOWER BELL! THE EXTRATERRESTRIAL BRIEFING IS LIVE!",
+      "speaker_archetype": "florist",
+      "tone": "alarmed",
+      "target": "panic_shout",
+      "hop_min": 2,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "panic_shout",
+        "florist",
+        "alarmed",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "panic_shout_18_01c9b96957",
+      "text": "NO MORE SILENCE! DEMAND TO SEE HIS EARTHLING PERMIT!",
+      "speaker_archetype": "tourist",
+      "tone": "theatrical",
+      "target": "panic_shout",
+      "hop_min": 2,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "panic_shout",
+        "tourist",
+        "theatrical",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "panic_shout_19_2135a1f5a8",
+      "text": "HE TRIED TO BRIBE THE JOURNALIST WITH A GLOWING PAPERCLIP!",
+      "speaker_archetype": "journalist",
+      "tone": "alarmed",
+      "target": "panic_shout",
+      "hop_min": 2,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "panic_shout",
+        "journalist",
+        "alarmed",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "panic_shout_20_83558c1f87",
+      "text": "THE MAYOR'S TOP HAT IS ABOUT TO ACHIEVE LOW EARTH ORBIT!",
+      "speaker_archetype": "grandma",
+      "tone": "theatrical",
+      "target": "panic_shout",
+      "hop_min": 2,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "panic_shout",
+        "grandma",
+        "theatrical",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "mayor_gossip_01_1a98e0eb94",
+      "text": "My top hat is regulation civic felt! Stop inspecting the ventilation!",
+      "speaker_archetype": "mayor",
+      "tone": "pompous",
+      "target": "mayor_gossip",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "mayor_gossip",
+        "mayor",
+        "pompous",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "mayor_gossip_02_2f79c7a9ca",
+      "text": "I have a perfectly normal human number of elbows, thank you!",
+      "speaker_archetype": "journalist",
+      "tone": "flustered",
+      "target": "mayor_gossip",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "mayor_gossip",
+        "journalist",
+        "flustered",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "mayor_gossip_03_6367cbb721",
+      "text": "This koi pond was scheduled for a routine buoyancy audit, nothing more!",
+      "speaker_archetype": "grandma",
+      "tone": "deadpan",
+      "target": "mayor_gossip",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "mayor_gossip",
+        "grandma",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "mayor_gossip_04_c485f7ca63",
+      "text": "Who gave a street pigeon access to the municipal stationery?!",
+      "speaker_archetype": "tourist",
+      "tone": "pompous",
+      "target": "mayor_gossip",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "mayor_gossip",
+        "tourist",
+        "pompous",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "mayor_gossip_05_7c6b8582b6",
+      "text": "That rhythmic beeping is merely my... very punctual pocket watch!",
+      "speaker_archetype": "mayor",
+      "tone": "flustered",
+      "target": "mayor_gossip",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "mayor_gossip",
+        "mayor",
+        "flustered",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "mayor_gossip_06_abe35ddc7d",
+      "text": "Citizens! Please disregard any airborne pamphlets bearing beak-marks!",
+      "speaker_archetype": "journalist",
+      "tone": "deadpan",
+      "target": "mayor_gossip",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "mayor_gossip",
+        "journalist",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "mayor_gossip_07_1803cc6f7c",
+      "text": "My ribbon-cutting scissors are 100% terrestrial stainless steel!",
+      "speaker_archetype": "grandma",
+      "tone": "pompous",
+      "target": "mayor_gossip",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "mayor_gossip",
+        "grandma",
+        "pompous",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "mayor_gossip_08_0c9fea133d",
+      "text": "I am a lifelong resident of Earth—specifically the upper atmosphere!",
+      "speaker_archetype": "tourist",
+      "tone": "flustered",
+      "target": "mayor_gossip",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "mayor_gossip",
+        "tourist",
+        "flustered",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "mayor_gossip_09_2c571995e2",
+      "text": "Stop staring at my hat! Every respectable mayor has a cooling fan inside!",
+      "speaker_archetype": "mayor",
+      "tone": "deadpan",
+      "target": "mayor_gossip",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "mayor_gossip",
+        "mayor",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "mayor_gossip_10_03fa32a3cb",
+      "text": "This is a smear campaign orchestrated by an overqualified bird!",
+      "speaker_archetype": "journalist",
+      "tone": "pompous",
+      "target": "mayor_gossip",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "mayor_gossip",
+        "journalist",
+        "pompous",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "mayor_gossip_11_d33ce17e77",
+      "text": "I demand to know which department approved 'Operation Alien Mayor'!",
+      "speaker_archetype": "grandma",
+      "tone": "flustered",
+      "target": "mayor_gossip",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "mayor_gossip",
+        "grandma",
+        "flustered",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "mayor_gossip_12_c72ae04bf6",
+      "text": "My limousine is parked nearby for purely... ceremonial jogging!",
+      "speaker_archetype": "tourist",
+      "tone": "deadpan",
+      "target": "mayor_gossip",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "mayor_gossip",
+        "tourist",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "mayor_gossip_13_d4bf30617e",
+      "text": "Do not listen to the croissants! Listen to your elected official!",
+      "speaker_archetype": "mayor",
+      "tone": "pompous",
+      "target": "mayor_gossip",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "mayor_gossip",
+        "mayor",
+        "pompous",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "mayor_gossip_14_5e1fba7a96",
+      "text": "I have never once parked a saucer in a loading zone!",
+      "speaker_archetype": "journalist",
+      "tone": "flustered",
+      "target": "mayor_gossip",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "mayor_gossip",
+        "journalist",
+        "flustered",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "mayor_gossip_15_609aaa55be",
+      "text": "My green tint is simply an artisanal kale smoothie!",
+      "speaker_archetype": "grandma",
+      "tone": "deadpan",
+      "target": "mayor_gossip",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "mayor_gossip",
+        "grandma",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "mayor_gossip_16_4f5885756b",
+      "text": "Security! Confiscate that pigeon's tiny briefcase immediately!",
+      "speaker_archetype": "tourist",
+      "tone": "pompous",
+      "target": "mayor_gossip",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "mayor_gossip",
+        "tourist",
+        "pompous",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "mayor_gossip_17_23664987de",
+      "text": "I am NOT fleeing—I am conducting a high-speed municipal tour!",
+      "speaker_archetype": "mayor",
+      "tone": "flustered",
+      "target": "mayor_gossip",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "mayor_gossip",
+        "mayor",
+        "flustered",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "mayor_gossip_18_2191c5be44",
+      "text": "Who leaked Form 99-X?! That was classified under Bird Law!",
+      "speaker_archetype": "journalist",
+      "tone": "deadpan",
+      "target": "mayor_gossip",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "mayor_gossip",
+        "journalist",
+        "deadpan",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "mayor_gossip_19_8357945e39",
+      "text": "My monocle is for reading fine print, not scanning orbital trajectories!",
+      "speaker_archetype": "grandma",
+      "tone": "pompous",
+      "target": "mayor_gossip",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "mayor_gossip",
+        "grandma",
+        "pompous",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "mayor_gossip_20_5e5c9f68df",
+      "text": "Splashdown in the koi pond was an authorized aquatic inspection!",
+      "speaker_archetype": "tourist",
+      "tone": "flustered",
+      "target": "mayor_gossip",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "mayor_gossip",
+        "tourist",
+        "flustered",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "officer_grumble_01_56bd4d9112",
+      "text": "Move along! Unlicensed whispering in a public plaza is a Class-C nuisance!",
+      "speaker_archetype": "officer",
+      "tone": "bureaucratic",
+      "target": "officer_grumble",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "officer_grumble",
+        "officer",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "officer_grumble_02_be3e9a0ef4",
+      "text": "That pigeon is violating Airspace Ordinance 7 and basic civic dignity!",
+      "speaker_archetype": "officer",
+      "tone": "grumpy",
+      "target": "officer_grumble",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "officer_grumble",
+        "officer",
+        "grumpy",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "officer_grumble_03_2c698779ce",
+      "text": "I just ironed this uniform—do not drop classified stationery on my brim!",
+      "speaker_archetype": "officer",
+      "tone": "bureaucratic",
+      "target": "officer_grumble",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "officer_grumble",
+        "officer",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "officer_grumble_04_3bc85f18a4",
+      "text": "Cease all unauthorized huddles immediately! Where is my whistle?!",
+      "speaker_archetype": "officer",
+      "tone": "grumpy",
+      "target": "officer_grumble",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "officer_grumble",
+        "officer",
+        "grumpy",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "officer_grumble_05_5f1b08253b",
+      "text": "No loitering, no gossiping, and definitely no airborne espionage!",
+      "speaker_archetype": "officer",
+      "tone": "bureaucratic",
+      "target": "officer_grumble",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "officer_grumble",
+        "officer",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "officer_grumble_06_92fd68f006",
+      "text": "Who taught a pigeon to fold corners with bureaucratic precision?!",
+      "speaker_archetype": "officer",
+      "tone": "grumpy",
+      "target": "officer_grumble",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "officer_grumble",
+        "officer",
+        "grumpy",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "officer_grumble_07_203192cccd",
+      "text": "Put that pamphlet down! It has not been stamped by the Clerk's Office!",
+      "speaker_archetype": "officer",
+      "tone": "bureaucratic",
+      "target": "officer_grumble",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "officer_grumble",
+        "officer",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "officer_grumble_08_d6f4c90f18",
+      "text": "Keep a sensible 1.5-meter civic distance during all rumors, please!",
+      "speaker_archetype": "officer",
+      "tone": "grumpy",
+      "target": "officer_grumble",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "officer_grumble",
+        "officer",
+        "grumpy",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "officer_grumble_09_225d59baae",
+      "text": "I am confiscating every unverified whisper in Sector 4!",
+      "speaker_archetype": "officer",
+      "tone": "bureaucratic",
+      "target": "officer_grumble",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "officer_grumble",
+        "officer",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "officer_grumble_10_447e783728",
+      "text": "Stop chirping in tactical formation! This is a peaceful square!",
+      "speaker_archetype": "officer",
+      "tone": "grumpy",
+      "target": "officer_grumble",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "officer_grumble",
+        "officer",
+        "grumpy",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "officer_grumble_11_1f070f6b70",
+      "text": "Hey! That bird just swooped past my megaphone at Mach 0.2!",
+      "speaker_archetype": "officer",
+      "tone": "bureaucratic",
+      "target": "officer_grumble",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "officer_grumble",
+        "officer",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "officer_grumble_12_d60c189925",
+      "text": "No unauthorized photobombing near the Fountain! Show some decorum!",
+      "speaker_archetype": "officer",
+      "tone": "grumpy",
+      "target": "officer_grumble",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "officer_grumble",
+        "officer",
+        "grumpy",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "officer_grumble_13_ab4bcc3a00",
+      "text": "If I trip over one more flyer, I am filing a triple-carbon report!",
+      "speaker_archetype": "officer",
+      "tone": "bureaucratic",
+      "target": "officer_grumble",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "officer_grumble",
+        "officer",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "officer_grumble_14_fafd89458f",
+      "text": "Disperse! The Mayor's hat is strictly none of your municipal business!",
+      "speaker_archetype": "officer",
+      "tone": "grumpy",
+      "target": "officer_grumble",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "officer_grumble",
+        "officer",
+        "grumpy",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "officer_grumble_15_22d39a0f73",
+      "text": "Halt! You are exceeding the posted speed limit for dramatic gasps!",
+      "speaker_archetype": "officer",
+      "tone": "bureaucratic",
+      "target": "officer_grumble",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "officer_grumble",
+        "officer",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "officer_grumble_16_c38f37c014",
+      "text": "Why are twelve citizens huddled around a damp envelope?! Break it up!",
+      "speaker_archetype": "officer",
+      "tone": "grumpy",
+      "target": "officer_grumble",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "officer_grumble",
+        "officer",
+        "grumpy",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "officer_grumble_17_9d52a3926b",
+      "text": "I swear that pigeon is wearing tiny spy sunglasses! Stay right there!",
+      "speaker_archetype": "officer",
+      "tone": "bureaucratic",
+      "target": "officer_grumble",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "officer_grumble",
+        "officer",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "officer_grumble_18_2b79da3b27",
+      "text": "Do NOT ring the Clock Tower bell without a noise permit!",
+      "speaker_archetype": "officer",
+      "tone": "grumpy",
+      "target": "officer_grumble",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "officer_grumble",
+        "officer",
+        "grumpy",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "officer_grumble_19_70209cee06",
+      "text": "My brass whistle is calibrated for maximum civic disappointment!",
+      "speaker_archetype": "officer",
+      "tone": "bureaucratic",
+      "target": "officer_grumble",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "officer_grumble",
+        "officer",
+        "bureaucratic",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    },
+    {
+      "id": "officer_grumble_20_0ee4b1ea16",
+      "text": "Report to the bench! Unapproved panic is prohibited before lunch!",
+      "speaker_archetype": "officer",
+      "tone": "grumpy",
+      "target": "officer_grumble",
+      "hop_min": 0,
+      "hop_max": 6,
+      "spoiler_level": 1,
+      "weight": 1,
+      "tags": [
+        "officer_grumble",
+        "officer",
+        "grumpy",
+        "authored_reviewed"
+      ],
+      "review_status": "approved"
+    }
+  ]
+}

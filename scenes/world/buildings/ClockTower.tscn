@@ -1,0 +1,318 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/buildings/clock_tower.gd" id="1_clock"]
+[ext_resource type="Shader" path="res://shaders/stylized_surface.gdshader" id="2_surf"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tower_stone"]
+shader = ExtResource("2_surf")
+shader_parameter/pattern_mode = 4
+shader_parameter/base_color = Color(0.62, 0.596, 0.557, 1)
+shader_parameter/accent_color = Color(0.494, 0.475, 0.439, 1)
+shader_parameter/detail_scale = Vector2(5, 5)
+shader_parameter/roughness_val = 0.9
+shader_parameter/pattern_strength = 0.36
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tower_stucco"]
+shader = ExtResource("2_surf")
+shader_parameter/pattern_mode = 0
+shader_parameter/base_color = Color(0.875, 0.784, 0.635, 1)
+shader_parameter/accent_color = Color(0.76, 0.67, 0.53, 1)
+shader_parameter/detail_scale = Vector2(4, 4)
+shader_parameter/roughness_val = 0.9
+shader_parameter/pattern_strength = 0.32
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tower_roof"]
+shader = ExtResource("2_surf")
+shader_parameter/pattern_mode = 1
+shader_parameter/base_color = Color(0.71, 0.314, 0.208, 1)
+shader_parameter/accent_color = Color(0.58, 0.22, 0.14, 1)
+shader_parameter/detail_scale = Vector2(6, 6)
+shader_parameter/roughness_val = 0.9
+shader_parameter/pattern_strength = 0.45
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_clock_dial"]
+albedo_color = Color(0.94, 0.91, 0.82, 1)
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_clock_rim"]
+albedo_color = Color(0.83, 0.65, 0.24, 1)
+roughness = 0.45
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hand"]
+albedo_color = Color(0.14, 0.17, 0.24, 1)
+roughness = 0.5
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_base"]
+size = Vector3(5.2, 4.2, 5.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_base"]
+material = SubResource("ShaderMaterial_tower_stone")
+size = Vector3(5.2, 4.2, 5.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_shaft"]
+size = Vector3(4.3, 10.6, 4.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_shaft"]
+material = SubResource("ShaderMaterial_tower_stucco")
+size = Vector3(4.3, 10.6, 4.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ledge"]
+size = Vector3(5.0, 0.55, 5.0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ledge"]
+material = SubResource("ShaderMaterial_tower_stone")
+size = Vector3(5.0, 0.55, 5.0)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_spire"]
+height = 4.6
+radius = 2.6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_spire"]
+material = SubResource("ShaderMaterial_tower_roof")
+top_radius = 0.12
+bottom_radius = 2.95
+height = 4.6
+radial_segments = 4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_dial"]
+material = SubResource("StandardMaterial3D_clock_dial")
+top_radius = 1.15
+bottom_radius = 1.15
+height = 0.12
+radial_segments = 20
+
+[sub_resource type="TorusMesh" id="TorusMesh_rim"]
+material = SubResource("StandardMaterial3D_clock_rim")
+inner_radius = 1.08
+outer_radius = 1.24
+
+[sub_resource type="BoxMesh" id="BoxMesh_min_hand"]
+material = SubResource("StandardMaterial3D_hand")
+size = Vector3(0.11, 0.92, 0.08)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_belfry_pillar"]
+size = Vector3(0.58, 2.9, 0.58)
+
+[sub_resource type="BoxMesh" id="BoxMesh_belfry_pillar"]
+material = SubResource("ShaderMaterial_tower_stone")
+size = Vector3(0.58, 2.9, 0.58)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_brass_bell"]
+albedo_color = Color(0.95, 0.74, 0.22, 1)
+roughness = 0.28
+metallic = 0.55
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bell_flare"]
+material = SubResource("StandardMaterial3D_brass_bell")
+top_radius = 0.34
+bottom_radius = 0.66
+height = 0.88
+radial_segments = 16
+
+[sub_resource type="SphereMesh" id="SphereMesh_clapper"]
+material = SubResource("StandardMaterial3D_hand")
+radius = 0.14
+height = 0.28
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_flight_ring"]
+transparency = 1
+albedo_color = Color(1, 0.76, 0.18, 0.78)
+emission_enabled = true
+emission = Color(1, 0.72, 0.14, 1)
+emission_energy_multiplier = 0.85
+
+[sub_resource type="TorusMesh" id="TorusMesh_flight_ring"]
+material = SubResource("StandardMaterial3D_flight_ring")
+inner_radius = 2.05
+outer_radius = 2.28
+rings = 28
+ring_segments = 8
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_bell_trigger"]
+radius = 3.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_shockwave"]
+transparency = 1
+albedo_color = Color(1, 0.85, 0.32, 0.9)
+emission_enabled = true
+emission = Color(1, 0.8, 0.24, 1)
+emission_energy_multiplier = 0.9
+
+[sub_resource type="TorusMesh" id="TorusMesh_shockwave"]
+material = SubResource("StandardMaterial3D_shockwave")
+inner_radius = 0.9
+outer_radius = 1.05
+rings = 32
+ring_segments = 8
+
+[node name="ClockTower" type="StaticBody3D"]
+collision_layer = 3
+script = ExtResource("1_clock")
+
+[node name="BaseCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+shape = SubResource("BoxShape3D_base")
+
+[node name="BaseMesh" type="MeshInstance3D" parent="BaseCol"]
+mesh = SubResource("BoxMesh_base")
+
+[node name="ShaftCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.5, 0)
+shape = SubResource("BoxShape3D_shaft")
+
+[node name="ShaftMesh" type="MeshInstance3D" parent="ShaftCol"]
+mesh = SubResource("BoxMesh_shaft")
+
+[node name="ParapetCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.9, 0)
+shape = SubResource("BoxShape3D_ledge")
+
+[node name="ParapetMesh" type="MeshInstance3D" parent="ParapetCol"]
+mesh = SubResource("BoxMesh_ledge")
+
+[node name="SpireCol" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.707107, 0, 0.707107, 0, 1, 0, -0.707107, 0, 0.707107, 0, 20.3, 0)
+shape = SubResource("CylinderShape3D_spire")
+
+[node name="SpireMesh" type="MeshInstance3D" parent="SpireCol"]
+mesh = SubResource("CylinderMesh_spire")
+
+[node name="BelfryPillarNW" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 16.6, -1.85)
+shape = SubResource("BoxShape3D_belfry_pillar")
+
+[node name="Mesh" type="MeshInstance3D" parent="BelfryPillarNW"]
+mesh = SubResource("BoxMesh_belfry_pillar")
+
+[node name="BelfryPillarNE" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 16.6, -1.85)
+shape = SubResource("BoxShape3D_belfry_pillar")
+
+[node name="Mesh" type="MeshInstance3D" parent="BelfryPillarNE"]
+mesh = SubResource("BoxMesh_belfry_pillar")
+
+[node name="BelfryPillarSW" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 16.6, 1.85)
+shape = SubResource("BoxShape3D_belfry_pillar")
+
+[node name="Mesh" type="MeshInstance3D" parent="BelfryPillarSW"]
+mesh = SubResource("BoxMesh_belfry_pillar")
+
+[node name="BelfryPillarSE" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 16.6, 1.85)
+shape = SubResource("BoxShape3D_belfry_pillar")
+
+[node name="Mesh" type="MeshInstance3D" parent="BelfryPillarSE"]
+mesh = SubResource("BoxMesh_belfry_pillar")
+
+[node name="BelfryBellPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17.75, 0)
+
+[node name="BellBody" type="MeshInstance3D" parent="BelfryBellPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.62, 0)
+mesh = SubResource("CylinderMesh_bell_flare")
+
+[node name="Clapper" type="MeshInstance3D" parent="BelfryBellPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.08, 0)
+mesh = SubResource("SphereMesh_clapper")
+
+[node name="BelfryFlightRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.939693, 0.34202, 0, 0, 0, 1, 0.34202, -0.939693, 0, 0, 16.55, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_flight_ring")
+
+[node name="BelfryBellTrigger" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.55, 0)
+collision_layer = 16
+collision_mask = 4
+
+[node name="Shape" type="CollisionShape3D" parent="BelfryBellTrigger"]
+shape = SubResource("SphereShape3D_bell_trigger")
+
+[node name="BellShockwaveRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.55, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("TorusMesh_shockwave")
+
+[node name="DongLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23.2, 0)
+visible = false
+billboard = 1
+text = "DONG!! WHAT WAS THAT?!"
+font_size = 64
+outline_size = 16
+modulate = Color(1, 0.88, 0.25, 1)
+outline_modulate = Color(0.094, 0.141, 0.212, 1)
+
+[node name="ClockFaceS" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.6, 2.2)
+
+[node name="Dial" type="MeshInstance3D" parent="ClockFaceS"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("CylinderMesh_dial")
+
+[node name="Rim" type="MeshInstance3D" parent="ClockFaceS"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.04)
+mesh = SubResource("TorusMesh_rim")
+
+[node name="MinutePivot" type="Node3D" parent="ClockFaceS"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.09)
+
+[node name="Hand" type="MeshInstance3D" parent="ClockFaceS/MinutePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+mesh = SubResource("BoxMesh_min_hand")
+
+[node name="ClockFaceN" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 12.6, -2.2)
+
+[node name="Dial" type="MeshInstance3D" parent="ClockFaceN"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("CylinderMesh_dial")
+
+[node name="Rim" type="MeshInstance3D" parent="ClockFaceN"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.04)
+mesh = SubResource("TorusMesh_rim")
+
+[node name="MinutePivot" type="Node3D" parent="ClockFaceN"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.09)
+
+[node name="Hand" type="MeshInstance3D" parent="ClockFaceN/MinutePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+mesh = SubResource("BoxMesh_min_hand")
+
+[node name="ClockFaceE" type="Node3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.2, 12.6, 0)
+
+[node name="Dial" type="MeshInstance3D" parent="ClockFaceE"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("CylinderMesh_dial")
+
+[node name="Rim" type="MeshInstance3D" parent="ClockFaceE"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.04)
+mesh = SubResource("TorusMesh_rim")
+
+[node name="MinutePivot" type="Node3D" parent="ClockFaceE"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.09)
+
+[node name="Hand" type="MeshInstance3D" parent="ClockFaceE/MinutePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+mesh = SubResource("BoxMesh_min_hand")
+
+[node name="ClockFaceW" type="Node3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -2.2, 12.6, 0)
+
+[node name="Dial" type="MeshInstance3D" parent="ClockFaceW"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("CylinderMesh_dial")
+
+[node name="Rim" type="MeshInstance3D" parent="ClockFaceW"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.04)
+mesh = SubResource("TorusMesh_rim")
+
+[node name="MinutePivot" type="Node3D" parent="ClockFaceW"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.09)
+
+[node name="Hand" type="MeshInstance3D" parent="ClockFaceW/MinutePivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.36, 0)
+mesh = SubResource("BoxMesh_min_hand")
