@@ -167,9 +167,33 @@ func _ready() -> void:
 	_build_scenic_alpine_amphitheater()
 	_build_navigation_region()
 	_spawn_alpine_cast()
+	_setup_atmosphere_curiosity_and_wardrobe()
 	_spawn_player_and_camera()
 	_build_hud_and_aliases()
 	_show_banner("SWISS ALPINE VILLAGE • %s" % TWIST_HEADLINES[_active_twist], 4.2)
+
+
+func _setup_atmosphere_curiosity_and_wardrobe() -> void:
+	var we: WorldEnvironment = get_node_or_null("WorldEnvironment") as WorldEnvironment
+	var atm := DynamicAtmosphereDirector.new()
+	atm.name = "DynamicAtmosphereDirector"
+	add_child(atm)
+	atm.setup("world_03", _sun_light, we)
+
+	var hub := CuriosityHubDirector.new()
+	hub.name = "CuriosityHubDirector"
+	add_child(hub)
+	var kid_loop: Array[Vector3] = [
+		Vector3(6.0, 0.0, 17.5),
+		Vector3(14.5, 0.0, 20.5),
+		Vector3(18.5, 0.0, 14.5),
+		Vector3(10.5, 0.0, 21.0),
+	]
+	hub.setup("world_03", Vector3(11.0, 0.0, 13.5), atm.get_mood_kind(), kid_loop)
+	for od: Dictionary in _officers:
+		var onode: Node3D = od.get("node") as Node3D
+		if onode != null:
+			NpcWardrobe.apply_officer_uniform(onode, "world_03", atm.get_mood_kind())
 
 
 # === LevelContract.gd Required Methods ===

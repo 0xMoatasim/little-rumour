@@ -217,11 +217,35 @@ func _ready() -> void:
 	_build_pillow_mountain_and_vip_case()
 	_build_navigation_region()
 	_spawn_airport_cast()
+	_setup_atmosphere_curiosity_and_wardrobe()
 	_spawn_player_and_camera()
 	_build_hud_and_overlays()
 	_register_contract_aliases()
 
 	_show_banner("SKYLINE AIRPORT • %s" % TWIST_HEADLINES[_active_twist], 4.5)
+
+
+func _setup_atmosphere_curiosity_and_wardrobe() -> void:
+	var we: WorldEnvironment = get_node_or_null("WorldEnvironment") as WorldEnvironment
+	var atm := DynamicAtmosphereDirector.new()
+	atm.name = "DynamicAtmosphereDirector"
+	add_child(atm)
+	atm.setup("world_02", _sun_light, we)
+
+	var hub := CuriosityHubDirector.new()
+	hub.name = "CuriosityHubDirector"
+	add_child(hub)
+	var kid_loop: Array[Vector3] = [
+		Vector3(-17.5, 0.0, 9.5),
+		Vector3(-8.0, 0.0, 12.5),
+		Vector3(-5.0, 0.0, 6.5),
+		Vector3(-14.5, 0.0, 13.0),
+	]
+	hub.setup("world_02", Vector3(-13.0, 0.0, 5.5), atm.get_mood_kind(), kid_loop)
+	for od: Dictionary in _officers:
+		var onode: Node3D = od.get("node") as Node3D
+		if onode != null:
+			NpcWardrobe.apply_officer_uniform(onode, "world_02", atm.get_mood_kind())
 
 
 func _register_contract_aliases() -> void:

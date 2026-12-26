@@ -1,0 +1,219 @@
+class_name NpcWardrobe
+extends RefCounted
+
+# Unified recurring character wardrobe system across all 4 levels:
+# Keeps our recognizable Policeman/Officer, citizens, vendors, and running children
+# consistent while swapping outfits & weather accessories per level and active mood.
+
+const LEVEL_OLD_TOWN: String = "world_01"
+const LEVEL_AIRPORT: String = "world_02"
+const LEVEL_ALPINE: String = "world_03"
+const LEVEL_HARBOR: String = "world_04"
+
+const UNIFORM_LABELS: Dictionary = {
+	"world_01": "old_town_summer_blue",
+	"world_02": "airport_highvis_security",
+	"world_03": "alpine_winter_parka",
+	"world_04": "harbor_coastal_peacoat",
+}
+
+
+static func _make_mat(col: Color, rough: float = 0.85, metal: float = 0.0, emit_e: float = 0.0) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = col
+	m.roughness = rough
+	m.metallic = metal
+	m.metallic_specular = 0.16 if rough >= 0.80 else 0.50
+	if emit_e > 0.0:
+		m.emission_enabled = true
+		m.emission = col
+		m.emission_energy_multiplier = emit_e
+	return m
+
+
+static func _add_box(parent: Node3D, node_name: String, pos: Vector3, sz: Vector3, mat: Material, rot_deg: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var existing: Node = parent.get_node_or_null(node_name)
+	if existing != null:
+		existing.queue_free()
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	var bm := BoxMesh.new()
+	bm.size = sz
+	mi.mesh = bm
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation_degrees = rot_deg
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+
+static func _add_cyl(parent: Node3D, node_name: String, pos: Vector3, top_r: float, bot_r: float, h: float, mat: Material, rot_deg: Vector3 = Vector3.ZERO) -> MeshInstance3D:
+	var existing: Node = parent.get_node_or_null(node_name)
+	if existing != null:
+		existing.queue_free()
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	var cm := CylinderMesh.new()
+	cm.top_radius = top_r
+	cm.bottom_radius = bot_r
+	cm.height = h
+	cm.radial_segments = 10
+	mi.mesh = cm
+	mi.material_override = mat
+	mi.position = pos
+	mi.rotation_degrees = rot_deg
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+
+static func _clear_old_wardrobe(node: Node3D) -> void:
+	var old: Node = node.get_node_or_null("WardrobeGear")
+	if old != null:
+		old.queue_free()
+
+
+static func _ensure_gear_root(node: Node3D) -> Node3D:
+	_clear_old_wardrobe(node)
+	var gear := Node3D.new()
+	gear.name = "WardrobeGear"
+	node.add_child(gear)
+	return gear
+
+
+static func apply_officer_uniform(node: Node3D, level_id: String, mood_kind: String = "day") -> void:
+	if node == null:
+		return
+	var gear: Node3D = _ensure_gear_root(node)
+	var uniform_name: String = str(UNIFORM_LABELS.get(level_id, "old_town_summer_blue"))
+
+	match level_id:
+		LEVEL_OLD_TOWN:
+			# Classic crisp summer blue uniform + peaked cap + brass whistle
+			_add_box(gear, "SummerBelt", Vector3(0.0, 0.88, 0.0), Vector3(0.46, 0.08, 0.30), _make_mat(Color.html("#1F3F6B"), 0.84))
+			_add_box(gear, "SummerBadge", Vector3(-0.11, 1.12, -0.16), Vector3(0.08, 0.09, 0.04), _make_mat(Color.html("#F0C84B"), 0.35, 0.72))
+			_add_cyl(gear, "PeakedCap", Vector3(0.0, 1.66, 0.0), 0.22, 0.24, 0.14, _make_mat(Color.html("#224A7E"), 0.84))
+			_add_box(gear, "CapVisor", Vector3(0.0, 1.60, -0.18), Vector3(0.26, 0.04, 0.16), _make_mat(Color.html("#142133"), 0.72))
+			_add_cyl(gear, "BrassWhistle", Vector3(0.18, 1.04, -0.18), 0.035, 0.035, 0.12, _make_mat(Color.html("#E6B83A"), 0.30, 0.80), Vector3(90.0, 0.0, 0.0))
+		LEVEL_AIRPORT:
+			# High-vis coral-lime aviation security vest + sunglasses + glowing orange marshaling wands
+			_add_box(gear, "HiVisVest", Vector3(0.0, 1.02, 0.0), Vector3(0.49, 0.44, 0.34), _make_mat(Color.html("#A6E22E"), 0.80))
+			_add_box(gear, "HiVisStripe", Vector3(0.0, 0.94, 0.0), Vector3(0.51, 0.08, 0.36), _make_mat(Color.html("#FF6E4A"), 0.76, 0.0, 0.20))
+			_add_box(gear, "Sunglasses", Vector3(0.0, 1.44, -0.19), Vector3(0.28, 0.09, 0.05), _make_mat(Color.html("#151C28"), 0.25, 0.65))
+			var wand_mat := _make_mat(Color.html("#FF7B1C"), 0.45, 0.0, 1.65)
+			_add_cyl(gear, "MarshalWandL", Vector3(-0.30, 1.12, -0.22), 0.032, 0.032, 0.40, wand_mat, Vector3(38.0, 0.0, 14.0))
+			_add_cyl(gear, "MarshalWandR", Vector3(0.30, 1.12, -0.22), 0.032, 0.032, 0.40, wand_mat, Vector3(38.0, 0.0, -14.0))
+		LEVEL_ALPINE:
+			# Insulated crimson-and-navy winter patrol parka + warm scarf + winter patrol cap
+			_add_box(gear, "WinterParka", Vector3(0.0, 0.98, 0.0), Vector3(0.54, 0.52, 0.38), _make_mat(Color.html("#B83238"), 0.88))
+			_add_box(gear, "ParkaTrim", Vector3(0.0, 0.76, 0.0), Vector3(0.56, 0.10, 0.40), _make_mat(Color.html("#1B3358"), 0.88))
+			_add_cyl(gear, "WarmScarf", Vector3(0.0, 1.24, 0.0), 0.22, 0.24, 0.12, _make_mat(Color.html("#F2C45A"), 0.90))
+			_add_box(gear, "ScarfTail", Vector3(0.14, 1.06, -0.18), Vector3(0.10, 0.30, 0.06), _make_mat(Color.html("#F2C45A"), 0.90), Vector3(0.0, 0.0, -10.0))
+			_add_cyl(gear, "WinterCap", Vector3(0.0, 1.66, 0.0), 0.18, 0.25, 0.20, _make_mat(Color.html("#1B3358"), 0.88))
+			_add_box(gear, "CapPom", Vector3(0.0, 1.79, 0.0), Vector3(0.10, 0.10, 0.10), _make_mat(Color.html("#E8544A"), 0.90))
+		LEVEL_HARBOR:
+			# Dark navy coastal peacoat/rain-slicker + nautical cap + warm glowing handheld harbor lantern
+			_add_box(gear, "CoastalPeacoat", Vector3(0.0, 0.94, 0.0), Vector3(0.52, 0.58, 0.36), _make_mat(Color.html("#162840"), 0.82))
+			_add_box(gear, "CoatButtons", Vector3(0.0, 1.02, -0.19), Vector3(0.16, 0.30, 0.03), _make_mat(Color.html("#E5C04B"), 0.36, 0.72))
+			_add_cyl(gear, "NauticalCap", Vector3(0.0, 1.66, 0.0), 0.24, 0.23, 0.15, _make_mat(Color.html("#EFEBE0"), 0.85))
+			_add_box(gear, "NauticalBand", Vector3(0.0, 1.61, 0.0), Vector3(0.46, 0.06, 0.46), _make_mat(Color.html("#182C48"), 0.84))
+			_add_cyl(gear, "HarborLantern", Vector3(0.32, 0.96, -0.20), 0.09, 0.08, 0.20, _make_mat(Color.html("#FFD074"), 0.40, 0.0, 1.90))
+			_add_cyl(gear, "LanternCap", Vector3(0.32, 1.08, -0.20), 0.05, 0.11, 0.06, _make_mat(Color.html("#222B36"), 0.55, 0.65))
+
+	if mood_kind == "sun" and level_id != LEVEL_AIRPORT:
+		_add_box(gear, "MoodSunglasses", Vector3(0.0, 1.44, -0.19), Vector3(0.26, 0.08, 0.04), _make_mat(Color.html("#1A2230"), 0.28, 0.55))
+
+	node.set_meta("wardrobe_unified_officer", true)
+	node.set_meta("wardrobe_level", level_id)
+	node.set_meta("wardrobe_outfit", uniform_name)
+
+
+static func apply_citizen_outfit(node: Node3D, level_id: String, is_child: bool = false, mood_kind: String = "day", seed_idx: int = 0) -> void:
+	if node == null:
+		return
+	var gear: Node3D = _ensure_gear_root(node)
+	var palette_ot: Array[String] = ["#F2C45A", "#E87D6A", "#68B5A8", "#9BC46E"]
+	var palette_ap: Array[String] = ["#3A7CA5", "#E86F51", "#4A5A70", "#E9C46A"]
+	var palette_al: Array[String] = ["#B83A43", "#2F6F5E", "#D98A3C", "#425B84"]
+	var palette_hb: Array[String] = ["#D95D4E", "#2C6E7F", "#E6B34C", "#4D5F82"]
+
+	var accent_hex: String = palette_ot[seed_idx % palette_ot.size()]
+	var outfit_tag: String = "old_town_summer"
+	match level_id:
+		LEVEL_OLD_TOWN:
+			accent_hex = palette_ot[seed_idx % palette_ot.size()]
+			outfit_tag = "old_town_summer_kid" if is_child else "old_town_summer"
+			if seed_idx % 2 == 0 or is_child:
+				_add_cyl(gear, "SunHat", Vector3(0.0, 1.66, 0.0), 0.16, 0.30, 0.10, _make_mat(Color.html("#EED6A1"), 0.88))
+		LEVEL_AIRPORT:
+			accent_hex = palette_ap[seed_idx % palette_ap.size()]
+			outfit_tag = "airport_travel_kid" if is_child else "airport_travel"
+			_add_box(gear, "TravelJacket", Vector3(0.0, 1.00, 0.0), Vector3(0.46, 0.42, 0.30), _make_mat(Color.html(accent_hex), 0.84))
+			_add_box(gear, "Backpack", Vector3(0.0, 1.04, 0.21), Vector3(0.32, 0.36, 0.14), _make_mat(Color.html("#34445B"), 0.86))
+		LEVEL_ALPINE:
+			accent_hex = palette_al[seed_idx % palette_al.size()]
+			outfit_tag = "alpine_winter_kid" if is_child else "alpine_winter"
+			_add_box(gear, "PuffyCoat", Vector3(0.0, 0.98, 0.0), Vector3(0.52, 0.48, 0.36), _make_mat(Color.html(accent_hex), 0.89))
+			_add_cyl(gear, "Beanie", Vector3(0.0, 1.66, 0.0), 0.14, 0.23, 0.19, _make_mat(Color.html(accent_hex), 0.90))
+			_add_cyl(gear, "WinterScarf", Vector3(0.0, 1.24, 0.0), 0.20, 0.22, 0.10, _make_mat(Color.html("#F0DFB8"), 0.90))
+		LEVEL_HARBOR:
+			accent_hex = palette_hb[seed_idx % palette_hb.size()]
+			outfit_tag = "harbor_coastal_kid" if is_child else "harbor_coastal"
+			_add_box(gear, "CoastalSweater", Vector3(0.0, 0.98, 0.0), Vector3(0.48, 0.44, 0.32), _make_mat(Color.html(accent_hex), 0.86))
+			if seed_idx % 3 == 0:
+				_add_cyl(gear, "RainHat", Vector3(0.0, 1.65, 0.0), 0.15, 0.28, 0.12, _make_mat(Color.html("#E6B34C"), 0.78))
+
+	# Mood-reactive weather accessory
+	if mood_kind == "sun" and seed_idx % 2 == 0:
+		_add_box(gear, "SunShades", Vector3(0.0, 1.44, -0.18), Vector3(0.24, 0.07, 0.04), _make_mat(Color.html("#1C2430"), 0.30, 0.50))
+	elif (mood_kind == "moon" or mood_kind == "dusk") and level_id != LEVEL_ALPINE:
+		_add_cyl(gear, "EveningScarf", Vector3(0.0, 1.23, 0.0), 0.19, 0.21, 0.09, _make_mat(Color.html("#E8B968"), 0.88))
+
+	node.set_meta("wardrobe_level", level_id)
+	node.set_meta("wardrobe_outfit", outfit_tag)
+	node.set_meta("is_child_npc", is_child)
+
+
+static func attach_shopping_pouch(node: Node3D, col_hex: String = "#F0C85E") -> Node3D:
+	if node == null:
+		return null
+	var existing: Node = node.get_node_or_null("ShoppingPouch")
+	if existing != null:
+		existing.visible = true
+		return existing as Node3D
+	var pouch := _add_box(node, "ShoppingPouch", Vector3(0.26, 0.82, -0.18), Vector3(0.16, 0.18, 0.12), _make_mat(Color.html(col_hex), 0.82))
+	return pouch
+
+
+static func build_stylized_person(parent: Node3D, node_name: String, level_id: String, is_child: bool = false, mood_kind: String = "day", seed_idx: int = 0) -> Node3D:
+	var root := Node3D.new()
+	root.name = node_name
+	var skin := _make_mat(Color.html("#F2C9A5"), 0.84)
+	var pants := _make_mat(Color.html("#323F52"), 0.88)
+	var body_cols: Array[String] = ["#E87D6A", "#4D8CB5", "#68B58A", "#E6B34C", "#9C76B8"]
+	var body := _make_mat(Color.html(body_cols[seed_idx % body_cols.size()]), 0.86)
+	var hair_cols: Array[String] = ["#4A3122", "#262328", "#8B5E34", "#B87A40"]
+	var hair := _make_mat(Color.html(hair_cols[seed_idx % hair_cols.size()]), 0.88)
+
+	_add_box(root, "LegL", Vector3(-0.10, 0.34, 0.0), Vector3(0.13, 0.68, 0.13), pants)
+	_add_box(root, "LegR", Vector3(0.10, 0.34, 0.0), Vector3(0.13, 0.68, 0.13), pants)
+	_add_box(root, "Torso", Vector3(0.0, 0.96, 0.0), Vector3(0.42, 0.56, 0.26), body)
+	var head := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.21
+	sm.height = 0.42
+	head.mesh = sm
+	head.material_override = skin
+	head.position = Vector3(0.0, 1.46, 0.0)
+	head.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(head)
+	_add_cyl(root, "HairCap", Vector3(0.0, 1.56, 0.02), 0.19, 0.22, 0.18, hair)
+	_add_box(root, "EyeL", Vector3(-0.07, 1.46, -0.19), Vector3(0.04, 0.05, 0.03), _make_mat(Color.html("#1B1F27"), 0.35))
+	_add_box(root, "EyeR", Vector3(0.07, 1.46, -0.19), Vector3(0.04, 0.05, 0.03), _make_mat(Color.html("#1B1F27"), 0.35))
+
+	if is_child:
+		root.scale = Vector3.ONE * 0.64
+	apply_citizen_outfit(root, level_id, is_child, mood_kind, seed_idx)
+	parent.add_child(root)
+	return root

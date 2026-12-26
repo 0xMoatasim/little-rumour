@@ -23,6 +23,46 @@ func _ready() -> void:
 	_build_koi_pond_maple_and_spout()
 	_build_bistro_cafes()
 	_build_butterflies_motes_and_birds()
+	_setup_atmosphere_curiosity_and_wardrobe()
+
+
+func _setup_atmosphere_curiosity_and_wardrobe() -> void:
+	var root_node: Node = get_parent()
+	if root_node == null:
+		return
+	var sun: DirectionalLight3D = root_node.get_node_or_null("DirectionalLight3D") as DirectionalLight3D
+	if sun == null:
+		sun = root_node.get_node_or_null("SunLight") as DirectionalLight3D
+	var we: WorldEnvironment = root_node.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	var atm := DynamicAtmosphereDirector.new()
+	atm.name = "DynamicAtmosphereDirector"
+	add_child(atm)
+	atm.setup("world_01", sun, we)
+
+	var hub := CuriosityHubDirector.new()
+	hub.name = "CuriosityHubDirector"
+	add_child(hub)
+	var kid_loop: Array[Vector3] = [
+		Vector3(8.5, 0.0, 14.5),
+		Vector3(16.5, 0.0, 18.0),
+		Vector3(21.0, 0.0, 13.0),
+		Vector3(13.0, 0.0, 17.2),
+	]
+	hub.setup("world_01", Vector3(14.5, 0.0, 11.5), atm.get_mood_kind(), kid_loop)
+	call_deferred("_apply_level1_officer_uniform", atm.get_mood_kind())
+
+
+func _apply_level1_officer_uniform(mood_kind: String) -> void:
+	var root_node: Node = get_parent()
+	if root_node == null:
+		return
+	var stack: Array[Node] = [root_node]
+	while not stack.is_empty():
+		var cur: Node = stack.pop_back()
+		if cur is Node3D and (cur.name.to_lower().contains("officer") or (cur.has_meta("role") and str(cur.get_meta("role")).to_lower().contains("officer"))):
+			NpcWardrobe.apply_officer_uniform(cur as Node3D, "world_01", mood_kind)
+		for ch: Node in cur.get_children():
+			stack.append(ch)
 
 
 func _mat(col: Color, rough: float = 0.86, metal: float = 0.0, emit: Color = Color.BLACK, emit_e: float = 0.0, alpha: float = 1.0) -> StandardMaterial3D:

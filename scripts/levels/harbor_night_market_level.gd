@@ -172,9 +172,33 @@ func _ready() -> void:
 	_build_seagulls_and_fireflies()
 	_build_navigation_region()
 	_spawn_harbor_cast()
+	_setup_atmosphere_curiosity_and_wardrobe()
 	_spawn_player_and_camera()
 	_build_hud_and_aliases()
 	_show_banner("HARBOR NIGHT MARKET • %s" % TWIST_HEADLINES[_active_twist], 4.2)
+
+
+func _setup_atmosphere_curiosity_and_wardrobe() -> void:
+	var we: WorldEnvironment = get_node_or_null("WorldEnvironment") as WorldEnvironment
+	var atm := DynamicAtmosphereDirector.new()
+	atm.name = "DynamicAtmosphereDirector"
+	add_child(atm)
+	atm.setup("world_04", _moon_light, we)
+
+	var hub := CuriosityHubDirector.new()
+	hub.name = "CuriosityHubDirector"
+	add_child(hub)
+	var kid_loop: Array[Vector3] = [
+		Vector3(-15.5, 0.1, 17.5),
+		Vector3(-6.0, 0.1, 19.5),
+		Vector3(-3.0, 0.1, 14.0),
+		Vector3(-11.5, 0.1, 20.5),
+	]
+	hub.setup("world_04", Vector3(-11.0, 0.1, 12.8), atm.get_mood_kind(), kid_loop)
+	for od: Dictionary in _officers:
+		var onode: Node3D = od.get("node") as Node3D
+		if onode != null:
+			NpcWardrobe.apply_officer_uniform(onode, "world_04", atm.get_mood_kind())
 
 
 # === LevelContract.gd Required Methods ===

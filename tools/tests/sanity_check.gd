@@ -637,7 +637,87 @@ func _run_all_checks() -> void:
 			"Legacy user://save.json & user://profiles/ purged cleanly to %s with Levels 1-4 open" % cur_ver
 		)
 
+	await _verify_wardrobe_hubs_and_atmosphere()
 	_finish_and_exit()
+
+
+func _verify_wardrobe_hubs_and_atmosphere() -> void:
+	# Verify all 4 levels have:
+	# 1) Unified Policeman with distinct wardrobe outfits across all 4 levels
+	# 2) Signature curiosity stall + mid-size centerpiece + >= 4 shoppers
+	# 3) Running children (>= 3) that actively displace over time
+	# 4) DynamicAtmosphereDirector mood rotation & strict light/exposure/OmniLight caps
+	var specs: Array[Dictionary] = [
+		{"id": "world_01", "path": "res://scenes/world/TestPlaza.tscn", "stall": "OldTownCurioStall", "center": "BrassBirdOrreryDisplay", "outfit": "old_town_summer_blue"},
+		{"id": "world_02", "path": "res://scenes/levels/SkylineAirport.tscn", "stall": "AirportSouvenirBooth", "center": "DisplayJetlinerCenterpiece", "outfit": "airport_highvis_security"},
+		{"id": "world_03", "path": "res://scenes/levels/SwissAlpineVillage.tscn", "stall": "AlpineCraftStall", "center": "ChaletSnowGlobeDisplay", "outfit": "alpine_winter_parka"},
+		{"id": "world_04", "path": "res://scenes/levels/HarborNightMarket.tscn", "stall": "HarborPearlStore", "center": "MidSizePearlDisplay", "outfit": "harbor_coastal_peacoat"},
+	]
+	var seen_outfits: Array[String] = []
+	for sp: Dictionary in specs:
+		var ps: PackedScene = load(str(sp["path"])) as PackedScene
+		var inst: Node = ps.instantiate()
+		root.add_child(inst)
+		for _f: int in range(3):
+			await process_frame
+		var lid: String = str(sp["id"])
+		var stall: Node = inst.find_child(str(sp["stall"]), true, false)
+		var center: Node = inst.find_child(str(sp["center"]), true, false)
+		_assert(stall != null and center != null, "%s has %s + %s" % [lid, str(sp["stall"]), str(sp["center"])])
+
+		var hub: CuriosityHubDirector = inst.find_child("CuriosityHubDirector", true, false) as CuriosityHubDirector
+		_assert(hub != null and hub.get_shopper_count() >= 4, "%s curiosity hub has >= 4 rotating shoppers" % lid)
+		if hub != null and hub.get_running_children_count() >= 3:
+			var kids: Array[Node3D] = hub.get_children_nodes()
+			var p0: Vector3 = kids[0].position
+			for _f2: int in range(12):
+				await process_frame
+			var moved: float = kids[0].position.distance_to(p0)
+			_assert(moved > 0.08, "%s running children displace actively (moved=%.2fm)" % [lid, moved])
+		else:
+			_assert(false, "%s has >= 3 running children" % lid)
+
+		var atm: DynamicAtmosphereDirector = inst.find_child("DynamicAtmosphereDirector", true, false) as DynamicAtmosphereDirector
+		if atm != null:
+			var m1: String = atm.get_mood_name()
+			var m2: String = atm.cycle_mood()
+			_assert(m1 != "" and m2 != "" and m1 != m2, "%s DynamicAtmosphereDirector cycles moods (%s -> %s)" % [lid, m1, m2])
+		else:
+			_assert(false, "%s has DynamicAtmosphereDirector" % lid)
+
+		var dirs: Array[Node] = _find_by_class_excluding(inst, "DirectionalLight3D", "TitleStage")
+		var d_ok: bool = true
+		for dn: Node in dirs:
+			var dl: DirectionalLight3D = dn as DirectionalLight3D
+			if dl.light_energy < 0.54 or dl.light_energy > 0.90:
+				d_ok = false
+		_assert(d_ok, "%s DirectionalLight3D energy within safe cap" % lid)
+
+		var omnis: Array[Node] = _find_by_class_excluding(inst, "OmniLight3D", "TitleStage")
+		var active_omnis: int = 0
+		for onode: Node in omnis:
+			if (onode as OmniLight3D).visible:
+				active_omnis += 1
+		_assert(active_omnis <= 6, "%s active OmniLight3D count <= 6 (got %d/%d)" % [lid, active_omnis, omnis.size()])
+
+		# Check unified officer uniform metadata
+		var found_outfit: String = ""
+		var stack: Array[Node] = [inst]
+		while not stack.is_empty():
+			var cur: Node = stack.pop_back()
+			if cur.has_meta("wardrobe_unified_officer") and bool(cur.get_meta("wardrobe_unified_officer")):
+				found_outfit = str(cur.get_meta("wardrobe_outfit"))
+				break
+			for ch: Node in cur.get_children():
+				stack.append(ch)
+		_assert(found_outfit == str(sp["outfit"]), "%s unified Policeman outfit == %s (got %s)" % [lid, str(sp["outfit"]), found_outfit])
+		if found_outfit != "" and not (found_outfit in seen_outfits):
+			seen_outfits.append(found_outfit)
+
+		inst.queue_free()
+		await process_frame
+
+	_assert(seen_outfits.size() == 4, "Unified Policeman wears 4 distinct level uniforms (%d/4)" % seen_outfits.size())
 
 
 func _find_by_class(root_node: Node, cls_name: String) -> Array[Node]:
@@ -646,6 +726,17 @@ func _find_by_class(root_node: Node, cls_name: String) -> Array[Node]:
 		out.append(root_node)
 	for ch: Node in root_node.get_children():
 		out.append_array(_find_by_class(ch, cls_name))
+	return out
+
+
+func _find_by_class_excluding(root_node: Node, cls_name: String, skip_name: String) -> Array[Node]:
+	var out: Array[Node] = []
+	if root_node.name == skip_name:
+		return out
+	if root_node.get_class() == cls_name:
+		out.append(root_node)
+	for ch: Node in root_node.get_children():
+		out.append_array(_find_by_class_excluding(ch, cls_name, skip_name))
 	return out
 
 
