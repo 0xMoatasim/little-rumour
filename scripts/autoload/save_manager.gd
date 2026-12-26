@@ -9,6 +9,7 @@ const SAVE_TMP_PATH: String = "user://save.tmp"
 const SAVE_BAK_PATH: String = "user://save.bak"
 const SAVE_CORRUPT_PATH: String = "user://save.corrupt.json"
 const SCHEMA_VERSION: int = 3
+const CURRENT_BUILD_SAVE_VERSION: String = "little_rumour_v1_0_clean"
 
 var data: Dictionary = {}
 var _active_save_path: String = SAVE_PATH
@@ -27,6 +28,7 @@ func _build_defaults() -> Dictionary:
 	return {
 		"version": 1,
 		"schema_version": SCHEMA_VERSION,
+		"build_save_version": CURRENT_BUILD_SAVE_VERSION,
 		"progression": ProgressionManager.normalize_progression({}),
 		"worlds": {
 			"world_01_sunlit_town": {
@@ -100,48 +102,79 @@ func _build_defaults() -> Dictionary:
 	}
 
 
+func purge_legacy_user_data() -> void:
+	_remove_dir_recursive("user://profiles")
+	var da: DirAccess = DirAccess.open("user://")
+	if da != null:
+		da.list_dir_begin()
+		var fname: String = da.get_next()
+		while not fname.is_empty():
+			if not da.current_is_dir():
+				var low: String = fname.to_lower()
+				if low.begins_with("auth") or low.begins_with("tiny_rumor") or low.ends_with(".tmp"):
+					DirAccess.remove_absolute("user://" + fname)
+			fname = da.get_next()
+		da.list_dir_end()
+
+
+func _remove_dir_recursive(dir_path: String) -> void:
+	var da: DirAccess = DirAccess.open(dir_path)
+	if da == null:
+		return
+	da.list_dir_begin()
+	var fname: String = da.get_next()
+	while not fname.is_empty():
+		if fname != "." and fname != "..":
+			var full: String = dir_path.path_join(fname)
+			if da.current_is_dir():
+				_remove_dir_recursive(full)
+			else:
+				DirAccess.remove_absolute(full)
+		fname = da.get_next()
+	da.list_dir_end()
+	DirAccess.remove_absolute(dir_path)
+
+
+func _purge_save_files() -> void:
+	if FileAccess.file_exists(SAVE_PATH):
+		DirAccess.remove_absolute(SAVE_PATH)
+	if FileAccess.file_exists(SAVE_BAK_PATH):
+		DirAccess.remove_absolute(SAVE_BAK_PATH)
+	if FileAccess.file_exists(SAVE_TMP_PATH):
+		DirAccess.remove_absolute(SAVE_TMP_PATH)
+
+
 func load_data() -> void:
+	# Always purge legacy profiles/temp files first (deterministic on Web IndexedDB & Desktop)
+	purge_legacy_user_data()
 	data = _build_defaults()
 	_write_locked_future_schema = false
 	_last_load_error = ""
 
-	# 1. Try primary save.json
 	if FileAccess.file_exists(SAVE_PATH):
-		var primary_res: Dictionary = _try_load_file(SAVE_PATH)
-		if bool(primary_res.get("ok", false)):
-			_last_load_source = "save.json"
-			return
-		if String(primary_res.get("status", "")) == "future_schema":
-			# Preserve unknown future schema file and refuse to overwrite it!
-			_write_locked_future_schema = true
-			_last_load_source = "future_schema_refused"
-			_last_load_error = String(primary_res.get("error", ""))
-			return
-		_preserve_corrupt_file(SAVE_PATH)
+		var f: FileAccess = FileAccess.open(SAVE_PATH, FileAccess.READ)
+		if f != null:
+			var raw_text: String = f.get_as_text()
+			f.close()
+			var json := JSON.new()
+			if json.parse(raw_text) == OK and typeof(json.data) == TYPE_DICTIONARY:
+				var parsed: Dictionary = json.data as Dictionary
+				var ver: String = String(parsed.get("build_save_version", ""))
+				# Strict version match — NEVER migrate old or unversioned saves!
+				if ver == CURRENT_BUILD_SAVE_VERSION:
+					var res: Dictionary = _load_from_json_detailed(raw_text)
+					if bool(res.get("ok", false)):
+						_last_load_source = "save.json"
+						return
+				else:
+					_purge_save_files()
+					data = _build_defaults()
+					_last_load_source = "purged_legacy"
+					save_data()
+					return
+		_purge_save_files()
 
-	# 2. Try backup save.bak
-	if FileAccess.file_exists(SAVE_BAK_PATH):
-		var bak_res: Dictionary = _try_load_file(SAVE_BAK_PATH)
-		if bool(bak_res.get("ok", false)):
-			_last_load_source = "save.bak"
-			save_data()
-			return
-		if String(bak_res.get("status", "")) == "future_schema":
-			_write_locked_future_schema = true
-			_last_load_source = "future_schema_refused"
-			_last_load_error = String(bak_res.get("error", ""))
-			return
-
-	# 3. Try Web localStorage fallback
-	var web_raw: String = WebStorage.read_local_storage()
-	if not web_raw.strip_edges().is_empty():
-		var web_res: Dictionary = _load_from_json_detailed(web_raw)
-		if bool(web_res.get("ok", false)):
-			_last_load_source = "localStorage"
-			save_data()
-			return
-
-	# 4. New profile
+	data = _build_defaults()
 	_last_load_source = "new"
 	save_data()
 
@@ -187,16 +220,12 @@ func _load_from_json_detailed(raw_text: String) -> Dictionary:
 		data = _build_defaults()
 		return {"ok": false, "status": "corrupt", "error": "Invalid JSON"}
 
-	var mig: Dictionary = SaveMigrations.migrate(json.data as Dictionary)
-	if not bool(mig.get("ok", false)):
+	var parsed: Dictionary = json.data as Dictionary
+	if String(parsed.get("build_save_version", "")) != CURRENT_BUILD_SAVE_VERSION:
 		data = _build_defaults()
-		return {
-			"ok": false,
-			"status": String(mig.get("status", "corrupt")),
-			"error": String(mig.get("error", "Migration failed")),
-		}
+		return {"ok": false, "status": "legacy_version_rejected", "error": "Legacy save rejected"}
 
-	_merge_validated(mig["legacy_data"] as Dictionary)
+	_merge_validated(parsed)
 	return {"ok": true, "status": "ok"}
 
 

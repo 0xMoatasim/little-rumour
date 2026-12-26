@@ -607,6 +607,35 @@ func _run_all_checks() -> void:
 		_assert(mb_n != null and mb_n.text == "Main Menu", "VictoryOverlay MenuBtn reads exact 'Main Menu'")
 		vic_n.queue_free()
 
+	# 21) Clean Current-Version Save Purge (no legacy save/profile migration)
+	var sm_purge: Node = root.get_node_or_null("SaveManager")
+	if sm_purge != null:
+		var cur_ver: String = String(sm_purge.get("CURRENT_BUILD_SAVE_VERSION"))
+		DirAccess.make_dir_recursive_absolute("user://profiles")
+		var pf := FileAccess.open("user://profiles/old.json", FileAccess.WRITE)
+		if pf != null:
+			pf.store_string("{\"old_user\":true}")
+			pf.flush()
+			pf.close()
+		var sf := FileAccess.open("user://save.json", FileAccess.WRITE)
+		if sf != null:
+			sf.store_string("{\"legacy_key\":999,\"worlds\":{\"world_01_sunlit_town\":{\"best_score\":9999}}}")
+			sf.flush()
+			sf.close()
+		sm_purge.call("load_data")
+		var profiles_gone: bool = not DirAccess.dir_exists_absolute("user://profiles")
+		var d_after: Dictionary = sm_purge.get("data") as Dictionary
+		var w1_after: Dictionary = (d_after.get("worlds", {}) as Dictionary).get("world_01_sunlit_town", {}) as Dictionary
+		var w4_after: Dictionary = (d_after.get("worlds", {}) as Dictionary).get("world_04_harbor_night", {}) as Dictionary
+		_assert(
+			profiles_gone
+			and String(d_after.get("build_save_version", "")) == cur_ver
+			and not d_after.has("legacy_key")
+			and int(w1_after.get("best_score", -1)) == 0
+			and bool(w4_after.get("unlocked", false)),
+			"Legacy user://save.json & user://profiles/ purged cleanly to %s with Levels 1-4 open" % cur_ver
+		)
+
 	_finish_and_exit()
 
 
