@@ -2024,6 +2024,8 @@ func _process(delta: float) -> void:
 		_run_elapsed += dt
 	if _pouch_pause_timer > 0.0:
 		_pouch_pause_timer -= dt
+	if _pigeon != null:
+		_pigeon.set_meta("pouch_paused", _pouch_pause_timer > 0.0)
 
 	_step_wind_system(dt)
 	_step_security_officers(dt)
@@ -2225,9 +2227,6 @@ func _process(delta: float) -> void:
 				_crumbs_collected += 1
 				_add_points("drops", 150, 4)
 				_show_banner("GOLDEN CRUMB %d / 5! +150 pts" % _crumbs_collected, 2.0)
-		for rp: Vector3 in _refill_points:
-			if _pigeon.global_position.distance_to(rp) < 2.5 and _pigeon.letters_held < 3 and _pouch_pause_timer <= 0.0:
-				_pigeon.set_letters(3)
 
 	if _banner_timer > 0.0 and _banner_pill != null:
 		_banner_timer -= dt

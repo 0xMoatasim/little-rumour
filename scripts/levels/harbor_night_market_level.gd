@@ -1696,9 +1696,6 @@ func _process(delta: float) -> void:
 				_crumbs_collected += 1
 				_add_score_points("drop", 150)
 				_show_banner("GOLDEN CRUMB %d / 5! +150 pts" % _crumbs_collected, 2.0)
-		for rp: Vector3 in _refill_points:
-			if _pigeon.global_position.distance_to(rp) < 2.6 and _pigeon.letters_held < 3:
-				_pigeon.set_letters(3)
 
 	if _banner_timer > 0.0 and _banner_pill != null:
 		_banner_timer -= dt

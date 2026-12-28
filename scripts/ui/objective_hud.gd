@@ -973,6 +973,18 @@ func show_style_bonus_banner(text_str: String) -> void:
 	tw.tween_property(_combo_badge, "scale", Vector2.ONE, 0.16)
 
 
+func show_refill_toast(text_str: String = "LETTERS REFILLED (3/3)!") -> void:
+	if _last_context_msg.contains("Refill"):
+		set_context_chip("", "")
+	_combo_label.text = text_str
+	_combo_badge.visible = true
+	_combo_timer = 1.5
+	_combo_badge.pivot_offset = _combo_badge.size * 0.5
+	var tw: Tween = create_tween()
+	tw.tween_property(_combo_badge, "scale", Vector2(1.24, 1.24), 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_combo_badge, "scale", Vector2.ONE, 0.15)
+
+
 func update_world_beacons(cam: Camera3D, beacons: Array[Dictionary], edge_targets: Array[Dictionary] = []) -> void:
 	if cam == null:
 		return

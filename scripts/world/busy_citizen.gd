@@ -777,6 +777,14 @@ func _physics_process(raw_delta: float) -> void:
 			if _hat_pivot != null:
 				_hat_pivot.position = _hat_pivot.position.lerp(_hat_base_pos, 10.0 * delta)
 				_hat_pivot.rotation = _hat_pivot.rotation.lerp(_hat_base_rot, 10.0 * delta)
+			if _stumble_timer <= 0.0:
+				if _hat_pivot != null:
+					_hat_pivot.position = _hat_base_pos
+					_hat_pivot.rotation = _hat_base_rot
+				if _torso != null:
+					_torso.rotation.x = 0.0
+				if _arm_r != null:
+					_arm_r.rotation.x = 0.0
 		_animate_idle(delta, 0.0)
 		return
 

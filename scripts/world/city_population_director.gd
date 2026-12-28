@@ -506,7 +506,7 @@ func _update_smart_lock_on_and_hints() -> void:
 		if near_u != null:
 			objective_hud.set_context_chip("F / R-Click", "Swoop Whisper")
 		else:
-			objective_hud.set_context_chip("Gold Pillar", "Refill Envelopes (3/3)")
+			objective_hud.set_context_chip("", "")
 	elif target_locked:
 		objective_hud.set_context_chip("Click / E", "Deliver Rumour")
 	elif pigeon.current_state == PlayerPigeon.State.GROUND_WALK:
@@ -556,8 +556,9 @@ func _update_world_beacons_ui() -> void:
 		var near_p: RumourLetterPickup = _find_nearest_active_pickup(pigeon.global_position)
 		if near_p != null:
 			var r_pos: Vector3 = near_p.global_position + Vector3(0.0, 2.2, 0.0)
-			list.append({"pos": r_pos, "label": "REFILL", "color": Color.html("#F5C542")})
-			edge_targets.append({"pos": r_pos, "label": "REFILL", "color": Color.html("#F5C542")})
+			if pigeon.global_position.distance_to(near_p.global_position) > 12.0:
+				list.append({"pos": r_pos, "label": "REFILL", "color": Color.html("#F5C542")})
+				edge_targets.append({"pos": r_pos, "label": "REFILL", "color": Color.html("#F5C542")})
 	elif _no_spread_timer >= 12.0:
 		var cluster_pos: Vector3 = _find_best_unaware_cluster_pos()
 		if cluster_pos != Vector3.ZERO:

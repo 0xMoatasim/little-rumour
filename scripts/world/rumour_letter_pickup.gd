@@ -65,14 +65,20 @@ func _physics_process(delta: float) -> void:
 				reset_pickup()
 		return
 
-	# Check overlapping bodies in case player hovered in spot while full (3/3) and dropped one
-	if monitoring:
-		for b: Node3D in get_overlapping_bodies():
-			if b is PlayerPigeon:
-				var pig: PlayerPigeon = b as PlayerPigeon
-				if pig.letters_held < pig.max_letters:
-					_start_pull(pig)
-					return
+	# Generous 3D cylindrical auto-refill check in physics_process (zero button press required!)
+	var tree := get_tree()
+	if tree != null and visible:
+		for p_node: Node in tree.get_nodes_in_group("player"):
+			if p_node is PlayerPigeon:
+				var pig: PlayerPigeon = p_node as PlayerPigeon
+				if pig.letters_held < pig.max_letters and pig.visible and not pig.cinematic_override_active:
+					var dx: float = pig.global_position.x - global_position.x
+					var dz: float = pig.global_position.z - global_position.z
+					var dy: float = pig.global_position.y - global_position.y
+					if dx * dx + dz * dz <= 4.2 * 4.2 and dy >= -2.0 and dy <= 5.8:
+						pig.set_letters(pig.max_letters)
+						_start_pull(pig)
+						return
 
 	_visual.rotation.y += delta * 1.9
 	_visual.position.y = _base_y + sin(_bob_phase * 2.8) * 0.14

@@ -217,7 +217,7 @@ func _refresh_from_score_manager() -> void:
 		["Swoop Whisper", "+%d" % cfg.swoop_whisper_pts, "Low-altitude flyby briefing. Works even when your pouch is empty."],
 		["Clean Officer Escape", "+%d" % cfg.officer_escape_pts, "Outfly or juke a pursuing Officer for 4s. Zero arrests on record."],
 		["Chain Multiplier", "1.0x -> 2.5x", "Keep conversations active within %.1fs. 3 hits = 1.5x, 5 = 2.0x, 8+ = 2.5x." % cfg.chain_window_sec],
-		["Refill Pillars (3/3)", "3 Envelopes", "Gold refill pillars restore your mail pouch whenever supplies run dry."],
+		["Mail Posts (3/3)", "3 Envelopes", "Fly over any Mail Post to automatically restore your mail pouch whenever supplies run dry."],
 		["Officer Pursuit & Panic (0-100%)", "-%d%% on Trip" % cfg.shush_panic_penalty, "Officers spot low passes. Tripping resets Chain; you never get arrested."],
 		["Whispers & Buzz (Casebook [B])", "0% -> 100%", "Whispers track active citizen huddles. Buzz tracks town-wide rumor momentum (Escalation / Drama Max)."],
 	]

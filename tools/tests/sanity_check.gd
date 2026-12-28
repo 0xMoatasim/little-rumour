@@ -687,14 +687,34 @@ func _verify_wardrobe_hubs_and_atmosphere() -> void:
 			var mail_guide: PigeonMailGuide = inst.find_child("PigeonMailGuide", true, false) as PigeonMailGuide
 			_assert(mail_guide != null and mail_guide.get_refill_post_count() >= 2, "%s has PigeonMailGuide with >= 2 Refill Posts" % lid)
 			var pig: Node3D = inst.find_child("PlayerPigeon", true, false) as Node3D
+			if lid == "world_01":
+				var gm_i: GameManager = inst.get_node_or_null("GameManager") as GameManager
+				if gm_i != null:
+					gm_i.start_level1_gameplay()
+					await process_frame
 			if mail_guide != null and pig != null and "letters_held" in pig:
-				var orig_p: Vector3 = pig.position
-				pig.position = Vector3(10.0, 5.0, 10.0)
+				var orig_p: Vector3 = pig.global_position
+				pig.set("cinematic_override_active", false)
+				pig.visible = true
+				pig.set_meta("pouch_paused", false)
+				pig.global_position = Vector3(80.0, 5.0, 80.0)
 				pig.set("letters_held", 0)
 				await process_frame
 				_assert(mail_guide.is_guide_active(), "%s PigeonMailGuide activates golden trail at letters == 0" % lid)
-				pig.set("letters_held", 3)
-				pig.position = orig_p
+				var all_posts_ok: bool = true
+				var posts_arr: Array[Vector3] = mail_guide.get("_posts") as Array[Vector3]
+				for post_p: Vector3 in posts_arr:
+					mail_guide.set("_refill_cooldown", 0.0)
+					pig.set("letters_held", 0)
+					pig.global_position = post_p + Vector3(0.0, 2.5, 0.0)
+					await physics_frame
+					await physics_frame
+					await process_frame
+					if int(pig.get("letters_held")) != 3 or mail_guide.is_guide_active():
+						all_posts_ok = false
+				_assert(all_posts_ok and posts_arr.size() >= 2, "%s auto-refills to 3/3 automatically at +2.5m above ALL %d Mail Posts & hides guide" % [lid, posts_arr.size()])
+				pig.call("set_letters", 3)
+				pig.global_position = orig_p
 
 			var pool: Array = ComicBubble3D.get_short_rumor_pool(lid)
 			var brevity_ok: bool = not pool.is_empty()
@@ -795,6 +815,32 @@ func _verify_wardrobe_hubs_and_atmosphere() -> void:
 		dummy_off.queue_free()
 		dummy_pig.queue_free()
 		oai.free()
+
+	# Officer Hat Attachment & Hat-Pop Recovery Verification across ALL 4 Uniforms
+	var off_glb: PackedScene = load(NpcWardrobe.L1_OFFICER_GLB) as PackedScene
+	if off_glb != null:
+		for wid_u: String in ["world_01", "world_02", "world_03", "world_04"]:
+			var off_n: Node3D = off_glb.instantiate() as Node3D
+			root.add_child(off_n)
+			NpcWardrobe.apply_officer_uniform(off_n, wid_u, "day")
+			var hat_p: Node3D = off_n.find_child("HatPivot", true, false) as Node3D
+			var hs: Node3D = off_n.find_child("HeadSocket", true, false) as Node3D
+			var wgear: Node3D = off_n.get_node_or_null("WardrobeGear") as Node3D
+			var stray_root_hats: int = 0
+			if wgear != null:
+				for ch: Node in wgear.get_children():
+					if ch.name in ["PeakedCap", "WinterCap", "NauticalCap", "SunHat", "RainHat", "Beanie"]:
+						stray_root_hats += 1
+			var mounted_ok: bool = hs != null and (hs.get_child_count() == 0 or (hs.get_child(0) as Node3D).position.length() < 0.15)
+			ComedySlapstick.pop_hat_and_bounce(off_n)
+			await process_frame
+			ComedySlapstick.reset_hat_to_rest(off_n)
+			var rest_p: Vector3 = hat_p.get_meta("rest_pos") as Vector3 if (hat_p != null and hat_p.has_meta("rest_pos")) else Vector3.ZERO
+			var offset_after: float = (hat_p.position - rest_p).length() if hat_p != null else 999.0
+			var hat_local_len: float = (hs.get_child(0) as Node3D).position.length() if (hs != null and hs.get_child_count() > 0) else 0.0
+			_assert(stray_root_hats == 0 and mounted_ok and hat_local_len < 0.15 and offset_after < 0.01, "Officer %s single attached hat recovers cleanly (stray=%d hat_pos=%.2f rest_err=%.3f)" % [wid_u, stray_root_hats, hat_local_len, offset_after])
+			root.remove_child(off_n)
+			off_n.free()
 
 	# WardrobeManager & WindSystem Verification (All 10 unlocked, Auto-Adapt, Shake-Off, 4-level Wind)
 	var sm_w: Node = root.get_node_or_null("SaveManager")

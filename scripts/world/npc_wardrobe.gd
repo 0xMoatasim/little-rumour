@@ -2,8 +2,8 @@ class_name NpcWardrobe
 extends RefCounted
 
 # Unified recurring character wardrobe system across all 4 levels:
-# Keeps our recognizable Policeman/Officer, citizens, vendors, and running children
-# consistent while swapping outfits & weather accessories per level and active mood.
+# - Strictly ONE hat mounted cleanly on HeadSocket (inside HatPivot/Head), NEVER floating above skull!
+# - Preserves GLB HatPivot cap when matching role, or hides base hat meshes cleanly when swapping.
 
 const LEVEL_OLD_TOWN: String = "world_01"
 const LEVEL_AIRPORT: String = "world_02"
@@ -72,6 +72,10 @@ static func _clear_old_wardrobe(node: Node3D) -> void:
 	var old: Node = node.get_node_or_null("WardrobeGear")
 	if old != null:
 		old.queue_free()
+	var hs: Node = node.find_child("HeadSocket", true, false)
+	if hs != null:
+		for ch: Node in hs.get_children():
+			ch.queue_free()
 
 
 static func _ensure_gear_root(node: Node3D) -> Node3D:
@@ -82,16 +86,74 @@ static func _ensure_gear_root(node: Node3D) -> Node3D:
 	return gear
 
 
+static func _set_base_hat_meshes_visible(hat_pivot: Node3D, vis: bool) -> void:
+	if hat_pivot == null:
+		return
+	hat_pivot.visible = true
+	for ch: Node in hat_pivot.get_children():
+		if ch.name == "HeadSocket":
+			continue
+		if ch is Node3D:
+			(ch as Node3D).visible = vis
+
+
+static func _ensure_head_socket(node: Node3D) -> Node3D:
+	var hat_pivot: Node3D = node.find_child("HatPivot", true, false) as Node3D
+	if hat_pivot != null:
+		if not hat_pivot.has_meta("rest_pos"):
+			hat_pivot.set_meta("rest_pos", hat_pivot.position)
+			hat_pivot.set_meta("rest_rot", hat_pivot.rotation)
+		var existing: Node3D = hat_pivot.get_node_or_null("HeadSocket") as Node3D
+		if existing != null:
+			for ch: Node in existing.get_children():
+				ch.queue_free()
+			return existing
+		var hs := Node3D.new()
+		hs.name = "HeadSocket"
+		hs.position = Vector3.ZERO
+		hat_pivot.add_child(hs)
+		return hs
+	var head: Node3D = node.find_child("Head", true, false) as Node3D
+	if head != null:
+		var existing2: Node3D = head.get_node_or_null("HeadSocket") as Node3D
+		if existing2 != null:
+			for ch: Node in existing2.get_children():
+				ch.queue_free()
+			return existing2
+		var hs2 := Node3D.new()
+		hs2.name = "HeadSocket"
+		hs2.position = Vector3(0.0, 0.43, 0.0)
+		head.add_child(hs2)
+		return hs2
+	var gear: Node3D = node.get_node_or_null("WardrobeGear") as Node3D
+	var hs3 := Node3D.new()
+	hs3.name = "HeadSocket"
+	hs3.position = Vector3(0.0, 1.68, 0.0)
+	if gear != null:
+		gear.add_child(hs3)
+	else:
+		node.add_child(hs3)
+	return hs3
+
+
+static func _attach_head_shades(node: Node3D, mat: Material, node_name: String = "Sunglasses") -> void:
+	var head: Node3D = node.find_child("Head", true, false) as Node3D
+	if head != null:
+		# Blender GLB Head faces +Z locally inside Rig (rotated PI when calibrated)
+		_add_box(head, node_name, Vector3(0.0, 0.06, 0.19), Vector3(0.28, 0.08, 0.05), mat)
+	else:
+		var gear: Node3D = node.get_node_or_null("WardrobeGear") as Node3D
+		if gear != null:
+			_add_box(gear, node_name, Vector3(0.0, 1.44, -0.19), Vector3(0.28, 0.08, 0.05), mat)
+
+
 static func calibrate_character_forward(node: Node3D) -> void:
-	# Level 1 Blender character GLBs face +Z; rotate inner rig by PI so local -Z is visual face forward.
-	# Skip if BusyCitizen already calibrated its ModelRoot, or if already calibrated here.
 	if node == null or (node.has_meta("visual_forward_calibrated") and bool(node.get_meta("visual_forward_calibrated"))):
 		return
 	var rig: Node3D = node.get_node_or_null("CharacterRig") as Node3D
 	if rig != null:
 		rig.rotation.y = PI
 	else:
-		# Direct GLB instance (e.g. COMMUTER_GLB.instantiate()): rotate its first child mesh/skeleton root
 		for ch: Node in node.get_children():
 			if ch is Node3D and ch.name != "WardrobeGear" and ch.name != "ShoppingPouch" and not ch.name.contains("Bubble") and not ch.name.contains("Area"):
 				var c3: Node3D = ch as Node3D
@@ -106,43 +168,49 @@ static func apply_officer_uniform(node: Node3D, level_id: String, mood_kind: Str
 	if not node.is_class("CharacterBody3D"):
 		calibrate_character_forward(node)
 	var gear: Node3D = _ensure_gear_root(node)
+	var hat_pivot: Node3D = node.find_child("HatPivot", true, false) as Node3D
+	var head_sock: Node3D = _ensure_head_socket(node)
 	var uniform_name: String = str(UNIFORM_LABELS.get(level_id, "old_town_summer_blue"))
 
 	match level_id:
 		LEVEL_OLD_TOWN:
-			# Classic crisp summer blue uniform + peaked cap + brass whistle
-			_add_box(gear, "SummerBelt", Vector3(0.0, 0.88, 0.0), Vector3(0.46, 0.08, 0.30), _make_mat(Color.html("#1F3F6B"), 0.84))
-			_add_box(gear, "SummerBadge", Vector3(-0.11, 1.12, -0.16), Vector3(0.08, 0.09, 0.04), _make_mat(Color.html("#F0C84B"), 0.35, 0.72))
-			_add_cyl(gear, "PeakedCap", Vector3(0.0, 1.66, 0.0), 0.22, 0.24, 0.14, _make_mat(Color.html("#224A7E"), 0.84))
-			_add_box(gear, "CapVisor", Vector3(0.0, 1.60, -0.18), Vector3(0.26, 0.04, 0.16), _make_mat(Color.html("#142133"), 0.72))
-			_add_cyl(gear, "BrassWhistle", Vector3(0.18, 1.04, -0.18), 0.035, 0.035, 0.12, _make_mat(Color.html("#E6B83A"), 0.30, 0.80), Vector3(90.0, 0.0, 0.0))
+			# citizen_officer.glb already has HatPivot blue peaked cap, badge & whistle!
+			# Keep strictly that ONE built-in cap (NEVER spawn a duplicate PeakedCap on top!)
+			if hat_pivot != null:
+				_set_base_hat_meshes_visible(hat_pivot, true)
+			else:
+				_add_cyl(head_sock, "PeakedCap", Vector3(0.0, 0.04, 0.0), 0.22, 0.24, 0.14, _make_mat(Color.html("#224A7E"), 0.84))
 		LEVEL_AIRPORT:
-			# High-vis coral-lime aviation security vest + sunglasses + glowing orange marshaling wands
+			# Keep base cap OR wear aviation cap cleanly + High-Vis vest + shades on Head + wands
+			if hat_pivot != null:
+				_set_base_hat_meshes_visible(hat_pivot, true)
 			_add_box(gear, "HiVisVest", Vector3(0.0, 1.02, 0.0), Vector3(0.49, 0.44, 0.34), _make_mat(Color.html("#A6E22E"), 0.80))
 			_add_box(gear, "HiVisStripe", Vector3(0.0, 0.94, 0.0), Vector3(0.51, 0.08, 0.36), _make_mat(Color.html("#FF6E4A"), 0.76, 0.0, 0.20))
-			_add_box(gear, "Sunglasses", Vector3(0.0, 1.44, -0.19), Vector3(0.28, 0.09, 0.05), _make_mat(Color.html("#151C28"), 0.25, 0.65))
+			_attach_head_shades(node, _make_mat(Color.html("#151C28"), 0.25, 0.65), "Sunglasses")
 			var wand_mat := _make_mat(Color.html("#FF7B1C"), 0.45, 0.0, 1.65)
 			_add_cyl(gear, "MarshalWandL", Vector3(-0.30, 1.12, -0.22), 0.032, 0.032, 0.40, wand_mat, Vector3(38.0, 0.0, 14.0))
 			_add_cyl(gear, "MarshalWandR", Vector3(0.30, 1.12, -0.22), 0.032, 0.032, 0.40, wand_mat, Vector3(38.0, 0.0, -14.0))
 		LEVEL_ALPINE:
-			# Insulated crimson-and-navy winter patrol parka + warm scarf + winter patrol cap
+			# Hide base police cap mesh & attach strictly ONE WinterCap inside HeadSocket
+			_set_base_hat_meshes_visible(hat_pivot, false)
 			_add_box(gear, "WinterParka", Vector3(0.0, 0.98, 0.0), Vector3(0.54, 0.52, 0.38), _make_mat(Color.html("#B83238"), 0.88))
 			_add_box(gear, "ParkaTrim", Vector3(0.0, 0.76, 0.0), Vector3(0.56, 0.10, 0.40), _make_mat(Color.html("#1B3358"), 0.88))
 			_add_cyl(gear, "WarmScarf", Vector3(0.0, 1.24, 0.0), 0.22, 0.24, 0.12, _make_mat(Color.html("#F2C45A"), 0.90))
 			_add_box(gear, "ScarfTail", Vector3(0.14, 1.06, -0.18), Vector3(0.10, 0.30, 0.06), _make_mat(Color.html("#F2C45A"), 0.90), Vector3(0.0, 0.0, -10.0))
-			_add_cyl(gear, "WinterCap", Vector3(0.0, 1.66, 0.0), 0.18, 0.25, 0.20, _make_mat(Color.html("#1B3358"), 0.88))
-			_add_box(gear, "CapPom", Vector3(0.0, 1.79, 0.0), Vector3(0.10, 0.10, 0.10), _make_mat(Color.html("#E8544A"), 0.90))
+			var wc := _add_cyl(head_sock, "WinterCap", Vector3(0.0, 0.02, 0.0), 0.16, 0.23, 0.18, _make_mat(Color.html("#1B3358"), 0.88))
+			_add_box(wc, "CapPom", Vector3(0.0, 0.12, 0.0), Vector3(0.09, 0.09, 0.09), _make_mat(Color.html("#E8544A"), 0.90))
 		LEVEL_HARBOR:
-			# Dark navy coastal peacoat/rain-slicker + nautical cap + warm glowing handheld harbor lantern
+			# Hide base police cap mesh & attach strictly ONE NauticalCap inside HeadSocket
+			_set_base_hat_meshes_visible(hat_pivot, false)
 			_add_box(gear, "CoastalPeacoat", Vector3(0.0, 0.94, 0.0), Vector3(0.52, 0.58, 0.36), _make_mat(Color.html("#162840"), 0.82))
 			_add_box(gear, "CoatButtons", Vector3(0.0, 1.02, -0.19), Vector3(0.16, 0.30, 0.03), _make_mat(Color.html("#E5C04B"), 0.36, 0.72))
-			_add_cyl(gear, "NauticalCap", Vector3(0.0, 1.66, 0.0), 0.24, 0.23, 0.15, _make_mat(Color.html("#EFEBE0"), 0.85))
-			_add_box(gear, "NauticalBand", Vector3(0.0, 1.61, 0.0), Vector3(0.46, 0.06, 0.46), _make_mat(Color.html("#182C48"), 0.84))
+			var nc := _add_cyl(head_sock, "NauticalCap", Vector3(0.0, 0.02, 0.0), 0.23, 0.22, 0.14, _make_mat(Color.html("#EFEBE0"), 0.85))
+			_add_box(nc, "NauticalBand", Vector3(0.0, -0.04, 0.0), Vector3(0.45, 0.05, 0.45), _make_mat(Color.html("#182C48"), 0.84))
 			_add_cyl(gear, "HarborLantern", Vector3(0.32, 0.96, -0.20), 0.09, 0.08, 0.20, _make_mat(Color.html("#FFD074"), 0.40, 0.0, 1.90))
 			_add_cyl(gear, "LanternCap", Vector3(0.32, 1.08, -0.20), 0.05, 0.11, 0.06, _make_mat(Color.html("#222B36"), 0.55, 0.65))
 
 	if mood_kind == "sun" and level_id != LEVEL_AIRPORT:
-		_add_box(gear, "MoodSunglasses", Vector3(0.0, 1.44, -0.19), Vector3(0.26, 0.08, 0.04), _make_mat(Color.html("#1A2230"), 0.28, 0.55))
+		_attach_head_shades(node, _make_mat(Color.html("#1A2230"), 0.28, 0.55), "MoodSunglasses")
 
 	node.set_meta("wardrobe_unified_officer", true)
 	node.set_meta("wardrobe_level", level_id)
@@ -155,6 +223,8 @@ static func apply_citizen_outfit(node: Node3D, level_id: String, is_child: bool 
 	if not node.is_class("CharacterBody3D"):
 		calibrate_character_forward(node)
 	var gear: Node3D = _ensure_gear_root(node)
+	var hat_pivot: Node3D = node.find_child("HatPivot", true, false) as Node3D
+	var head_sock: Node3D = _ensure_head_socket(node)
 	var palette_ot: Array[String] = ["#F2C45A", "#E87D6A", "#68B5A8", "#9BC46E"]
 	var palette_ap: Array[String] = ["#3A7CA5", "#E86F51", "#4A5A70", "#E9C46A"]
 	var palette_al: Array[String] = ["#B83A43", "#2F6F5E", "#D98A3C", "#425B84"]
@@ -167,7 +237,8 @@ static func apply_citizen_outfit(node: Node3D, level_id: String, is_child: bool 
 			accent_hex = palette_ot[seed_idx % palette_ot.size()]
 			outfit_tag = "old_town_summer_kid" if is_child else "old_town_summer"
 			if seed_idx % 2 == 0 or is_child:
-				_add_cyl(gear, "SunHat", Vector3(0.0, 1.66, 0.0), 0.16, 0.30, 0.10, _make_mat(Color.html("#EED6A1"), 0.88))
+				_set_base_hat_meshes_visible(hat_pivot, false)
+				_add_cyl(head_sock, "SunHat", Vector3(0.0, 0.01, 0.0), 0.15, 0.28, 0.09, _make_mat(Color.html("#EED6A1"), 0.88))
 		LEVEL_AIRPORT:
 			accent_hex = palette_ap[seed_idx % palette_ap.size()]
 			outfit_tag = "airport_travel_kid" if is_child else "airport_travel"
@@ -176,19 +247,20 @@ static func apply_citizen_outfit(node: Node3D, level_id: String, is_child: bool 
 		LEVEL_ALPINE:
 			accent_hex = palette_al[seed_idx % palette_al.size()]
 			outfit_tag = "alpine_winter_kid" if is_child else "alpine_winter"
+			_set_base_hat_meshes_visible(hat_pivot, false)
 			_add_box(gear, "PuffyCoat", Vector3(0.0, 0.98, 0.0), Vector3(0.52, 0.48, 0.36), _make_mat(Color.html(accent_hex), 0.89))
-			_add_cyl(gear, "Beanie", Vector3(0.0, 1.66, 0.0), 0.14, 0.23, 0.19, _make_mat(Color.html(accent_hex), 0.90))
+			_add_cyl(head_sock, "Beanie", Vector3(0.0, 0.02, 0.0), 0.14, 0.22, 0.17, _make_mat(Color.html(accent_hex), 0.90))
 			_add_cyl(gear, "WinterScarf", Vector3(0.0, 1.24, 0.0), 0.20, 0.22, 0.10, _make_mat(Color.html("#F0DFB8"), 0.90))
 		LEVEL_HARBOR:
 			accent_hex = palette_hb[seed_idx % palette_hb.size()]
 			outfit_tag = "harbor_coastal_kid" if is_child else "harbor_coastal"
 			_add_box(gear, "CoastalSweater", Vector3(0.0, 0.98, 0.0), Vector3(0.48, 0.44, 0.32), _make_mat(Color.html(accent_hex), 0.86))
 			if seed_idx % 3 == 0:
-				_add_cyl(gear, "RainHat", Vector3(0.0, 1.65, 0.0), 0.15, 0.28, 0.12, _make_mat(Color.html("#E6B34C"), 0.78))
+				_set_base_hat_meshes_visible(hat_pivot, false)
+				_add_cyl(head_sock, "RainHat", Vector3(0.0, 0.01, 0.0), 0.15, 0.27, 0.11, _make_mat(Color.html("#E6B34C"), 0.78))
 
-	# Mood-reactive weather accessory
 	if mood_kind == "sun" and seed_idx % 2 == 0:
-		_add_box(gear, "SunShades", Vector3(0.0, 1.44, -0.18), Vector3(0.24, 0.07, 0.04), _make_mat(Color.html("#1C2430"), 0.30, 0.50))
+		_attach_head_shades(node, _make_mat(Color.html("#1C2430"), 0.30, 0.50), "SunShades")
 	elif (mood_kind == "moon" or mood_kind == "dusk") and level_id != LEVEL_ALPINE:
 		_add_cyl(gear, "EveningScarf", Vector3(0.0, 1.23, 0.0), 0.19, 0.21, 0.09, _make_mat(Color.html("#E8B968"), 0.88))
 
@@ -235,7 +307,7 @@ static func build_unified_person(parent: Node3D, node_name: String, level_id: St
 			inst.name = "CharacterRig"
 			root.add_child(inst)
 			if is_child:
-				var head: Node3D = inst.find_child("HeadPivot", true, false) as Node3D
+				var head: Node3D = inst.find_child("Head", true, false) as Node3D
 				if head != null:
 					head.scale = Vector3.ONE * 1.14
 	if is_child:

@@ -99,6 +99,8 @@ func step_officers(
 			od["grace_t"] = maxf(0.0, float(od["grace_t"]) - dt)
 		if float(od.get("tripped_t", 0.0)) > 0.0:
 			od["tripped_t"] = maxf(0.0, float(od["tripped_t"]) - dt)
+			if float(od["tripped_t"]) <= 0.0:
+				ComedySlapstick.reset_hat_to_rest(onode)
 			continue
 		if float(od.get("breath_t", 0.0)) > 0.0:
 			od["breath_t"] = maxf(0.0, float(od["breath_t"]) - dt)
