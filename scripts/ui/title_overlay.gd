@@ -363,7 +363,8 @@ func _build_handcrafted_envelope_accent() -> void:
 		_crown_widget.name = "CrownOverR"
 		var fnt: Font = _title_lbl.get_theme_font("font")
 		var fsz: int = _title_lbl.get_theme_font_size("font_size")
-		var full_w: float = fnt.get_string_size("LITTLE RUMOUR", HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x if fnt != null else 460.0
+		var title_txt: String = _title_lbl.text if not _title_lbl.text.is_empty() else "TINY RUMOR"
+		var full_w: float = fnt.get_string_size(title_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x if fnt != null else 350.0
 		var r_w: float = fnt.get_string_size("R", HORIZONTAL_ALIGNMENT_LEFT, -1, fsz).x if fnt != null else 34.0
 		_crown_widget.position = Vector2(full_w - r_w * 0.56 - 16.0, -14.0)
 		_title_lbl.add_child(_crown_widget)

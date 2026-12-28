@@ -1,4 +1,4 @@
-# Little Rumour
+# TINY RUMOR
 
 **One pigeon. Zero manners.**
 

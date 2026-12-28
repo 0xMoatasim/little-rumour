@@ -665,7 +665,7 @@ func _build_save_portability_controls(items_box: VBoxContainer) -> void:
 		_save_file_dialog = FileDialog.new()
 		_save_file_dialog.file_mode = FileDialog.FILE_MODE_SAVE_FILE
 		_save_file_dialog.access = FileDialog.ACCESS_FILESYSTEM
-		_save_file_dialog.filters = PackedStringArray(["*.json ; Little Rumour Save JSON"])
+		_save_file_dialog.filters = PackedStringArray(["*.json ; TINY RUMOR Save JSON"])
 		_save_file_dialog.current_file = "little_rumour_save.json"
 		_save_file_dialog.file_selected.connect(_on_desktop_save_file_selected)
 		add_child(_save_file_dialog)
@@ -673,7 +673,7 @@ func _build_save_portability_controls(items_box: VBoxContainer) -> void:
 		_load_file_dialog = FileDialog.new()
 		_load_file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_FILE
 		_load_file_dialog.access = FileDialog.ACCESS_FILESYSTEM
-		_load_file_dialog.filters = PackedStringArray(["*.json ; Little Rumour Save JSON"])
+		_load_file_dialog.filters = PackedStringArray(["*.json ; TINY RUMOR Save JSON"])
 		_load_file_dialog.file_selected.connect(_on_desktop_load_file_selected)
 		add_child(_load_file_dialog)
 

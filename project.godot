@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Little Rumour"
+config/name="TINY RUMOR"
 config/description="A lighthearted, non-violent 3D comedy game about a courier pigeon."
 run/main_scene="res://scenes/world/TestPlaza.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")

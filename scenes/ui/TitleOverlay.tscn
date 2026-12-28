@@ -89,7 +89,7 @@ theme_override_constants/shadow_offset_x = 4
 theme_override_constants/shadow_offset_y = 6
 theme_override_constants/outline_size = 14
 theme_override_font_sizes/font_size = 58
-text = "LITTLE RUMOUR"
+text = "TINY RUMOR"
 
 [node name="Tagline" type="Label" parent="TopEmblem"]
 layout_mode = 2

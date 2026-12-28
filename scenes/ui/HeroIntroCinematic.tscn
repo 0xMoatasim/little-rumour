@@ -209,7 +209,7 @@ theme_override_colors/font_outline_color = Color(0.094, 0.141, 0.212, 1)
 theme_override_constants/shadow_offset_y = 5
 theme_override_constants/outline_size = 12
 theme_override_font_sizes/font_size = 56
-text = "LITTLE RUMOUR"
+text = "TINY RUMOR"
 horizontal_alignment = 1
 
 [node name="Sub" type="Label" parent="Overlay/TitleSlam"]

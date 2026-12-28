@@ -40,11 +40,31 @@ func _capture_all() -> void:
 		gm.enter_title_screen()
 	await _wait_frames(56)
 	var menu_img: Image = await _save_shot("screenshot_1_menu.png")
-	# Capture clean borderless Hero + 4-Quadrant Planetoid cover.png (630x500, zero half-sliced buttons)
+	# Capture clean Hero + 4-Quadrant Planetoid + TINY RUMOR logo cover.png (630x500, zero half-sliced buttons)
 	var t_ov: CanvasLayer = plaza.get_node_or_null("TitleOverlay") as CanvasLayer
+	var hidden_nodes: Array[CanvasItem] = []
+	var top_emblem: Control = null
+	var orig_left: float = 36.0
+	var orig_right: float = 720.0
+	var orig_top: float = 42.0
 	if t_ov != null:
-		t_ov.visible = false
-	await _wait_frames(3)
+		top_emblem = t_ov.get_node_or_null("TopEmblem") as Control
+		if top_emblem != null:
+			orig_left = top_emblem.offset_left
+			orig_right = top_emblem.offset_right
+			orig_top = top_emblem.offset_top
+			var box_w: float = maxf(684.0, orig_right - orig_left)
+			top_emblem.offset_left = 406.0
+			top_emblem.offset_right = 406.0 + box_w
+			top_emblem.offset_top = 28.0
+		for ch: Node in t_ov.get_children():
+			if ch == top_emblem:
+				continue
+			var ci: CanvasItem = ch as CanvasItem
+			if ci != null and ci.visible:
+				ci.visible = false
+				hidden_nodes.append(ci)
+	await _wait_frames(4)
 	await RenderingServer.frame_post_draw
 	var raw_cover: Image = root.get_viewport().get_texture().get_image()
 	if raw_cover != null and not raw_cover.is_empty():
@@ -62,8 +82,12 @@ func _capture_all() -> void:
 	elif menu_img != null and not menu_img.is_empty():
 		menu_img.resize(630, 500, Image.INTERPOLATE_LANCZOS)
 		menu_img.save_png(ProjectSettings.globalize_path(OUT_DIR + "cover.png"))
-	if t_ov != null:
-		t_ov.visible = true
+	if top_emblem != null:
+		top_emblem.offset_left = orig_left
+		top_emblem.offset_right = orig_right
+		top_emblem.offset_top = orig_top
+	for ci: CanvasItem in hidden_nodes:
+		ci.visible = true
 
 	# 2) Level 1: Sunlit Old Town
 	if gm != null:

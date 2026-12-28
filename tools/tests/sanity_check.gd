@@ -927,10 +927,13 @@ func _verify_wardrobe_hubs_and_atmosphere() -> void:
 		var t_ov: TitleOverlay = tov_sc.instantiate() as TitleOverlay
 		root.add_child(t_ov)
 		await process_frame
+		var title_lbl_w: Label = t_ov.get_node_or_null("TopEmblem/TitleRow/Title") as Label
 		var env_w: Control = t_ov.get_node_or_null("TopEmblem/TitleRow/EnvelopeEmblem") as Control
 		var crown_w: Control = t_ov.get_node_or_null("TopEmblem/TitleRow/Title/CrownOverR") as Control
 		var ward_btn: Button = t_ov.get_node_or_null("ActionDock/WardrobeBtn") as Button
 		var dots_bar: Control = t_ov.get_node_or_null("ReelDotsBar") as Control
+		_assert(String(ProjectSettings.get_setting("application/config/name", "")) == "TINY RUMOR", "Project display name reads 'TINY RUMOR'")
+		_assert(title_lbl_w != null and title_lbl_w.text == "TINY RUMOR", "TitleOverlay brand logo reads 'TINY RUMOR'")
 		_assert(env_w != null and env_w.custom_minimum_size.x > env_w.custom_minimum_size.y, "TitleOverlay has horizontal landscape EnvelopeEmblem (%.0fx%.0f)" % [env_w.custom_minimum_size.x if env_w != null else 0.0, env_w.custom_minimum_size.y if env_w != null else 0.0])
 		_assert(crown_w != null and is_equal_approx(rad_to_deg(crown_w.rotation), -12.0), "TitleOverlay has -12 deg tilted CrownOverR")
 		_assert(ward_btn != null and ward_btn.text == "Wardrobe", "TitleOverlay ActionDock includes Wardrobe quick-access button")
