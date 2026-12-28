@@ -546,6 +546,9 @@ func _run_all_checks() -> void:
 		alp.trigger_finale_for_test()
 		alp._enter_hot_spring_aftermath()
 		_assert(alp.is_finale_active(), "SwissAlpineVillage Hot-Spring Finale activates cleanly")
+		_assert(not alp._victory_panel.visible, "SwissAlpineVillage holds live finale for 2.4s before Victory drawer opens")
+		alp._step_finale(2.5)
+		_assert(alp._victory_panel.visible, "SwissAlpineVillage Victory drawer opens cleanly after 2.4s aftermath hold")
 		var a_sub: String = alp._victory_sub.text.to_lower() if alp._victory_sub != null else ""
 		var a_cue: String = alp._victory_cue.text.to_lower() if alp._victory_cue != null else ""
 		_assert(a_sub.find("hot-spring") >= 0 and a_cue.find("hot-spring") >= 0 and a_sub.find("pond") < 0 and a_cue.find("car") < 0, "SwissAlpineVillage victory drawer uses ALPINE Hot-Spring copy (zero stale pond/car)")
@@ -591,6 +594,9 @@ func _run_all_checks() -> void:
 		har.trigger_finale_for_test()
 		har._enter_duck_raft_aftermath()
 		_assert(har.is_finale_active(), "HarborNightMarket Duck Raft Finale activates cleanly")
+		_assert(not har._victory_panel.visible, "HarborNightMarket holds live finale for 2.4s before Victory drawer opens")
+		har._step_finale(2.5)
+		_assert(har._victory_panel.visible, "HarborNightMarket Victory drawer opens cleanly after 2.4s aftermath hold")
 		var h_sub: String = har._victory_sub.text.to_lower() if har._victory_sub != null else ""
 		var h_cue: String = har._victory_cue.text.to_lower() if har._victory_cue != null else ""
 		_assert(h_sub.find("duck raft") >= 0 and h_cue.find("harbor") >= 0 and h_sub.find("pond") < 0 and h_cue.find("snow") < 0, "HarborNightMarket victory drawer uses HARBOR Duck-Raft copy (zero stale pond/snow)")

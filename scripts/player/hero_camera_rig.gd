@@ -40,6 +40,7 @@ var _pitch_rad: float = 0.0
 var _smoothed_anchor: Vector3 = Vector3.ZERO
 var _look_ahead: Vector3 = Vector3.ZERO
 var _target_spring_len: float = 3.5
+var _smoothed_cam_z: float = 3.5
 var _target_fov: float = 66.0
 var _desired_pos: Vector3 = Vector3.ZERO
 var _horiz_vel_dir: Vector3 = Vector3.ZERO
@@ -290,6 +291,11 @@ func _physics_process(raw_delta: float) -> void:
 
 	var frame_weight: float = 1.0 - exp(-framing_damping * delta)
 	_spring_arm.spring_length = lerpf(_spring_arm.spring_length, _target_spring_len, frame_weight)
+	var hit_len: float = _spring_arm.get_hit_length()
+	if hit_len < _smoothed_cam_z:
+		_smoothed_cam_z = lerpf(_smoothed_cam_z, hit_len, minf(1.0, delta * 24.0))
+	else:
+		_smoothed_cam_z = lerpf(_smoothed_cam_z, minf(hit_len, _spring_arm.spring_length), 1.0 - exp(-5.0 * delta))
 	_camera.fov = lerpf(_camera.fov, _target_fov, frame_weight)
 
 	var vel: Vector3 = target_pigeon.velocity
@@ -322,6 +328,11 @@ func _physics_process(raw_delta: float) -> void:
 		shake_off = Vector3(_rng.randf_range(-amp, amp), _rng.randf_range(-amp, amp), 0.0)
 
 	global_position = _smoothed_anchor + shake_off
+
+
+func _process(_delta: float) -> void:
+	if not _cinematic_active and not _handoff_active and _camera != null and _spring_arm != null:
+		_camera.position.z = minf(_camera.position.z, _smoothed_cam_z)
 
 
 func get_active_camera() -> Camera3D:

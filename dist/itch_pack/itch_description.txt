@@ -1,25 +1,24 @@
 LITTLE RUMOUR
 One pigeon. Zero manners.
 
-Deliver mail. Ruin plans. Fly across four open, handcrafted 3D worlds in this lighthearted, non-violent comedy game built in Godot 4.8.
+Drop suspicious letters on busy strangers, watch rumors mutate down the block, dodge local patrol officers, and ruin the VIP's big afternoon in public. Four open 3D worlds are unlocked from minute one with zero grinding and zero sign-in walls.
 
-FOUR PLAYABLE WORLDS (ALL OPEN FROM LAUNCH)
-1. Sunlit Old Town — Cobblestone square, Koi Pond, Clock Tower, and the Mayor's big splash.
-2. Skyline Airport — Departures board, Gate B PA booth, moving luggage carousel, and runaway crosswinds.
-3. Swiss Alpine Village — Terraced chalets, grounded cable-car lift, echo horn, giant cheese wheel, and steaming hot-spring spa.
-4. Harbor Night Market — Glowing lantern promenade, rotating cargo crane, tugboat foghorn, and a giant inflatable duck raft.
-(5. Grand Sky Station — Coming soon!)
+WORLDS INCLUDED (ALL PLAYABLE NOW)
+1. Sunlit Old Town: Plaza belltower chimes, cafe gossips, lawn sprinklers, and an emergency koi pond plunge.
+2. Skyline Airport: Departure hall sliding doors, terminal announcements, runaway suitcase belts, and crosswind gusts.
+3. Swiss Alpine Village: Cable-car rides, snowdrifts, chimney updrafts, a runaway cheese wheel, and a steaming hot spring.
+4. Harbor Night Market: Glowing lantern stalls, noodle steam, harbor cranes, ships in the bay, and a rubber duck getaway.
+5. Grand Sky Station: Coming soon.
 
-CONTROLS
-- Move: WASD / Arrow Keys (Left Stick)
-- Fly / Flap: Space (A)
-- Dive Boost: Shift (LT)
-- Hover Brake: Q (LB)
-- Drop Letter: Click / E (X / RT)
-- Swoop Tease: Right-Click / F (B)
+CONTROLS (MOUSE + KEYBOARD / CONTROLLER)
+- Fly & Flap: Space (A) | Dive Boost: Shift (LT) | Hover: Q (LB)
+- Steer: WASD / Arrows (Left Stick)
+- Drop Letter: Left Click or E (X / RT)
+- Swoop Tease: Right Click or F (B)
 - Chirp: C (Y)
-- Pause / Settings: Esc (Start)
-- Cursor Mode: Free Cursor by default
+- Pause / Settings: Esc (Start) | Free Cursor enabled by default
 
-CREDITS
-Built with Godot 4.8 (OpenGL 3.3 Compatibility) and Blender 5.3.
+HOW IT PLAYS
+- Flying over any bright Mail Post automatically refills your pouch to 3/3 letters.
+- Mix and match unlocked hats, scarves, and glasses in the Wardrobe (or let Auto-Adapt dress you for each world).
+- Made in Godot 4.8 and Blender 5.3. Runs straight in your browser or on Windows.

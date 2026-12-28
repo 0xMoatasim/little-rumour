@@ -71,6 +71,7 @@ var _chimney_steam_puffs: Array[Dictionary] = []
 var _snow_drifts: Array[Dictionary] = []
 var _thermal_sound_cd: float = 0.0
 
+var _victory_drawer_shown: bool = false
 var _vip_node: Node3D = null
 var _vip_bubble: ComicBubble3D = null
 var _vip_sweatdrop: Node3D = null
@@ -179,6 +180,9 @@ func _ready() -> void:
 	add_child(mail_guide)
 	mail_guide.setup("world_03", _pigeon, _refill_points)
 	_build_hud_and_aliases()
+	var audio_mgr: Node = get_node_or_null("/root/AudioManager")
+	if audio_mgr != null and audio_mgr.has_method("set_ambient_level"):
+		audio_mgr.call("set_ambient_level", "world_03")
 	_show_banner("SWISS ALPINE VILLAGE • %s" % TWIST_HEADLINES[_active_twist], 4.2)
 
 
@@ -1203,7 +1207,7 @@ func _build_victory_drawer() -> void:
 	gold_sb.content_margin_bottom = 8.0
 
 	_victory_next_btn = Button.new()
-	_victory_next_btn.text = "Next Level: Harbor Night Market"
+	_victory_next_btn.text = "Next World"
 	_victory_next_btn.add_theme_stylebox_override("normal", gold_sb)
 	_victory_next_btn.add_theme_stylebox_override("hover", gold_sb)
 	_victory_next_btn.add_theme_stylebox_override("focus", gold_sb)
@@ -1237,7 +1241,7 @@ func _build_victory_drawer() -> void:
 	btn_row.add_child(b_keep)
 
 	var b_again := Button.new()
-	b_again.text = "Play Again (New Twist!)"
+	b_again.text = "Play Again"
 	b_again.pressed.connect(func() -> void: get_tree().reload_current_scene())
 	btn_row.add_child(b_again)
 
@@ -1441,8 +1445,7 @@ func _enter_hot_spring_aftermath() -> void:
 		_finale_cam_node.look_at(_hot_spring_center + Vector3(-0.4, 1.0, 0.0), Vector3.UP)
 		_finale_cam_node.current = true
 		_finale_cam_active = true
-
-	_populate_and_show_victory_drawer()
+	_victory_drawer_shown = false
 
 
 func _populate_and_show_victory_drawer() -> void:
@@ -1561,6 +1564,9 @@ func _step_finale(dt: float) -> void:
 		if _finale_timer >= 1.1:
 			_enter_hot_spring_aftermath()
 	elif _finale_phase == FinalePhase.LOOPING_AFTERMATH:
+		if not _victory_drawer_shown and _finale_timer >= 2.4:
+			_victory_drawer_shown = true
+			_populate_and_show_victory_drawer()
 		if _vip_node != null:
 			_vip_node.position.y = -0.35 + sin(_time_t * 3.2) * 0.14
 			_vip_node.rotation.z = sin(_time_t * 2.1) * 0.08

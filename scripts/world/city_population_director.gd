@@ -2393,7 +2393,7 @@ func _start_finale_cutscene() -> void:
 	)
 
 	# Open THE DAILY CRUMB Victory Drawer smoothly after comedy beat lands!
-	_finale_tween.tween_interval(0.90)
+	_finale_tween.tween_interval(2.40)
 	_finale_tween.tween_callback(func() -> void:
 		_open_victory_newspaper()
 	)

@@ -538,7 +538,7 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_btn_gold")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_gold")
 theme_override_styles/focus = SubResource("StyleBoxFlat_btn_gold")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_gold")
-text = "Next Level"
+text = "Next World"
 
 [node name="KeepFlyingBtn" type="Button" parent="LayoutRoot/NewspaperCard/Margin/VBox/ButtonsRow"]
 layout_mode = 2
@@ -556,7 +556,7 @@ theme_override_colors/font_color = Color(0.98, 0.99, 1, 1)
 theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_navy")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_navy")
-text = "Play Again (New Twist!)"
+text = "Play Again"
 
 [node name="MenuBtn" type="Button" parent="LayoutRoot/NewspaperCard/Margin/VBox/ButtonsRow"]
 layout_mode = 2

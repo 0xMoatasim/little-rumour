@@ -1,8 +1,12 @@
 # Godot 4
 .godot/
+art_source/**/*.import
+art_source/.godot/
+dist/**/*.import
 *.tmp
 *.bak
 *.log
+*.orig
 
 # Build outputs & archives
 build/

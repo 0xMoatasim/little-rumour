@@ -76,6 +76,7 @@ var _omni_count: int = 0
 var _paper_boats: Array[Node3D] = []
 var _moored_ships: Array[Dictionary] = []
 var _seagulls: Array[Dictionary] = []
+var _victory_drawer_shown: bool = false
 var _fireflies: Array[Dictionary] = []
 var _dusk_clouds: Array[Node3D] = []
 var _ferry_follow: PathFollow3D = null
@@ -189,6 +190,9 @@ func _ready() -> void:
 	add_child(mail_guide)
 	mail_guide.setup("world_04", _pigeon, _refill_points)
 	_build_hud_and_aliases()
+	var audio_mgr: Node = get_node_or_null("/root/AudioManager")
+	if audio_mgr != null and audio_mgr.has_method("set_ambient_level"):
+		audio_mgr.call("set_ambient_level", "world_04")
 	_show_banner("HARBOR NIGHT MARKET • %s" % TWIST_HEADLINES[_active_twist], 4.2)
 
 
@@ -1231,7 +1235,7 @@ func _build_victory_drawer() -> void:
 	gold_sb.content_margin_bottom = 8.0
 
 	_victory_next_btn = Button.new()
-	_victory_next_btn.text = "Next Level"
+	_victory_next_btn.text = "Next World"
 	_victory_next_btn.add_theme_stylebox_override("normal", gold_sb)
 	_victory_next_btn.add_theme_stylebox_override("hover", gold_sb)
 	_victory_next_btn.add_theme_stylebox_override("focus", gold_sb)
@@ -1263,7 +1267,7 @@ func _build_victory_drawer() -> void:
 	btn_row.add_child(b_keep)
 
 	var b_again := Button.new()
-	b_again.text = "Play Again (New Twist!)"
+	b_again.text = "Play Again"
 	b_again.pressed.connect(func() -> void: get_tree().reload_current_scene())
 	btn_row.add_child(b_again)
 
@@ -1507,7 +1511,7 @@ func _enter_duck_raft_aftermath() -> void:
 		_finale_cam_node.global_position = _basin_center + Vector3(13.0, 5.6, 17.0)
 		_finale_cam_node.look_at(_basin_center + Vector3(0.0, 1.0, 0.0), Vector3.UP)
 		_finale_cam_node.current = true
-	_populate_and_show_victory_drawer()
+	_victory_drawer_shown = false
 
 
 func _populate_and_show_victory_drawer() -> void:
@@ -1604,6 +1608,9 @@ func _step_finale(dt: float) -> void:
 		if _finale_timer >= 0.9:
 			_enter_duck_raft_aftermath()
 	elif _finale_phase == FinalePhase.LOOPING_AFTERMATH:
+		if not _victory_drawer_shown and _finale_timer >= 2.4:
+			_victory_drawer_shown = true
+			_populate_and_show_victory_drawer()
 		if _duck_raft != null:
 			_duck_raft.position.y = 0.45 + sin(_time_t * 2.0) * 0.12
 			_duck_raft.rotation.z = sin(_time_t * 1.4) * 0.05

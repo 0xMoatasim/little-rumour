@@ -24,6 +24,9 @@ func _ready() -> void:
 	_build_bistro_cafes()
 	_build_butterflies_motes_and_birds()
 	_setup_atmosphere_curiosity_and_wardrobe()
+	var audio_mgr: Node = get_node_or_null("/root/AudioManager")
+	if audio_mgr != null and audio_mgr.has_method("set_ambient_level"):
+		audio_mgr.call("set_ambient_level", "world_01")
 
 
 func _setup_atmosphere_curiosity_and_wardrobe() -> void:

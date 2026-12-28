@@ -101,6 +101,9 @@ func _build_styles() -> void:
 
 
 func show_guide(initial_tab: String = "universal", include_controls_tab: bool = false) -> void:
+	var am_p: Node = get_node_or_null("/root/AudioManager")
+	if am_p != null and am_p.has_method("play_ui_paper_flip"):
+		am_p.call("play_ui_paper_flip")
 	if initial_tab == "points" or initial_tab == "rules":
 		initial_tab = "universal"
 	_refresh_from_score_manager()

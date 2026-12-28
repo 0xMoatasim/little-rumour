@@ -73,6 +73,9 @@ var _wav_officer_whistle: AudioStreamWAV = null
 var _wav_trip: AudioStreamWAV = null
 var _wav_shutter: AudioStreamWAV = null
 var _wav_ui_tick: AudioStreamWAV = null
+var _wav_ui_paper_flip: AudioStreamWAV = null
+var _wav_ui_fabric_pop: AudioStreamWAV = null
+var _wav_ui_wood_click: AudioStreamWAV = null
 var _wav_demo_check: AudioStreamWAV = null
 var _wav_splash: AudioStreamWAV = null
 var _wav_stamp: AudioStreamWAV = null
@@ -97,6 +100,8 @@ var _voice_duck_timer: float = 0.0
 var _voice_captions: Dictionary = {}
 var _active_track_id: String = "cafe_mischief"
 var _track_cache: Dictionary = {}
+var _active_ambient_level: String = "world_01"
+var _amb_beds: Dictionary = {}
 
 
 func _ready() -> void:
@@ -158,6 +163,9 @@ func _ready() -> void:
 	_wav_trip = _build_officer_trip()
 	_wav_shutter = _build_camera_shutter()
 	_wav_ui_tick = _build_ui_tick()
+	_wav_ui_wood_click = _wav_ui_tick
+	_wav_ui_paper_flip = _synth_44k_clip(0.11, 880.0, 420.0, "noise")
+	_wav_ui_fabric_pop = _synth_44k_clip(0.10, 320.0, 620.0, "sine")
 	_wav_demo_check = _build_demo_check()
 	_wav_splash = _build_splash_plop()
 	_wav_stamp = _build_stamp_whoosh()
@@ -190,7 +198,7 @@ func _start_music_loops() -> void:
 		_music_pursuit_player.stream = _build_loop_music_pursuit()
 		_music_pursuit_player.play()
 	if _ambience_calm_player != null:
-		_ambience_calm_player.stream = _build_loop_ambience_calm()
+		_ambience_calm_player.stream = _get_ambient_bed(_active_ambient_level)
 		_ambience_calm_player.play()
 	if _ambience_panic_player != null:
 		_ambience_panic_player.stream = _build_loop_ambience_panic()
@@ -232,11 +240,11 @@ func _process(delta: float) -> void:
 	if _music_pursuit_player != null:
 		_music_pursuit_player.volume_db = -80.0 if _cur_pursuit_gain <= 0.004 else (-10.0 + linear_to_db(_cur_pursuit_gain))
 
-	var amb_eff: float = _sfx_vol * _music_duck_mult
+	var amb_eff: float = 0.0 if _sfx_vol <= 0.005 else (_sfx_vol * _music_duck_mult)
 	_cur_amb_calm = lerpf(_cur_amb_calm, _target_amb_calm * amb_eff, rate)
 	_cur_amb_panic = lerpf(_cur_amb_panic, _target_amb_panic * amb_eff, rate)
 	if _ambience_calm_player != null:
-		_ambience_calm_player.volume_db = -80.0 if _cur_amb_calm <= 0.004 else (-19.0 + linear_to_db(_cur_amb_calm))
+		_ambience_calm_player.volume_db = -80.0 if _cur_amb_calm <= 0.004 else (-18.0 + linear_to_db(_cur_amb_calm))
 	if _ambience_panic_player != null:
 		_ambience_panic_player.volume_db = -80.0
 
@@ -417,7 +425,81 @@ func play_camera_shutter() -> void:
 
 
 func play_ui_tick() -> void:
-	_play_sfx(_wav_ui_tick, -5.0, 1.0)
+	_play_sfx(_wav_ui_wood_click if _wav_ui_wood_click != null else _wav_ui_tick, -5.0, 1.0)
+
+
+func play_ui_wood_click() -> void:
+	_play_sfx(_wav_ui_wood_click if _wav_ui_wood_click != null else _wav_ui_tick, -4.5, 1.0)
+
+
+func play_ui_paper_flip() -> void:
+	_play_sfx(_wav_ui_paper_flip, -5.5, randf_range(0.95, 1.05))
+
+
+func play_ui_fabric_pop() -> void:
+	_play_sfx(_wav_ui_fabric_pop, -4.5, randf_range(0.95, 1.08))
+
+
+func set_ambient_level(level_id: String) -> void:
+	var norm: String = level_id if level_id in ["world_01", "world_02", "world_03", "world_04"] else "world_01"
+	if norm == _active_ambient_level and _ambience_calm_player != null and _ambience_calm_player.playing:
+		return
+	_active_ambient_level = norm
+	if _ambience_calm_player != null and DisplayServer.get_name() != "headless":
+		_ambience_calm_player.stream = _get_ambient_bed(norm)
+		if not _ambience_calm_player.playing:
+			_ambience_calm_player.play()
+
+
+func _get_ambient_bed(level_id: String) -> AudioStreamWAV:
+	if _amb_beds.has(level_id):
+		return _amb_beds[level_id] as AudioStreamWAV
+	var dur: float = 8.0
+	var count: int = int(SAMPLE_RATE * dur)
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = level_id.hash()
+	var lp: float = 0.0
+	var p1: float = 0.0
+	var p2: float = 0.0
+	for i: int in range(count):
+		var t: float = float(i) / float(SAMPLE_RATE)
+		var wn: float = rng.randf_range(-1.0, 1.0)
+		var s: float = 0.0
+		match level_id:
+			"world_02":
+				# Airport: muffled terminal room tone + slow rare distant jet hum
+				p1 += (TAU * 98.0) / float(SAMPLE_RATE)
+				p2 += (TAU * 147.0) / float(SAMPLE_RATE)
+				lp = lp * 0.94 + wn * 0.06
+				var jet_swell: float = pow(0.5 + 0.5 * sin(TAU * (1.0 / dur) * t), 4.0)
+				s = lp * 0.16 + (sin(p1) * 0.12 + sin(p2) * 0.06) * (0.35 + 0.65 * jet_swell)
+			"world_03":
+				# Alpine: brisk gentle mountain wind + soft brook sparkle
+				lp = lp * 0.88 + wn * 0.12
+				var wind_s: float = 0.45 + 0.55 * sin(TAU * (1.0 / dur) * t)
+				p1 += (TAU * (740.0 + sin(TAU * 2.0 * t) * 140.0)) / float(SAMPLE_RATE)
+				s = lp * 0.20 * wind_s + sin(p1) * 0.025 * (0.5 + 0.5 * sin(TAU * 5.0 * t))
+			"world_04":
+				# Harbor: slow tidal water lapping + faint distant gull breath
+				lp = lp * 0.91 + wn * 0.09
+				var wave: float = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(TAU * (2.0 / dur) * t), 2.0)
+				var gull_win: float = exp(-pow((fmod(t, dur) - 5.2) * 3.5, 2.0))
+				p1 += (TAU * (880.0 - 220.0 * gull_win)) / float(SAMPLE_RATE)
+				s = lp * 0.22 * wave + sin(p1) * 0.03 * gull_win
+			_:
+				# Old Town: fountain water trickle + soft courtyard breeze
+				lp = lp * 0.87 + wn * 0.13
+				var trickle: float = 0.55 + 0.45 * sin(TAU * (1.0 / dur) * t + 0.8)
+				var drop_g: float = 0.5 + 0.5 * sin(TAU * 7.0 * t)
+				s = lp * (0.14 * trickle + 0.08 * drop_g)
+		data.encode_s16(i * 2, clampi(int(s * 14000.0), -32767, 32767))
+	var wav: AudioStreamWAV = _wrap_wav(data, false)
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_end = count
+	_amb_beds[level_id] = wav
+	return wav
 
 
 func play_demo_check() -> void:
@@ -744,7 +826,7 @@ func _build_track_spy_caper() -> AudioStreamWAV:
 		var tick: float = rng.randf_range(-1.0, 1.0) * exp(-tick_loc * 26.0) * 0.14
 		var s: float = (sin(pm) * 0.5 + sin(pm * 2.0) * 0.16) * env_m * 0.36 + (sin(pb) * 0.72 + sin(pb * 1.5) * 0.18) * env_b * 0.48 + tick
 		data.encode_s16(i * 2, clampi(int(s * 14500.0), -32767, 32767))
-	var wav: AudioStreamWAV = _wrap_wav(data)
+	var wav: AudioStreamWAV = _wrap_wav(data, false)
 	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	wav.loop_end = count
 	return wav
@@ -772,7 +854,7 @@ func _build_track_market_hop() -> AudioStreamWAV:
 		var env_b: float = minf(1.0, loc_b * 18.0) * exp(-loc_b * 4.0)
 		var s: float = (sin(pm) * 0.58 + sin(pm * 3.0) * 0.14) * env_m * 0.42 + sin(pb) * env_b * 0.44
 		data.encode_s16(i * 2, clampi(int(s * 14200.0), -32767, 32767))
-	var wav: AudioStreamWAV = _wrap_wav(data)
+	var wav: AudioStreamWAV = _wrap_wav(data, false)
 	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	wav.loop_end = count
 	return wav
@@ -803,7 +885,7 @@ func _build_track_cartoon_chaos() -> AudioStreamWAV:
 		var snap: float = rng.randf_range(-1.0, 1.0) * exp(-loc_m * 22.0) * (0.20 if (step % 2 == 1) else 0.05)
 		var s: float = (sin(pm) * 0.55 + sin(pm * 2.0) * 0.24) * env_m * 0.40 + sin(pb) * env_b * 0.46 + snap
 		data.encode_s16(i * 2, clampi(int(s * 14500.0), -32767, 32767))
-	var wav: AudioStreamWAV = _wrap_wav(data)
+	var wav: AudioStreamWAV = _wrap_wav(data, false)
 	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	wav.loop_end = count
 	return wav
@@ -1070,16 +1152,19 @@ func _build_camera_shutter() -> AudioStreamWAV:
 
 
 func _build_ui_tick() -> AudioStreamWAV:
-	var dur: float = 0.06
+	# Warm wooden marimba tap
+	var dur: float = 0.065
 	var count: int = int(SAMPLE_RATE * dur)
 	var data := PackedByteArray()
 	data.resize(count * 2)
 	var phase: float = 0.0
 	for i: int in range(count):
 		var t: float = float(i) / float(count)
-		phase += (TAU * 920.0) / float(SAMPLE_RATE)
-		var env: float = exp(-t * 28.0)
-		data.encode_s16(i * 2, clampi(int(sin(phase) * env * 11000.0), -32767, 32767))
+		var freq: float = lerpf(620.0, 480.0, t)
+		phase += (TAU * freq) / float(SAMPLE_RATE)
+		var env: float = minf(1.0, t * 18.0) * exp(-t * 16.0)
+		var s: float = (sin(phase) * 0.78 + sin(phase * 2.0) * 0.14) * env
+		data.encode_s16(i * 2, clampi(int(s * 11500.0), -32767, 32767))
 	return _wrap_wav(data)
 
 
@@ -1142,7 +1227,7 @@ func _build_loop_music_calm() -> AudioStreamWAV:
 
 		var s: float = clampf((pad * 0.62 + kalimba) * 0.88, -0.85, 0.85)
 		data.encode_s16(i * 2, clampi(int(s * 14500.0), -32767, 32767))
-	var wav: AudioStreamWAV = _wrap_wav(data)
+	var wav: AudioStreamWAV = _wrap_wav(data, false)
 	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	wav.loop_end = count
 	return wav
@@ -1167,7 +1252,7 @@ func _build_loop_music_buzz() -> AudioStreamWAV:
 		var wb: float = sin(pw) * exp(-loc * 22.0) * 0.35
 		var s: float = sin(pm) * env * 0.38 + wb
 		data.encode_s16(i * 2, clampi(int(s * 13000.0), -32767, 32767))
-	var wav: AudioStreamWAV = _wrap_wav(data)
+	var wav: AudioStreamWAV = _wrap_wav(data, false)
 	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	wav.loop_end = count
 	return wav
@@ -1274,7 +1359,7 @@ func _play_sfx(stream: AudioStreamWAV, base_db: float, pitch_scale: float) -> vo
 		return
 	var sid: int = stream.get_instance_id()
 	var now: int = Time.get_ticks_msec()
-	if _last_play_msec.has(sid) and (now - int(_last_play_msec[sid])) < 65:
+	if _last_play_msec.has(sid) and (now - int(_last_play_msec[sid])) < 80:
 		return
 	_last_play_msec[sid] = now
 	var sfx_db: float = linear_to_db(maxf(0.0001, _sfx_vol))
@@ -1292,6 +1377,9 @@ func _synth_44k_clip(dur: float, f0: float, f1: float, wave_kind: String = "sine
 	var data := PackedByteArray()
 	data.resize(count * 2)
 	var phase: float = 0.0
+	var lp: float = 0.0
+	var fade_in_n: int = maxi(1, int(float(sr) * 0.007))
+	var fade_out_n: int = maxi(1, int(float(sr) * 0.010))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(f0 * 17.0 + f1 * 31.0)
 	for i: int in range(count):
@@ -1300,17 +1388,20 @@ func _synth_44k_clip(dur: float, f0: float, f1: float, wave_kind: String = "sine
 		if vib_hz > 0.0:
 			freq += sin(t * TAU * vib_hz) * 38.0
 		phase += (TAU * freq) / float(sr)
-		var env: float = minf(1.0, t * 28.0) * exp(-t * 3.4)
+		var fin: float = minf(1.0, float(i) / float(fade_in_n))
+		var fout: float = minf(1.0, float(count - 1 - i) / float(fade_out_n))
+		var env: float = fin * fout * exp(-t * 3.0)
 		var raw: float = 0.0
 		if wave_kind == "noise":
-			raw = rng.randf_range(-0.75, 0.75) * exp(-t * 4.5)
+			raw = rng.randf_range(-0.75, 0.75) * exp(-t * 4.2)
 		elif wave_kind == "brass":
-			raw = (sin(phase) * 0.6 + sin(phase * 2.0) * 0.28 + sin(phase * 3.0) * 0.14)
+			raw = (sin(phase) * 0.6 + sin(phase * 2.0) * 0.25 + sin(phase * 3.0) * 0.12)
 		elif wave_kind == "bell":
-			raw = (sin(phase) * 0.58 + sin(phase * 2.0) * 0.26 + sin(phase * 2.52) * 0.18)
+			raw = (sin(phase) * 0.62 + sin(phase * 2.0) * 0.22 + sin(phase * 2.52) * 0.12)
 		else:
-			raw = sin(phase) * 0.8 + sin(phase * 1.5) * 0.18
-		var s: int = clampi(int(raw * env * 18500.0), -32767, 32767)
+			raw = sin(phase) * 0.82 + sin(phase * 1.5) * 0.14
+		lp = lp * 0.42 + raw * 0.58
+		var s: int = clampi(int(lp * env * 18500.0), -32767, 32767)
 		data.encode_s16(i * 2, s)
 	var wav := AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
@@ -1588,7 +1679,21 @@ func _build_spy_iris_sting() -> AudioStreamWAV:
 	return _wrap_wav(data)
 
 
-func _wrap_wav(pcm_data: PackedByteArray) -> AudioStreamWAV:
+func _wrap_wav(pcm_data: PackedByteArray, warm_sfx: bool = true) -> AudioStreamWAV:
+	if warm_sfx and pcm_data.size() >= 400:
+		var count: int = pcm_data.size() / 2
+		var fin_n: int = mini(count / 3, int(float(SAMPLE_RATE) * 0.006))
+		var fout_n: int = mini(count / 3, int(float(SAMPLE_RATE) * 0.009))
+		var lp: float = 0.0
+		for i: int in range(count):
+			var raw_s: float = float(pcm_data.decode_s16(i * 2))
+			lp = lp * 0.34 + raw_s * 0.66
+			var gain: float = 1.0
+			if i < fin_n:
+				gain *= float(i) / float(maxi(1, fin_n))
+			if i > count - fout_n:
+				gain *= float(count - 1 - i) / float(maxi(1, fout_n))
+			pcm_data.encode_s16(i * 2, clampi(int(lp * gain), -32767, 32767))
 	var wav := AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
 	wav.mix_rate = SAMPLE_RATE

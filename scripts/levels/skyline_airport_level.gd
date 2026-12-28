@@ -230,6 +230,9 @@ func _ready() -> void:
 	mail_guide.setup("world_02", _pigeon, _refill_points)
 	_build_hud_and_overlays()
 	_register_contract_aliases()
+	var audio_mgr: Node = get_node_or_null("/root/AudioManager")
+	if audio_mgr != null and audio_mgr.has_method("set_ambient_level"):
+		audio_mgr.call("set_ambient_level", "world_02")
 
 	_show_banner("SKYLINE AIRPORT • %s" % TWIST_HEADLINES[_active_twist], 4.5)
 
@@ -1378,7 +1381,7 @@ func _build_hud_and_overlays() -> void:
 	vvb.add_child(btn_row)
 
 	var b_next := Button.new()
-	b_next.text = "Next Level"
+	b_next.text = "Next World"
 	b_next.add_theme_color_override("font_color", Color.html("#182436"))
 	b_next.add_theme_color_override("font_hover_color", Color.html("#182436"))
 	b_next.add_theme_color_override("font_focus_color", Color.html("#182436"))
@@ -1415,7 +1418,7 @@ func _build_hud_and_overlays() -> void:
 	btn_row.add_child(b_fly)
 
 	var b_new := Button.new()
-	b_new.text = "Play Again (New Twist!)"
+	b_new.text = "Play Again"
 	b_new.pressed.connect(func() -> void: get_tree().reload_current_scene())
 	btn_row.add_child(b_new)
 
@@ -1915,7 +1918,7 @@ func _start_carousel_finale() -> void:
 		if _cam_rig != null:
 			_cam_rig.set_cinematic_pose(_carousel_center + Vector3(-1.4, 1.6, 3.0), deg_to_rad(-16.0), deg_to_rad(-14.0), 10.6, 52.0, false)
 	)
-	_finale_tween.tween_interval(1.1)
+	_finale_tween.tween_interval(2.4)
 	_finale_tween.tween_callback(func() -> void:
 		_capture_and_show_victory()
 	)

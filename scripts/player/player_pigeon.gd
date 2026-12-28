@@ -1046,17 +1046,17 @@ func _refresh_reticle_style() -> void:
 	if _reticle_mat == null:
 		return
 	if has_letter and drop_lock_on_active:
-		_reticle_mat.set_shader_parameter("ring_color", Color(0.26, 0.96, 0.56, 1.0))
-		_reticle_mat.set_shader_parameter("ring_alpha", 1.0)
-		_reticle_mat.set_shader_parameter("pulse_speed", 9.0)
-	elif has_letter:
-		_reticle_mat.set_shader_parameter("ring_color", Color(1.0, 0.84, 0.14, 1.0))
+		_reticle_mat.set_shader_parameter("ring_color", Color(1.0, 0.86, 0.22, 1.0))
 		_reticle_mat.set_shader_parameter("ring_alpha", 0.96)
-		_reticle_mat.set_shader_parameter("pulse_speed", 6.0)
+		_reticle_mat.set_shader_parameter("pulse_speed", 8.5)
+	elif has_letter:
+		_reticle_mat.set_shader_parameter("ring_color", Color(0.84, 0.93, 1.0, 1.0))
+		_reticle_mat.set_shader_parameter("ring_alpha", 0.44)
+		_reticle_mat.set_shader_parameter("pulse_speed", 2.4)
 	else:
 		_reticle_mat.set_shader_parameter("ring_color", Color(0.75, 0.90, 0.98, 1.0))
-		_reticle_mat.set_shader_parameter("ring_alpha", 0.68)
-		_reticle_mat.set_shader_parameter("pulse_speed", 3.5)
+		_reticle_mat.set_shader_parameter("ring_alpha", 0.32)
+		_reticle_mat.set_shader_parameter("pulse_speed", 2.0)
 
 
 func _process_ground_walk(delta: float, ascend_just_pressed: bool, has_move_input: bool) -> void:
@@ -1771,8 +1771,8 @@ func _update_shadow_and_reticle() -> void:
 		var sh_scale: float = clampf(shadow_base_scale - current_altitude * 0.025, shadow_min_scale, shadow_base_scale)
 		_projected_shadow.scale = Vector3(sh_scale, sh_scale, sh_scale)
 		if _drop_reticle != null:
-			_drop_reticle.visible = has_letter and drop_lock_on_active
-			var ps: float = lerpf(0.62, 1.05, 1.0 - _timing_cycle) if _timing_in_window else 0.92
+			_drop_reticle.visible = has_ground_below and (has_letter or current_altitude > 0.25 or current_state != State.GROUND_WALK) and not cinematic_override_active
+			var ps: float = lerpf(0.68, 1.08, 1.0 - _timing_cycle) if (drop_lock_on_active and _timing_in_window) else (0.98 if drop_lock_on_active else 0.82)
 			_drop_reticle.scale = Vector3(ps, ps, ps)
 
 		# Surface-conforming 16-bead target ring clamped strictly to ground/ledge surfaces (never clips benches/fountain!)

@@ -254,9 +254,9 @@ func _build_compass_and_accessibility_hud() -> void:
 	_compass_bar.anchor_right = 0.5
 	_compass_bar.anchor_top = 0.0
 	_compass_bar.anchor_bottom = 0.0
-	_compass_bar.offset_left = -270.0
-	_compass_bar.offset_right = 70.0
-	_compass_bar.offset_top = 46.0
+	_compass_bar.offset_left = -310.0
+	_compass_bar.offset_right = -20.0
+	_compass_bar.offset_top = 48.0
 	_compass_bar.offset_bottom = 80.0
 	_compass_bar.visible = false
 	_gameplay_root.add_child(_compass_bar)
@@ -518,6 +518,7 @@ func _build_casebook_controls() -> void:
 		_casebook_btn.name = "CasebookBtn"
 		_casebook_btn.text = "Casebook [B]"
 		_casebook_btn.tooltip_text = "Toggle Casebook dossier, Score, Whispers & Buzz [B]"
+		_casebook_btn.add_theme_font_size_override("font_size", 12)
 		_casebook_btn.focus_mode = Control.FOCUS_NONE
 		_casebook_btn.pressed.connect(toggle_casebook)
 		_utility_row.add_child(_casebook_btn)
@@ -540,6 +541,9 @@ func toggle_casebook() -> void:
 		_mission_card.visible = _casebook_open
 	if _casebook_btn != null:
 		_casebook_btn.text = "Close [B]" if _casebook_open else "Casebook [B]"
+	var am: Node = get_node_or_null("/root/AudioManager")
+	if am != null and am.has_method("play_ui_paper_flip"):
+		am.call("play_ui_paper_flip")
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -559,6 +563,7 @@ func _build_wardrobe_hud_controls() -> void:
 		_wardrobe_btn.name = "WardrobeBtn"
 		_wardrobe_btn.text = "Wardrobe [V]"
 		_wardrobe_btn.tooltip_text = "Open Wardrobe [V] • Triple-tap [V] or 3-click to Shake Off!"
+		_wardrobe_btn.add_theme_font_size_override("font_size", 12)
 		_wardrobe_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 		_wardrobe_btn.focus_mode = Control.FOCUS_NONE
 		_wardrobe_btn.pressed.connect(_on_wardrobe_hud_btn_pressed)
@@ -634,6 +639,9 @@ func _build_wardrobe_hud_controls() -> void:
 		b.pressed.connect(func() -> void:
 			var sm: Node = get_node_or_null("/root/SaveManager")
 			WardrobeManager.toggle_item(sm, item_id)
+			var am_f: Node = get_node_or_null("/root/AudioManager")
+			if am_f != null and am_f.has_method("play_ui_fabric_pop"):
+				am_f.call("play_ui_fabric_pop")
 			_sync_wardrobe_on_players()
 			_refresh_wardrobe_drawer()
 		)
@@ -698,6 +706,9 @@ func _sync_wardrobe_on_players() -> void:
 func trigger_wardrobe_shake_off() -> void:
 	var sm: Node = get_node_or_null("/root/SaveManager")
 	WardrobeManager.clear_all(sm)
+	var am_s: Node = get_node_or_null("/root/AudioManager")
+	if am_s != null and am_s.has_method("play_ui_fabric_pop"):
+		am_s.call("play_ui_fabric_pop")
 	var tree := get_tree()
 	if tree != null:
 		for p in tree.get_nodes_in_group("player"):

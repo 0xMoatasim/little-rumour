@@ -2,34 +2,50 @@
 
 **One pigeon. Zero manners.**
 
-A lighthearted, non-violent 3D comedy game built in **Godot 4.8** (OpenGL 3.3 Compatibility renderer) with low-poly assets sculpted in **Blender 5.3**.
+You play a crown-wearing pigeon with a postal pouch full of wildly untrue gossip. Dive-bomb unsuspecting townsfolk, start panic chains across four crowded 3D worlds, dodge local security, and stick around to watch the VIP snap in public.
 
-## Playable Worlds (All Open From Launch)
-1. **Sunlit Old Town** — Cobblestone square, Koi Pond, Clock Tower, and Mayor finale.
-2. **Skyline Airport** — Split-flap departures board, Gate B PA booth, Luggage Carousel, and crosswind gusts.
-3. **Swiss Alpine Village** — Terraced chalets, grounded cable-car lift, Echo Horn, giant cheese wheel, and Hot-Spring Spa finale.
-4. **Harbor Night Market** — Twilight lantern stalls, rotating cargo crane, tugboat foghorn, and inflatable Duck Raft finale.
-5. **Grand Sky Station** — *Coming Soon.*
+Built in Godot 4.8 (OpenGL 3.3 Compatibility) with low-poly models made in Blender 5.3.
+
+## Four Playable Worlds (All Open)
+
+1. **Sunlit Old Town**: Cobblestone square, town clock bell, lawn sprinklers, and a very embarrassed mayor in the koi pond.
+2. **Skyline Airport**: Split-flap departures board, terminal sliding doors, baguette-obsessed travelers, and runway crosswinds.
+3. **Swiss Alpine Village**: Cable-car gondolas, snowy chalet eaves, chimney thermals, a giant rolling cheese wheel, and a hot spring.
+4. **Harbor Night Market**: Hanging paper lanterns, steaming dumpling carts, cargo crane drops, and an inflatable duck regatta.
+5. **Grand Sky Station**: Coming soon.
 
 ## Controls
+
 | Action | Keyboard + Mouse | Controller |
-|---|---|---|
-| Move | `WASD` / Arrows | Left Stick |
+| :--- | :--- | :--- |
+| Move | `WASD` or Arrows | Left Stick |
 | Fly / Flap | `Space` | `A` |
 | Dive Boost | `Shift` | `LT` |
 | Hover | `Q` | `LB` |
-| Drop Letter | `Left Click` / `E` | `X` / `RT` |
-| Swoop Tease | `Right Click` / `F` | `B` |
+| Drop Letter | `Left Click` or `E` | `X` or `RT` |
+| Swoop Tease | `Right Click` or `F` | `B` |
 | Chirp | `C` | `Y` |
-| Pause / Settings | `Esc` | `Start` |
+| Camera / Aim | Free Cursor (`Esc` Pause) | Right Stick |
 
-## Testing & Release Build
+Out of envelopes? Follow the pigeon-only yellow markers or swing over any bright Mail Post and your pouch refills automatically. Equip hats, glasses, scarves, or coats in the Wardrobe anytime, and tap/click the pigeon three times if you ever want them off.
+
+## Local Tests & Builds
+
 ```powershell
-# Headless import & checks
+# Re-import project assets
 C:\Godot\Godot_v4.8-stable_win64_console.exe --headless --path . --import --quit
+
+# Automated sanity & soak checks
 C:\Godot\Godot_v4.8-stable_win64_console.exe --headless --path . --script res://tools/tests/sanity_check.gd
 C:\Godot\Godot_v4.8-stable_win64_console.exe --headless --path . --script res://tools/tests/stress_check.gd
 
-# Automated Web (HTML5) + Windows Desktop export & zip validation
+# Build itch.io Web & Windows release zips into dist/
 .\tools\build_release.ps1
 ```
+
+## Repo Layout
+
+- `scenes/` and `scripts/`: Gameplay, UI, levels, and automated directors
+- `assets/` and `shaders/`: Exported `.glb` models, UI icons, rumor banks, and toon shaders
+- `resources/`: Lighting, materials, and world registry resources
+- `art_source/` and `tools/`: Blender `.blend` generators, release packer, and test suite

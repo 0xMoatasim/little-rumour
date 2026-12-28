@@ -325,6 +325,9 @@ func _sync_live_pigeon_wardrobe() -> void:
 func _equip_cosmetic(cosmetic_id: String) -> void:
 	var sm: Node = get_node_or_null("/root/SaveManager")
 	WardrobeManager.toggle_item(sm, cosmetic_id)
+	var am: Node = get_node_or_null("/root/AudioManager")
+	if am != null and am.has_method("play_ui_fabric_pop"):
+		am.call("play_ui_fabric_pop")
 	_refresh_wardrobe_ui()
 	_sync_live_pigeon_wardrobe()
 	cosmetic_changed.emit(cosmetic_id)
@@ -335,6 +338,9 @@ func _on_auto_adapt_toggled(toggled: bool) -> void:
 	var sm: Node = get_node_or_null("/root/SaveManager")
 	if sm != null and sm.has_method("set_auto_adapt_world"):
 		sm.call("set_auto_adapt_world", toggled)
+	var am: Node = get_node_or_null("/root/AudioManager")
+	if am != null and am.has_method("play_ui_fabric_pop"):
+		am.call("play_ui_fabric_pop")
 	_refresh_wardrobe_ui()
 	_sync_live_pigeon_wardrobe()
 	settings_changed.emit()
@@ -343,6 +349,9 @@ func _on_auto_adapt_toggled(toggled: bool) -> void:
 func _on_clear_wardrobe_pressed() -> void:
 	var sm: Node = get_node_or_null("/root/SaveManager")
 	WardrobeManager.clear_all(sm)
+	var am: Node = get_node_or_null("/root/AudioManager")
+	if am != null and am.has_method("play_ui_fabric_pop"):
+		am.call("play_ui_fabric_pop")
 	_refresh_wardrobe_ui()
 	_sync_live_pigeon_wardrobe()
 	cosmetic_changed.emit("")
