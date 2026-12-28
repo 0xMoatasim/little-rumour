@@ -301,7 +301,7 @@ func _build_cosmetics() -> void:
 	if _head_pivot != null and _press_fedora == null:
 		_press_fedora = Node3D.new()
 		_press_fedora.name = "PressFedora"
-		_press_fedora.position = Vector3(0.0, 0.255, 0.0)
+		_press_fedora.position = Vector3(0.0, 0.195, 0.0)
 		_press_fedora.visible = false
 
 		var felt_mat := StandardMaterial3D.new()
@@ -559,6 +559,8 @@ func apply_wardrobe_slots(slots: Dictionary) -> void:
 	var head_id: String = str(slots.get("head", ""))
 	var eyes_id: String = str(slots.get("eyes", ""))
 	var neck_id: String = str(slots.get("neck", ""))
+	if _crown_pivot != null:
+		_crown_pivot.visible = (head_id == "")
 	if _spy_shades != null:
 		_spy_shades.visible = (eyes_id == "spy_shades")
 	if _golden_monocle != null:

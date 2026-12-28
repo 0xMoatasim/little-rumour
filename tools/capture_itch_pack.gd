@@ -38,20 +38,32 @@ func _capture_all() -> void:
 	var gm: GameManager = plaza.get_node_or_null("GameManager") as GameManager
 	if gm != null:
 		gm.enter_title_screen()
-	await _wait_frames(16)
+	await _wait_frames(56)
 	var menu_img: Image = await _save_shot("screenshot_1_menu.png")
-	if menu_img != null and not menu_img.is_empty():
-		var src_w: int = menu_img.get_width()
-		var src_h: int = menu_img.get_height()
+	# Capture clean borderless Hero + 4-Quadrant Planetoid cover.png (630x500, zero half-sliced buttons)
+	var t_ov: CanvasLayer = plaza.get_node_or_null("TitleOverlay") as CanvasLayer
+	if t_ov != null:
+		t_ov.visible = false
+	await _wait_frames(3)
+	await RenderingServer.frame_post_draw
+	var raw_cover: Image = root.get_viewport().get_texture().get_image()
+	if raw_cover != null and not raw_cover.is_empty():
+		var src_w: int = raw_cover.get_width()
+		var src_h: int = raw_cover.get_height()
 		var target_aspect: float = 630.0 / 500.0
 		var crop_h: int = src_h
 		var crop_w: int = mini(src_w, int(round(float(crop_h) * target_aspect)))
-		var crop_x: int = maxi(0, (src_w - crop_w) / 2)
-		var cover: Image = menu_img.get_region(Rect2i(crop_x, 0, crop_w, crop_h))
+		var crop_x: int = maxi(0, src_w - crop_w)
+		var cover: Image = raw_cover.get_region(Rect2i(crop_x, 0, crop_w, crop_h))
 		cover.resize(630, 500, Image.INTERPOLATE_LANCZOS)
 		var cover_path: String = ProjectSettings.globalize_path(OUT_DIR + "cover.png")
 		cover.save_png(cover_path)
 		print("[CAPTURE OK] %s (%dx%d)" % [cover_path, cover.get_width(), cover.get_height()])
+	elif menu_img != null and not menu_img.is_empty():
+		menu_img.resize(630, 500, Image.INTERPOLATE_LANCZOS)
+		menu_img.save_png(ProjectSettings.globalize_path(OUT_DIR + "cover.png"))
+	if t_ov != null:
+		t_ov.visible = true
 
 	# 2) Level 1: Sunlit Old Town
 	if gm != null:

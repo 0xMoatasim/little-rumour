@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/core/title_stage_director.gd" id="1_dir"]
 [ext_resource type="Shader" path="res://shaders/spy_iris_vignette.gdshader" id="2_iris"]
+[ext_resource type="Script" path="res://scripts/core/title_reel_director.gd" id="3_reel"]
 
 [sub_resource type="Environment" id="Environment_planet_title"]
 background_mode = 1
@@ -43,7 +44,7 @@ far = 180.0
 [node name="WarmKeyLight" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.766044, -0.321394, 0.55667, 0, 0.866025, 0.5, -0.642788, -0.383022, 0.663414, 5, 7, 5)
 light_color = Color(1, 0.957, 0.871, 1)
-light_energy = 0.95
+light_energy = 0.84
 shadow_enabled = true
 shadow_opacity = 0.40
 shadow_blur = 1.8
@@ -51,7 +52,7 @@ shadow_blur = 1.8
 [node name="CoolFillLight" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866025, 0.17101, -0.469846, 0, 0.939693, 0.34202, 0.5, -0.296198, 0.813798, -6, 3, 4)
 light_color = Color(0.612, 0.792, 0.969, 1)
-light_energy = 0.42
+light_energy = 0.38
 shadow_enabled = false
 
 [node name="GoldenRimLight" type="SpotLight3D" parent="."]
@@ -73,3 +74,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+
+[node name="TitleReelDirector" type="Node" parent="."]
+script = ExtResource("3_reel")

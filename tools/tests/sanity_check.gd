@@ -826,7 +826,65 @@ func _verify_wardrobe_hubs_and_atmosphere() -> void:
 		ws.setup(wid_w)
 		var wv: Vector3 = ws.get_wind_at(Vector3(4.0, 6.0, 4.0))
 		_assert(wv.is_finite() and wv.length() > 0.01, "WindSystem active in %s with finite wind vector %s" % [wid_w, str(wv)])
-		ws.queue_free()
+		ws.free()
+
+	# TitleReelDirector, 4-Quadrant TitleStage & Logo Accent Verification (Zero-Race Unmount)
+	var title_sc: PackedScene = load("res://scenes/menu/TitleStage.tscn") as PackedScene
+	_assert(title_sc != null, "TitleStage.tscn loads cleanly")
+	await process_frame
+	var orphans_before: int = int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	if title_sc != null:
+		var ts: TitleStageDirector = title_sc.instantiate() as TitleStageDirector
+		root.add_child(ts)
+		await process_frame
+		var reel: TitleReelDirector = ts.get_reel_director()
+		_assert(reel != null and reel.get_skit_count() == 6 and is_equal_approx(reel.get_skit_interval(), 10.0), "TitleReelDirector defines all 6 skits with interval == 10.0s")
+		var dlights: Array[Node] = _find_by_class(ts, "DirectionalLight3D")
+		var slights: Array[Node] = _find_by_class(ts, "SpotLight3D")
+		var olights: Array[Node] = _find_by_class(ts, "OmniLight3D")
+		var max_dir_e: float = 0.0
+		for dl: Node in dlights:
+			max_dir_e = maxf(max_dir_e, (dl as DirectionalLight3D).light_energy)
+		_assert((dlights.size() + slights.size() + olights.size()) <= 4 and max_dir_e <= 0.86, "TitleStage lighting strictly balanced (lights=%d <= 4, max DirectionalLight3D=%.2f <= 0.86)" % [dlights.size() + slights.size() + olights.size(), max_dir_e])
+		if reel != null:
+			var seen_taglines: Dictionary = {}
+			var seen_moods: Dictionary = {}
+			for _step_i: int in range(6):
+				var cur_i: int = reel.get_current_skit_index()
+				var sk: Dictionary = reel.get_current_skit()
+				seen_taglines[String(sk.get("tagline", ""))] = true
+				seen_moods[String(sk.get("mood", ""))] = true
+				_assert(cur_i == _step_i and not String(sk.get("tagline", "")).is_empty() and sk.has("wardrobe"), "Skit %d valid (%s / %s)" % [cur_i, String(sk.get("mood", "")), String(sk.get("tagline", ""))])
+				reel.advance_time(10.0)
+			_assert(seen_taglines.size() == 6 and seen_moods.size() == 6, "All 6 skits have distinct taglines (%d/6) & moods (%d/6)" % [seen_taglines.size(), seen_moods.size()])
+			# Unmount synchronously mid-transition & verify 0 new orphan nodes
+			reel.jump_to_skit(3, false)
+			await process_frame
+		ts._exit_stage()
+		root.remove_child(ts)
+		ts.queue_free()
+		await process_frame
+		await process_frame
+	var orphans_after: int = int(Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT))
+	_assert(orphans_after <= orphans_before, "TitleStage synchronous unmount mid-skit leaves 0 new orphan nodes (before=%d after=%d)" % [orphans_before, orphans_after])
+
+	# Verify TitleOverlay logo fixes (landscape envelope, crown over R, Wardrobe button, 6 reel dots)
+	var tov_sc: PackedScene = load("res://scenes/ui/TitleOverlay.tscn") as PackedScene
+	_assert(tov_sc != null, "TitleOverlay.tscn loads cleanly")
+	if tov_sc != null:
+		var t_ov: TitleOverlay = tov_sc.instantiate() as TitleOverlay
+		root.add_child(t_ov)
+		await process_frame
+		var env_w: Control = t_ov.get_node_or_null("TopEmblem/TitleRow/EnvelopeEmblem") as Control
+		var crown_w: Control = t_ov.get_node_or_null("TopEmblem/TitleRow/Title/CrownOverR") as Control
+		var ward_btn: Button = t_ov.get_node_or_null("ActionDock/WardrobeBtn") as Button
+		var dots_bar: Control = t_ov.get_node_or_null("ReelDotsBar") as Control
+		_assert(env_w != null and env_w.custom_minimum_size.x > env_w.custom_minimum_size.y, "TitleOverlay has horizontal landscape EnvelopeEmblem (%.0fx%.0f)" % [env_w.custom_minimum_size.x if env_w != null else 0.0, env_w.custom_minimum_size.y if env_w != null else 0.0])
+		_assert(crown_w != null and is_equal_approx(rad_to_deg(crown_w.rotation), -12.0), "TitleOverlay has -12 deg tilted CrownOverR")
+		_assert(ward_btn != null and ward_btn.text == "Wardrobe", "TitleOverlay ActionDock includes Wardrobe quick-access button")
+		_assert(dots_bar != null and dots_bar.get_child_count() > 0 and dots_bar.get_child(0).get_child_count() == 6, "TitleOverlay includes 6-dot Story Reel Bar")
+		root.remove_child(t_ov)
+		t_ov.free()
 
 
 func _find_by_class(root_node: Node, cls_name: String) -> Array[Node]:

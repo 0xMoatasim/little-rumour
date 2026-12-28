@@ -364,6 +364,12 @@ func show_pause(settings_only: bool = false) -> void:
 		_btn_resume.grab_focus()
 
 
+func show_wardrobe_only() -> void:
+	settings_only_mode = true
+	visible = true
+	open_wardrobe_view()
+
+
 func open_settings_view() -> void:
 	_load_settings_into_ui()
 	_pause_card.visible = false

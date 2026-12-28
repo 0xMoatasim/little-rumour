@@ -268,6 +268,8 @@ func _connect_signals_once() -> void:
 			title_overlay.points_rules_requested.connect(_on_title_points_pressed)
 		if not title_overlay.destinations_requested.is_connected(open_destinations):
 			title_overlay.destinations_requested.connect(open_destinations)
+		if title_overlay.has_signal("wardrobe_requested") and not title_overlay.wardrobe_requested.is_connected(_on_title_wardrobe_pressed):
+			title_overlay.wardrobe_requested.connect(_on_title_wardrobe_pressed)
 		if not title_overlay.settings_requested.is_connected(_on_title_settings_pressed):
 			title_overlay.settings_requested.connect(_on_title_settings_pressed)
 		if not title_overlay.quit_requested.is_connected(_on_title_quit_pressed):
@@ -389,6 +391,8 @@ func _mount_title_stage() -> void:
 			get_parent().add_child.call_deferred(_title_stage)
 	else:
 		add_child(_title_stage)
+	if title_overlay != null and _title_stage.has_method("bind_title_overlay"):
+		_title_stage.call_deferred("bind_title_overlay", title_overlay)
 
 
 func _unmount_title_stage() -> void:
@@ -692,6 +696,12 @@ func _on_title_settings_pressed() -> void:
 	sync_mouse_mode()
 
 
+func _on_title_wardrobe_pressed() -> void:
+	if pause_menu != null and pause_menu.has_method("show_wardrobe_only"):
+		pause_menu.call("show_wardrobe_only")
+	sync_mouse_mode()
+
+
 func _on_title_quit_pressed() -> void:
 	var hm: Node = get_node_or_null("/root/HapticsManager")
 	if hm != null and hm.has_method("stop_all_vibration"):
@@ -789,9 +799,11 @@ func unstuck_pigeon() -> void:
 		resume_game()
 
 
-func _on_cosmetic_changed(cosmetic_id: String) -> void:
-	if pigeon != null and pigeon.has_method("apply_cosmetic"):
-		pigeon.apply_cosmetic(cosmetic_id)
+func _on_cosmetic_changed(_cosmetic_id: String) -> void:
+	if pigeon != null and pigeon.has_method("sync_cosmetic_from_save"):
+		pigeon.call("sync_cosmetic_from_save")
+	if current_state == GameState.TITLE and _title_stage != null and is_instance_valid(_title_stage) and _title_stage.has_method("preview_saved_wardrobe"):
+		_title_stage.call("preview_saved_wardrobe")
 
 
 func _on_settings_changed() -> void:
