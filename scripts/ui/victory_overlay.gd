@@ -450,6 +450,9 @@ func _open_next_level_preview() -> void:
 		if hm != null and hm.has_method("stop_all_vibration"):
 			hm.call("stop_all_vibration")
 		Input.stop_joy_vibration(0)
+		var im_v: Node = get_node_or_null("/root/InputManager")
+		if im_v != null and im_v.has_method("clear_all_held_inputs"):
+			im_v.call("clear_all_held_inputs")
 		visible = false
 		get_tree().paused = false
 		get_tree().call_deferred("change_scene_to_file", "res://scenes/levels/SkylineAirport.tscn")

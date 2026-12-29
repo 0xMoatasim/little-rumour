@@ -8,7 +8,7 @@ const MAX_VISIBLE_BUBBLES: int = 4
 const MAX_BUBBLE_WIDTH: float = 280.0
 const VIEWPORT_W: float = 360.0
 const POINTER_ANCHOR_Y: float = 172.0
-static var _active_list: Array[ComicBubble3D] = []
+static var _active_list: Array = []
 
 const SHORT_RUMOR_POOLS: Dictionary = {
 	"world_01": ["MAYOR = 3 PIGEONS?!", "NO WAY!!", "MY COFFEE!!", "CHECK THE POND!"],
@@ -24,17 +24,21 @@ static func get_short_rumor_pool(level_id: String) -> Array:
 
 static func get_active_count() -> int:
 	var n: int = 0
-	for b: ComicBubble3D in _active_list:
-		if b != null and is_instance_valid(b) and b.visible:
-			n += 1
+	for b_var: Variant in _active_list:
+		if b_var != null and is_instance_valid(b_var):
+			var b: ComicBubble3D = b_var as ComicBubble3D
+			if b != null and b.visible:
+				n += 1
 	return n
 
 
 static func clear_all_bubbles() -> void:
-	for b: ComicBubble3D in _active_list:
-		if b != null and is_instance_valid(b):
-			b.visible = false
-			b._auto_hide = false
+	for b_var: Variant in _active_list:
+		if b_var != null and is_instance_valid(b_var):
+			var b: ComicBubble3D = b_var as ComicBubble3D
+			if b != null:
+				b.visible = false
+				b._auto_hide = false
 	_active_list.clear()
 
 var _hide_timer: float = 0.0
@@ -47,6 +51,13 @@ var _active_tween: Tween = null
 
 func _ready() -> void:
 	visible = false
+
+
+func _exit_tree() -> void:
+	_active_list.erase(self)
+	if _active_tween != null and _active_tween.is_valid():
+		_active_tween.kill()
+	_active_tween = null
 
 
 func _ensure_card_mat() -> void:
@@ -79,7 +90,10 @@ func _process(delta: float) -> void:
 				_active_tween.kill()
 			_active_tween = create_tween()
 			_active_tween.tween_property(self, "scale", Vector3(0.01, 0.01, 0.01), 0.14)
-			_active_tween.tween_callback(func() -> void: visible = false)
+			_active_tween.tween_callback(func() -> void:
+				if is_instance_valid(self):
+					visible = false
+			)
 
 
 func _layout_auto_bubble(text_str: String) -> void:
@@ -112,10 +126,12 @@ func pop_line(text_str: String, duration: float = 0.0) -> void:
 	_active_list.erase(self)
 	_active_list.append(self)
 	while _active_list.size() > MAX_VISIBLE_BUBBLES:
-		var oldest: ComicBubble3D = _active_list.pop_front()
-		if oldest != null and is_instance_valid(oldest) and oldest != self:
-			oldest.visible = false
-			oldest._auto_hide = false
+		var oldest_v: Variant = _active_list.pop_front()
+		if oldest_v != null and is_instance_valid(oldest_v):
+			var oldest: ComicBubble3D = oldest_v as ComicBubble3D
+			if oldest != null and oldest != self:
+				oldest.visible = false
+				oldest._auto_hide = false
 
 	var eff_dur: float = duration if duration > 0.0 else 2.2
 	_auto_hide = true

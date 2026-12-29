@@ -184,7 +184,7 @@ func begin_step_01() -> void:
 	_stepper_bar.visible = true
 	_skip_live_btn.visible = true
 	if pigeon != null:
-		pigeon.reset_for_gameplay(Vector3(0.0, 4.3, 6.2), 3)
+		pigeon.reset_for_gameplay(Vector3(0.0, 3.24, 10.6), 3)
 		pigeon.controls_locked = false
 		_start_pos = pigeon.global_position
 		_connect_pigeon_signals()

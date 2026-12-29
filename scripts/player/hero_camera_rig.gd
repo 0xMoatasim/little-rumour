@@ -193,6 +193,11 @@ func start_cold_open_settle(duration: float = 2.2) -> void:
 	start_smooth_handoff(duration)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_middle_dragging = false
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if _cinematic_active or _handoff_active:
 		_middle_dragging = false
@@ -203,12 +208,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		if mb.button_index == MOUSE_BUTTON_MIDDLE:
 			_middle_dragging = mb.pressed
 	elif event is InputEventMouseMotion:
+		var motion: InputEventMouseMotion = event
+		if motion.relative.length_squared() > 4.0:
+			_idle_mouse_timer = 0.0
 		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED or _middle_dragging:
-			var motion: InputEventMouseMotion = event
+			# Guard against HTML5 pointer-lock/first-frame warp spikes
+			if motion.relative.length() > 140.0:
+				return
 			_yaw_rad -= motion.relative.x * mouse_sensitivity * _sens_mult
 			_pitch_rad -= motion.relative.y * mouse_sensitivity * _sens_mult * _invert_y_sign
 			_pitch_rad = clampf(_pitch_rad, deg_to_rad(min_pitch_deg), deg_to_rad(max_pitch_deg))
-			_idle_mouse_timer = 0.0
 
 
 func _physics_process(raw_delta: float) -> void:
@@ -245,11 +254,14 @@ func _physics_process(raw_delta: float) -> void:
 		_yaw_rad = lerp_angle(_handoff_start_yaw, goal_yaw, ease_t)
 		_pitch_rad = lerpf(_handoff_start_pitch, goal_pitch, ease_t)
 		_spring_arm.spring_length = lerpf(_handoff_start_spring, walk_spring_length, ease_t)
+		_smoothed_cam_z = _spring_arm.spring_length
 		_camera.fov = lerpf(_handoff_start_fov, walk_fov, ease_t)
 		_camera_pivot.rotation = Vector3(_pitch_rad, _yaw_rad, 0.0)
 
 		if raw_t >= 1.0:
 			_handoff_active = false
+			_idle_mouse_timer = 0.0
+			_smoothed_cam_z = minf(_spring_arm.get_hit_length(), walk_spring_length)
 			cold_open_finished.emit()
 		return
 
@@ -264,14 +276,10 @@ func _physics_process(raw_delta: float) -> void:
 			_pitch_rad = clampf(_pitch_rad, deg_to_rad(min_pitch_deg), deg_to_rad(max_pitch_deg))
 			_idle_mouse_timer = 0.0
 
-	# Beginner / Trackpad Auto-Follow Assist (after 1.8s mouse/stick-idle while steering)
-	if _auto_follow_cam and _idle_mouse_timer > 1.8:
-		var lr: float = Input.get_axis("move_left", "move_right")
-		if absf(lr) > 0.15:
-			_yaw_rad -= lr * 0.72 * delta
-		elif target_pigeon.horizontal_speed > 2.5:
-			var flight_yaw: float = atan2(-target_pigeon.velocity.x, -target_pigeon.velocity.z)
-			_yaw_rad = lerp_angle(_yaw_rad, flight_yaw, 1.0 - exp(-1.1 * delta))
+	# Beginner / Trackpad Auto-Follow Assist ONLY while flying fast (never twist camera on GROUND_WALK/idle strafe)
+	if _auto_follow_cam and _idle_mouse_timer > 1.8 and target_pigeon.current_state == PlayerPigeon.State.FLYING and target_pigeon.horizontal_speed > 2.5:
+		var flight_yaw: float = atan2(-target_pigeon.velocity.x, -target_pigeon.velocity.z)
+		_yaw_rad = lerp_angle(_yaw_rad, flight_yaw, 1.0 - exp(-1.1 * delta))
 
 	_camera_pivot.rotation.x = _pitch_rad
 	_camera_pivot.rotation.y = _yaw_rad
@@ -328,11 +336,12 @@ func _physics_process(raw_delta: float) -> void:
 		shake_off = Vector3(_rng.randf_range(-amp, amp), _rng.randf_range(-amp, amp), 0.0)
 
 	global_position = _smoothed_anchor + shake_off
+	if _camera != null and _spring_arm != null:
+		_camera.position.z = minf(_camera.position.z, _smoothed_cam_z)
 
 
 func _process(_delta: float) -> void:
-	if not _cinematic_active and not _handoff_active and _camera != null and _spring_arm != null:
-		_camera.position.z = minf(_camera.position.z, _smoothed_cam_z)
+	pass
 
 
 func get_active_camera() -> Camera3D:

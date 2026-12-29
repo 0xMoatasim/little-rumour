@@ -22,7 +22,7 @@ func setup(p_level_id: String, p_pigeon: Node3D = null, p_updrafts: Array[Vector
 	_updrafts = p_updrafts.duplicate()
 	match level_id:
 		"world_01":
-			_base_wind = Vector3(1.8, 0.0, 0.6)
+			_base_wind = Vector3(1.2, 0.0, 0.3)
 			if _updrafts.is_empty():
 				_updrafts = [Vector3(0.0, 0.0, -1.0), Vector3(-16.0, 0.0, -6.0)]
 		"world_02":

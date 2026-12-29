@@ -1063,6 +1063,7 @@ func _build_hud_and_aliases() -> void:
 
 	_hud_layer = CanvasLayer.new()
 	_hud_layer.layer = 12
+	_hud_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_hud_layer)
 	_banner_pill = PanelContainer.new()
 	_banner_pill.name = "LevelTwistBannerPill"
@@ -1252,17 +1253,52 @@ func _build_victory_drawer() -> void:
 	btn_row.add_child(b_main)
 
 
+class AlpinePauseRelay extends Node:
+	var toggle_cb: Callable = Callable()
+
+	func _ready() -> void:
+		process_mode = Node.PROCESS_MODE_ALWAYS
+
+	func _unhandled_input(event: InputEvent) -> void:
+		if event.is_action_pressed("ui_pause") or (event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo and (event as InputEventKey).keycode == KEY_ESCAPE):
+			if toggle_cb.is_valid():
+				get_viewport().set_input_as_handled()
+				toggle_cb.call()
+
+
+func _ensure_pause_relay() -> void:
+	if _hud_layer != null and _hud_layer.get_node_or_null("PauseInputRelay") == null:
+		var relay := AlpinePauseRelay.new()
+		relay.name = "PauseInputRelay"
+		relay.toggle_cb = Callable(self, "_toggle_menu")
+		_hud_layer.add_child(relay)
+
+
 func _toggle_menu() -> void:
-	if _menu_panel != null:
-		_menu_panel.visible = not _menu_panel.visible
+	if _menu_panel == null:
+		return
+	_ensure_pause_relay()
+	var opening: bool = not _menu_panel.visible
+	_menu_panel.visible = opening
+	get_tree().paused = opening
+	var im_p: Node = get_node_or_null("/root/InputManager")
+	if im_p != null and im_p.has_method("clear_all_held_inputs"):
+		im_p.call("clear_all_held_inputs")
+	if _pigeon != null and is_instance_valid(_pigeon):
+		_pigeon.controls_locked = opening
+		if _pigeon.has_method("clear_input_and_velocity"):
+			_pigeon.call("clear_input_and_velocity")
+	var hm_p: Node = get_node_or_null("/root/HapticsManager")
+	if hm_p != null and hm_p.has_method("stop_all_vibration"):
+		hm_p.call("stop_all_vibration")
+	Input.stop_joy_vibration(0)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey:
-		var kev: InputEventKey = event as InputEventKey
-		if kev.pressed and not kev.echo and kev.keycode == KEY_ESCAPE:
-			_toggle_menu()
+	if event.is_action_pressed("ui_pause") or (event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo and (event as InputEventKey).keycode == KEY_ESCAPE):
+		get_viewport().set_input_as_handled()
+		_toggle_menu()
 
 
 func _show_banner(txt: String, dur: float = 2.6) -> void:
@@ -1471,20 +1507,32 @@ func _populate_and_show_victory_drawer() -> void:
 
 func _safe_reload_scene() -> void:
 	Engine.time_scale = 1.0
+	var im_r: Node = get_node_or_null("/root/InputManager")
+	if im_r != null and im_r.has_method("clear_all_held_inputs"):
+		im_r.call("clear_all_held_inputs")
+	if _pigeon != null and is_instance_valid(_pigeon) and _pigeon.has_method("clear_input_and_velocity"):
+		_pigeon.call("clear_input_and_velocity")
 	var hm: Node = get_node_or_null("/root/HapticsManager")
 	if hm != null and hm.has_method("stop_all_vibration"):
 		hm.call("stop_all_vibration")
 	Input.stop_joy_vibration(0)
+	ComicBubble3D.clear_all_bubbles()
 	get_tree().paused = false
 	get_tree().call_deferred("reload_current_scene")
 
 
 func _safe_change_scene(path: String) -> void:
 	Engine.time_scale = 1.0
+	var im_c: Node = get_node_or_null("/root/InputManager")
+	if im_c != null and im_c.has_method("clear_all_held_inputs"):
+		im_c.call("clear_all_held_inputs")
+	if _pigeon != null and is_instance_valid(_pigeon) and _pigeon.has_method("clear_input_and_velocity"):
+		_pigeon.call("clear_input_and_velocity")
 	var hm: Node = get_node_or_null("/root/HapticsManager")
 	if hm != null and hm.has_method("stop_all_vibration"):
 		hm.call("stop_all_vibration")
 	Input.stop_joy_vibration(0)
+	ComicBubble3D.clear_all_bubbles()
 	get_tree().paused = false
 	if not path.is_empty() and ResourceLoader.exists(path):
 		get_tree().call_deferred("change_scene_to_file", path)

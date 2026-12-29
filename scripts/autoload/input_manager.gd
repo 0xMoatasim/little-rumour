@@ -22,6 +22,21 @@ func _ready() -> void:
 	_ensure_gamepad_bindings()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		clear_all_held_inputs()
+
+
+func clear_all_held_inputs() -> void:
+	for act: StringName in [
+		&"move_left", &"move_right", &"move_forward", &"move_back",
+		&"fly_ascend", &"dive_boost", &"hover_brake",
+		&"action_drop", &"swoop_whisper", &"taunt_chirp", &"cursor_peek",
+	]:
+		if InputMap.has_action(act) and Input.is_action_pressed(act):
+			Input.action_release(act)
+
+
 func _refresh_connected_joypads() -> void:
 	var pads: Array[int] = Input.get_connected_joypads()
 	controller_connected = not pads.is_empty()
@@ -133,8 +148,8 @@ func _set_using_gamepad(val: bool) -> void:
 
 
 func get_move_vector() -> Vector2:
-	var raw: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back", 0.0)
-	if raw.length() < STICK_DEADZONE:
+	var raw: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back", STICK_DEADZONE)
+	if raw.length() <= 0.1:
 		return Vector2.ZERO
 	return raw
 

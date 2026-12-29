@@ -204,11 +204,15 @@ func skip_tutorial_to_level1() -> void:
 		prompt_ui.hide_prompt()
 		prompt_ui.set_edge_target(false)
 	if pigeon != null:
-		pigeon.reset_for_gameplay(Vector3(0.0, 4.3, 6.2), 3)
+		pigeon.reset_for_gameplay(Vector3(0.0, 3.24, 10.6), 3)
 	if camera_rig != null:
-		camera_rig.mouse_capture_blocked = false
+		camera_rig.mouse_capture_blocked = true
 		camera_rig.start_smooth_handoff(0.25)
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	var gm_intro: Node = get_parent().get_node_or_null("GameManager") if get_parent() != null else null
+	if gm_intro != null and gm_intro.has_method("sync_mouse_mode"):
+		gm_intro.call("sync_mouse_mode")
+	else:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if objective_hud != null:
 		objective_hud.skip_all_intro_fade()
 		objective_hud.unlock_free_roam()

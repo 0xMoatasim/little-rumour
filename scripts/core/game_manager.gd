@@ -61,6 +61,9 @@ func _apply_window_preferences() -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		var im_f: Node = get_node_or_null("/root/InputManager")
+		if im_f != null and im_f.has_method("clear_all_held_inputs"):
+			im_f.call("clear_all_held_inputs")
 		var hm: Node = get_node_or_null("/root/HapticsManager")
 		if hm != null and hm.has_method("stop_all_vibration"):
 			hm.call("stop_all_vibration")
@@ -416,6 +419,11 @@ func reset_run_state() -> void:
 	Input.stop_joy_vibration(0)
 	if pigeon != null and pigeon.has_method("clear_all_hazard_statuses"):
 		pigeon.call("clear_all_hazard_statuses")
+	if pigeon != null and pigeon.has_method("clear_input_and_velocity"):
+		pigeon.call("clear_input_and_velocity")
+	var im_r: Node = get_node_or_null("/root/InputManager")
+	if im_r != null and im_r.has_method("clear_all_held_inputs"):
+		im_r.call("clear_all_held_inputs")
 	_unmount_title_stage()
 	_set_level1_nodes_visible(true)
 	var td: PlazaDecor = _get_title_decor()
@@ -476,11 +484,14 @@ func start_hero_intro(return_to_title_after: bool = false) -> void:
 
 func start_level1_gameplay() -> void:
 	reset_run_state()
+	var im_s: Node = get_node_or_null("/root/InputManager")
+	if im_s != null and im_s.has_method("clear_all_held_inputs"):
+		im_s.call("clear_all_held_inputs")
 	current_state = GameState.PLAYING
 	if title_overlay != null:
 		title_overlay.hide_title()
 	if pigeon != null:
-		pigeon.reset_for_gameplay(Vector3(0.0, 4.3, 6.2), 3)
+		pigeon.reset_for_gameplay(Vector3(0.0, 3.24, 10.6), 3)
 	if camera_rig != null:
 		camera_rig.refresh_settings()
 		camera_rig.start_smooth_handoff(0.25)
@@ -507,12 +518,17 @@ func restart_city() -> void:
 func pause_game() -> void:
 	if current_state != GameState.PLAYING and current_state != GameState.HERO_INTRO:
 		return
+	var im_p: Node = get_node_or_null("/root/InputManager")
+	if im_p != null and im_p.has_method("clear_all_held_inputs"):
+		im_p.call("clear_all_held_inputs")
 	var hm: Node = get_node_or_null("/root/HapticsManager")
 	if hm != null and hm.has_method("stop_all_vibration"):
 		hm.call("stop_all_vibration")
 	Input.stop_joy_vibration(0)
 	if pigeon != null and pigeon.has_method("clear_all_hazard_statuses"):
 		pigeon.call("clear_all_hazard_statuses")
+	if pigeon != null and pigeon.has_method("clear_input_and_velocity"):
+		pigeon.call("clear_input_and_velocity")
 	_guide_return_state = current_state
 	current_state = GameState.PAUSED
 	get_tree().paused = true
@@ -524,6 +540,11 @@ func pause_game() -> void:
 func resume_game() -> void:
 	if current_state != GameState.PAUSED:
 		return
+	var im_res: Node = get_node_or_null("/root/InputManager")
+	if im_res != null and im_res.has_method("clear_all_held_inputs"):
+		im_res.call("clear_all_held_inputs")
+	if pigeon != null and pigeon.has_method("clear_input_and_velocity"):
+		pigeon.call("clear_input_and_velocity")
 	if pause_menu != null and pause_menu.settings_only_mode:
 		pause_menu.hide_pause()
 		current_state = GameState.TITLE
@@ -670,6 +691,11 @@ func load_level(world_id: String) -> void:
 	Input.stop_joy_vibration(0)
 	if pigeon != null and pigeon.has_method("clear_all_hazard_statuses"):
 		pigeon.call("clear_all_hazard_statuses")
+	if pigeon != null and pigeon.has_method("clear_input_and_velocity"):
+		pigeon.call("clear_input_and_velocity")
+	var im_l: Node = get_node_or_null("/root/InputManager")
+	if im_l != null and im_l.has_method("clear_all_held_inputs"):
+		im_l.call("clear_all_held_inputs")
 	if destinations_overlay != null:
 		destinations_overlay.hide_overlay(false)
 	if pause_menu != null:

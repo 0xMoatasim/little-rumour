@@ -59,13 +59,13 @@ func _setup_atmosphere_curiosity_and_wardrobe() -> void:
 	var wind := WindSystem.new()
 	wind.name = "WindSystem"
 	add_child(wind)
-	wind.setup("world_01", root_node.get_node_or_null("PlayerPigeon") as Node3D)
+	var level_root: Node = root_node.get_parent() if root_node.get_node_or_null("PlayerPigeon") == null else root_node
+	var pigeon_node: Node3D = level_root.get_node_or_null("PlayerPigeon") as Node3D if level_root != null else null
+	wind.setup("world_01", pigeon_node)
 
 	var mail_guide := PigeonMailGuide.new()
 	mail_guide.name = "PigeonMailGuide"
 	add_child(mail_guide)
-	var level_root: Node = root_node.get_parent() if root_node.get_node_or_null("PlayerPigeon") == null else root_node
-	var pigeon_node: Node3D = level_root.get_node_or_null("PlayerPigeon") as Node3D if level_root != null else null
 	mail_guide.setup("world_01", pigeon_node, [
 		Vector3(0.0, 1.4, -1.0),
 		Vector3(-20.4, 2.05, 4.2),
