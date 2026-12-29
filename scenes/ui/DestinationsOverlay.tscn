@@ -76,7 +76,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.82, 0.87, 0.94, 1)
 theme_override_font_sizes/font_size = 14
-text = "Select an active courier assignment. Upcoming routes remain sealed."
+text = "Choose a destination to take flight. Upcoming routes remain sealed."
 horizontal_alignment = 1
 
 [node name="Scroll" type="ScrollContainer" parent="Center/Card/Margin/VBox"]

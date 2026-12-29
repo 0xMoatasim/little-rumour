@@ -4,6 +4,7 @@ extends Resource
 @export var id: String
 @export var order: int
 @export var display_name: String
+@export var scene_path: String = ""
 @export var scene: PackedScene
 @export var level_data: LevelData
 @export var scoring_profile: ScoringProfile

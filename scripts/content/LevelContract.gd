@@ -16,7 +16,7 @@ static func validate_entry(entry: LevelEntry) -> Array[String]:
 	if entry.display_name.strip_edges().is_empty():
 		errors.append("LevelEntry '%s' has empty display_name" % entry.id)
 	if not entry.coming_soon:
-		if entry.scene == null:
+		if entry.scene == null and (entry.scene_path.is_empty() or not ResourceLoader.exists(entry.scene_path)):
 			errors.append("Playable LevelEntry '%s' missing scene" % entry.id)
 		if entry.level_data == null:
 			errors.append("Playable LevelEntry '%s' missing level_data" % entry.id)

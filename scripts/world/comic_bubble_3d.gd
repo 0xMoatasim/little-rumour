@@ -1,12 +1,8 @@
 class_name ComicBubble3D
 extends Node3D
 
-@onready var _viewport: SubViewport = $SubViewport
-@onready var _sprite: Sprite3D = $Sprite3D
-@onready var _panel: PanelContainer = $SubViewport/Root/BubblePanel
-@onready var _label: Label = $SubViewport/Root/BubblePanel/Margin/TextLabel
-@onready var _pointer: Polygon2D = $SubViewport/Root/Pointer
-@onready var _pointer_fill: Polygon2D = $SubViewport/Root/PointerFill
+@onready var _card: MeshInstance3D = $BubbleCard
+@onready var _label: Label3D = $TextLabel
 
 const MAX_VISIBLE_BUBBLES: int = 4
 const MAX_BUBBLE_WIDTH: float = 280.0
@@ -43,74 +39,73 @@ static func clear_all_bubbles() -> void:
 
 var _hide_timer: float = 0.0
 var _auto_hide: bool = false
+var _card_mat: ShaderMaterial = null
+var _base_card_w: float = 1.45
+var _base_card_h: float = 0.72
+var _active_tween: Tween = null
 
 
 func _ready() -> void:
-	_viewport.transparent_bg = true
-	_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
-	_sprite.texture = _viewport.get_texture()
-	if _label != null:
-		_label.add_theme_font_size_override("font_size", 24)
-		_label.add_theme_color_override("font_color", Color.html("#141E2E"))
-	if _panel != null:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color.html("#FFFBF0")
-		sb.border_color = Color.html("#141E2E")
-		sb.set_border_width_all(3)
-		sb.set_corner_radius_all(12)
-		sb.content_margin_left = 14.0
-		sb.content_margin_right = 14.0
-		sb.content_margin_top = 8.0
-		sb.content_margin_bottom = 8.0
-		_panel.add_theme_stylebox_override("panel", sb)
 	visible = false
 
 
+func _ensure_card_mat() -> void:
+	if _card_mat != null or _card == null:
+		return
+	var mat: Material = _card.get_surface_override_material(0)
+	if mat is ShaderMaterial:
+		_card_mat = mat.duplicate() as ShaderMaterial
+		_card_mat.render_priority = 5
+		_card.set_surface_override_material(0, _card_mat)
+
+
 func _process(delta: float) -> void:
-	if visible and _sprite != null:
+	if visible and _card != null:
 		var cam: Camera3D = get_viewport().get_camera_3d()
 		if cam != null:
 			var dist: float = cam.global_position.distance_to(global_position)
 			var comp: float = clampf(0.85 + dist * 0.020, 0.85, 1.38)
-			_sprite.scale = Vector3.ONE * comp
+			_card.scale = Vector3(_base_card_w * comp, _base_card_h * comp, 1.0)
+			if _label != null:
+				_label.scale = Vector3.ONE * comp
+				_label.position.y = _base_card_h * comp * 0.58
+			_card.position.y = _base_card_h * comp * 0.50
 	if _auto_hide and visible:
 		_hide_timer -= delta
 		if _hide_timer <= 0.0:
 			_auto_hide = false
 			_active_list.erase(self)
-			var tw: Tween = create_tween()
-			tw.tween_property(self, "scale", Vector3(0.01, 0.01, 0.01), 0.14)
-			tw.tween_callback(func() -> void: visible = false)
+			if _active_tween != null and _active_tween.is_valid():
+				_active_tween.kill()
+			_active_tween = create_tween()
+			_active_tween.tween_property(self, "scale", Vector3(0.01, 0.01, 0.01), 0.14)
+			_active_tween.tween_callback(func() -> void: visible = false)
 
 
 func _layout_auto_bubble(text_str: String) -> void:
+	if _label == null:
+		return
+	_ensure_card_mat()
 	_label.text = text_str
-	var f: Font = _label.get_theme_default_font()
-	var fsize: int = _label.get_theme_font_size("font_size")
-	var pad_x: float = 40.0 # StyleBox 14*2 + Margin 6*2
-	var max_text_w: float = MAX_BUBBLE_WIDTH - pad_x
-	var single_w: float = max_text_w
-	if f != null:
-		single_w = f.get_string_size(text_str, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
-	var target_label_w: float = clampf(single_w + 8.0, 96.0, max_text_w)
-	_label.custom_minimum_size = Vector2(target_label_w, 0.0)
-
-	var text_size: Vector2 = Vector2(target_label_w, float(fsize) * 1.4)
-	if f != null:
-		text_size = f.get_multiline_string_size(text_str, HORIZONTAL_ALIGNMENT_CENTER, target_label_w, fsize)
-	var panel_w: float = clampf(target_label_w + pad_x, 140.0, MAX_BUBBLE_WIDTH)
-	var panel_h: float = clampf(text_size.y + 30.0, 56.0, 154.0)
-	var px: float = (VIEWPORT_W - panel_w) * 0.5
-	var py: float = POINTER_ANCHOR_Y - panel_h
-	_panel.position = Vector2(px, py)
-	_panel.size = Vector2(panel_w, panel_h)
-	_pointer.position = Vector2(VIEWPORT_W * 0.5, POINTER_ANCHOR_Y + 2.0)
-	_pointer_fill.position = Vector2(VIEWPORT_W * 0.5, POINTER_ANCHOR_Y - 2.0)
+	var clean_len: int = text_str.strip_edges().length()
+	var lines: int = maxi(1, int(ceil(float(clean_len) / 17.0)))
+	if lines > 3:
+		lines = 3
+	var approx_cols: float = minf(float(maxi(6, clean_len)), 17.0)
+	_base_card_w = clampf(0.55 + approx_cols * 0.088, 0.96, 2.05)
+	_base_card_h = clampf(0.36 + float(lines) * 0.21, 0.58, 1.15)
+	if _card != null:
+		_card.scale = Vector3(_base_card_w, _base_card_h, 1.0)
+		_card.position.y = _base_card_h * 0.50
+	if _label != null:
+		_label.position.y = _base_card_h * 0.58
+		_label.width = clampf(_base_card_w * 175.0, 150.0, 320.0)
+	if _card_mat != null:
+		_card_mat.set_shader_parameter("box_aspect", clampf(_base_card_w / maxf(0.1, _base_card_h), 0.75, 4.5))
 
 
 func pop_line(text_str: String, duration: float = 0.0) -> void:
 	_layout_auto_bubble(text_str)
-	_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	visible = true
 	scale = Vector3(0.05, 0.05, 0.05)
 
@@ -126,6 +121,8 @@ func pop_line(text_str: String, duration: float = 0.0) -> void:
 	_auto_hide = true
 	_hide_timer = eff_dur
 
-	var tw: Tween = create_tween()
-	tw.tween_property(self, "scale", Vector3(1.14, 1.14, 1.14), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(self, "scale", Vector3.ONE, 0.11)
+	if _active_tween != null and _active_tween.is_valid():
+		_active_tween.kill()
+	_active_tween = create_tween()
+	_active_tween.tween_property(self, "scale", Vector3(1.14, 1.14, 1.14), 0.14).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_active_tween.tween_property(self, "scale", Vector3.ONE, 0.11)

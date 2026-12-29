@@ -95,6 +95,7 @@ func _apply_mood(preset: Dictionary) -> void:
 		var env: Environment = _world_env.environment
 		env.tonemap_exposure = clamped_exposure
 		env.glow_enabled = false
+		env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 		env.ambient_light_color = Color.html(str(preset["ambient"]))
 		env.ambient_light_energy = float(preset["ambient_e"])
 		if env.sky != null and env.sky.sky_material is ProceduralSkyMaterial:

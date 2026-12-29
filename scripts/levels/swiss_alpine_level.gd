@@ -1644,3 +1644,7 @@ func _process(delta: float) -> void:
 		_objective_hud.update_mission_card(true, _briefed_count, EXPOSE_BRIEF_THRESHOLD, _stunts_done, _expose_unlocked, false, -1.0)
 		if _cam_rig != null and _cam_rig.get_active_camera() != null:
 			_objective_hud.update_compass(_cam_rig.get_active_camera().global_rotation.y, [])
+	var am_ctx: Node = get_node_or_null("/root/AudioManager")
+	if am_ctx != null and am_ctx.has_method("set_music_context"):
+		var st_n: String = "VICTORY" if (_finale_phase != FinalePhase.NONE and _victory_panel != null and _victory_panel.visible) else "PLAYING"
+		am_ctx.call("set_music_context", st_n, _panic, false, _menu_panel != null and _menu_panel.visible)

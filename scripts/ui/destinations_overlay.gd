@@ -17,6 +17,7 @@ const STAR_ICON: Texture2D = preload("res://assets/icons/icon_star.svg")
 var _style_active: StyleBoxFlat = null
 var _style_locked: StyleBoxFlat = null
 var _style_play_btn: StyleBoxFlat = null
+var _style_play_btn_hover: StyleBoxFlat = null
 
 
 func _ready() -> void:
@@ -57,6 +58,12 @@ func _build_styles() -> void:
 	_style_play_btn.content_margin_right = 16.0
 	_style_play_btn.content_margin_top = 6.0
 	_style_play_btn.content_margin_bottom = 6.0
+
+	_style_play_btn_hover = _style_play_btn.duplicate() as StyleBoxFlat
+	_style_play_btn_hover.bg_color = Color.html("#F6CE69")
+	_style_play_btn_hover.border_color = Color.html("#182436")
+	_style_play_btn_hover.set_border_width_all(2)
+	_style_play_btn_hover.border_width_bottom = 3
 
 
 func show_overlay() -> void:
@@ -198,13 +205,20 @@ func _rebuild_cards() -> void:
 
 			var play_btn := Button.new()
 			play_btn.name = "PlayBtn_" + w_id
-			play_btn.text = "Play Assignment"
+			play_btn.text = "Take Flight"
 			play_btn.add_theme_font_size_override("font_size", 15)
 			play_btn.add_theme_color_override("font_color", Color.html("#182436"))
+			play_btn.add_theme_color_override("font_hover_color", Color.html("#182436"))
+			play_btn.add_theme_color_override("font_focus_color", Color.html("#182436"))
+			play_btn.add_theme_color_override("font_pressed_color", Color.html("#182436"))
 			play_btn.add_theme_stylebox_override("normal", _style_play_btn)
-			play_btn.add_theme_stylebox_override("hover", _style_play_btn)
+			play_btn.add_theme_stylebox_override("hover", _style_play_btn_hover)
+			play_btn.add_theme_stylebox_override("focus", _style_play_btn_hover)
 			play_btn.add_theme_stylebox_override("pressed", _style_play_btn)
 			play_btn.pressed.connect(func() -> void:
+				var am: Node = get_node_or_null("/root/AudioManager")
+				if am != null and am.has_method("play_ui_tick"):
+					am.call("play_ui_tick")
 				hide_overlay(false)
 				play_world_requested.emit(w_id)
 			)

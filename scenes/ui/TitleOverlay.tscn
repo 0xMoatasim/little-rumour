@@ -190,7 +190,7 @@ theme_override_colors/font_color = Color(0.91, 0.72, 0.29, 1)
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_link")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_link")
-text = "◂"
+text = "<"
 
 [node name="MusicBtn" type="Button" parent="BottomUtilityStrip/MusicRow"]
 layout_mode = 2
@@ -208,7 +208,7 @@ theme_override_colors/font_color = Color(0.91, 0.72, 0.29, 1)
 theme_override_font_sizes/font_size = 12
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_link")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_link")
-text = "▸"
+text = ">"
 
 [node name="SecretWaxBtn" type="Button" parent="."]
 anchors_preset = 3

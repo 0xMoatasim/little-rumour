@@ -190,19 +190,12 @@ func _ready() -> void:
 
 
 func _start_music_loops() -> void:
-	_apply_active_music_stream(true)
-	if _music_buzz_player != null:
-		_music_buzz_player.stream = _build_loop_music_buzz()
-		_music_buzz_player.play()
-	if _music_pursuit_player != null:
-		_music_pursuit_player.stream = _build_loop_music_pursuit()
-		_music_pursuit_player.play()
-	if _ambience_calm_player != null:
+	if _target_calm_gain > 0.005:
+		_apply_active_music_stream(true)
+	if _ambience_calm_player != null and _target_amb_calm > 0.005:
 		_ambience_calm_player.stream = _get_ambient_bed(_active_ambient_level)
-		_ambience_calm_player.play()
-	if _ambience_panic_player != null:
-		_ambience_panic_player.stream = _build_loop_ambience_panic()
-		_ambience_panic_player.play()
+		if not _ambience_calm_player.playing:
+			_ambience_calm_player.play()
 
 
 func _load_voice_captions() -> void:
@@ -234,16 +227,28 @@ func _process(delta: float) -> void:
 	_cur_pursuit_gain = lerpf(_cur_pursuit_gain, _target_pursuit_gain * eff_vol, rate)
 
 	if _music_calm_player != null:
+		if _target_calm_gain > 0.005 and not track_off and not _music_muted and (not OS.has_feature("web") or _web_unlocked):
+			if _music_calm_player.stream == null or not _music_calm_player.playing:
+				_apply_active_music_stream(false)
 		_music_calm_player.volume_db = -80.0 if _cur_calm_gain <= 0.004 else (-12.0 + linear_to_db(_cur_calm_gain))
 	if _music_buzz_player != null:
+		if _target_buzz_gain > 0.005 and not track_off and not _music_muted and _music_buzz_player.stream == null and (not OS.has_feature("web") or _web_unlocked):
+			_music_buzz_player.stream = _build_loop_music_buzz()
+			_music_buzz_player.play()
 		_music_buzz_player.volume_db = -80.0 if _cur_buzz_gain <= 0.004 else (-12.0 + linear_to_db(_cur_buzz_gain))
 	if _music_pursuit_player != null:
+		if _target_pursuit_gain > 0.005 and not track_off and not _music_muted and _music_pursuit_player.stream == null and (not OS.has_feature("web") or _web_unlocked):
+			_music_pursuit_player.stream = _build_loop_music_pursuit()
+			_music_pursuit_player.play()
 		_music_pursuit_player.volume_db = -80.0 if _cur_pursuit_gain <= 0.004 else (-10.0 + linear_to_db(_cur_pursuit_gain))
 
 	var amb_eff: float = 0.0 if _sfx_vol <= 0.005 else (_sfx_vol * _music_duck_mult)
 	_cur_amb_calm = lerpf(_cur_amb_calm, _target_amb_calm * amb_eff, rate)
 	_cur_amb_panic = lerpf(_cur_amb_panic, _target_amb_panic * amb_eff, rate)
 	if _ambience_calm_player != null:
+		if _target_amb_calm > 0.005 and _ambience_calm_player.stream == null and (not OS.has_feature("web") or _web_unlocked):
+			_ambience_calm_player.stream = _get_ambient_bed(_active_ambient_level)
+			_ambience_calm_player.play()
 		_ambience_calm_player.volume_db = -80.0 if _cur_amb_calm <= 0.004 else (-18.0 + linear_to_db(_cur_amb_calm))
 	if _ambience_panic_player != null:
 		_ambience_panic_player.volume_db = -80.0
@@ -442,19 +447,24 @@ func play_ui_fabric_pop() -> void:
 
 func set_ambient_level(level_id: String) -> void:
 	var norm: String = level_id if level_id in ["world_01", "world_02", "world_03", "world_04"] else "world_01"
+	if _target_calm_gain <= 0.01:
+		set_music_context("PLAYING", 0, false, false)
 	if norm == _active_ambient_level and _ambience_calm_player != null and _ambience_calm_player.playing:
 		return
 	_active_ambient_level = norm
-	if _ambience_calm_player != null and DisplayServer.get_name() != "headless":
-		_ambience_calm_player.stream = _get_ambient_bed(norm)
-		if not _ambience_calm_player.playing:
-			_ambience_calm_player.play()
+	if DisplayServer.get_name() != "headless" and (not OS.has_feature("web") or _web_unlocked):
+		if _ambience_calm_player != null:
+			_ambience_calm_player.stream = _get_ambient_bed(norm)
+			if not _ambience_calm_player.playing:
+				_ambience_calm_player.play()
+		if _music_calm_player != null and _active_track_id != "off" and not _music_calm_player.playing:
+			_apply_active_music_stream(false)
 
 
 func _get_ambient_bed(level_id: String) -> AudioStreamWAV:
 	if _amb_beds.has(level_id):
 		return _amb_beds[level_id] as AudioStreamWAV
-	var dur: float = 8.0
+	var dur: float = 4.0 if OS.has_feature("web") else 8.0
 	var count: int = int(SAMPLE_RATE * dur)
 	var data := PackedByteArray()
 	data.resize(count * 2)
@@ -1184,8 +1194,11 @@ func _build_demo_check() -> AudioStreamWAV:
 
 
 func _build_loop_music_calm() -> AudioStreamWAV:
-	# Soothing 12.8s warm Rhodes-pad & soft felt-kalimba courtyard piece (Fmaj9 -> Dm9 -> Bbmaj7 -> C6/9)
-	var dur: float = 12.8
+	# Soothing warm Rhodes-pad & soft felt-kalimba courtyard piece (shorter loop on Web for fast startup)
+	var is_web: bool = OS.has_feature("web")
+	var dur: float = 6.4 if is_web else 12.8
+	var bar_dur: float = 1.6 if is_web else 3.2
+	var note_dur: float = 0.8 if is_web else 1.6
 	var count: int = int(SAMPLE_RATE * dur)
 	var data := PackedByteArray()
 	data.resize(count * 2)
@@ -1205,9 +1218,9 @@ func _build_loop_music_calm() -> AudioStreamWAV:
 	var pm: float = 0.0
 	for i: int in range(count):
 		var sec: float = float(i) / float(SAMPLE_RATE)
-		var c_idx: int = int(floor(sec / 3.2)) % 4
-		var c_loc: float = fmod(sec, 3.2) / 3.2
-		# Silky slow cosine swell per 3.2s chord bar
+		var c_idx: int = int(floor(sec / bar_dur)) % 4
+		var c_loc: float = fmod(sec, bar_dur) / bar_dur
+		# Silky slow cosine swell per chord bar
 		var c_env: float = sin(c_loc * PI)
 		c_env = c_env * c_env * 0.65 + 0.18
 		var ch: Array = chords[c_idx]
@@ -1218,8 +1231,8 @@ func _build_loop_music_calm() -> AudioStreamWAV:
 			+ sin(TAU * float(ch[3]) * sec) * 0.10
 		) * c_env
 
-		var m_idx: int = int(floor(sec / 1.6)) % melody.size()
-		var m_loc: float = fmod(sec, 1.6) / 1.6
+		var m_idx: int = int(floor(sec / note_dur)) % melody.size()
+		var m_loc: float = fmod(sec, note_dur) / note_dur
 		pm += (TAU * melody[m_idx]) / float(SAMPLE_RATE)
 		# Soft felt attack + warm long decay (zero harsh plucks or clicks)
 		var m_env: float = minf(1.0, m_loc * 10.0) * exp(-m_loc * 3.0)

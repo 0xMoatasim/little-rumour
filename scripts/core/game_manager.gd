@@ -662,23 +662,46 @@ func close_destinations() -> void:
 
 func load_level(world_id: String) -> void:
 	_guide_return_pause_visible = false
+	Engine.time_scale = 1.0
 	get_tree().paused = false
+	var hm: Node = get_node_or_null("/root/HapticsManager")
+	if hm != null and hm.has_method("stop_all_vibration"):
+		hm.call("stop_all_vibration")
+	Input.stop_joy_vibration(0)
+	if pigeon != null and pigeon.has_method("clear_all_hazard_statuses"):
+		pigeon.call("clear_all_hazard_statuses")
+	if destinations_overlay != null:
+		destinations_overlay.hide_overlay(false)
+	if pause_menu != null:
+		pause_menu.hide_pause()
+	if scoring_guide != null:
+		scoring_guide.hide_guide(false)
+	if victory_overlay != null:
+		victory_overlay.hide_overlay()
 	_unmount_title_stage()
 	var cid: String = WorldRegistry.canonical_level_id(world_id)
 	if cid == "sunlit_old_town":
 		start_level1_gameplay()
 		return
-	var entry: LevelEntry = WorldRegistry.get_entry(cid)
-	if entry != null and not entry.coming_soon and entry.scene != null and not entry.scene.resource_path.is_empty():
-		get_tree().change_scene_to_file(entry.scene.resource_path)
+	var target_path: String = WorldRegistry.get_scene_path(cid)
+	if target_path.is_empty():
+		var entry: LevelEntry = WorldRegistry.get_entry(cid, false)
+		if entry != null and not entry.coming_soon:
+			target_path = entry.scene_path
+	if target_path.is_empty():
+		for w: Dictionary in WorldRegistry.get_all_worlds():
+			var wid: String = WorldRegistry.canonical_level_id(String(w.get("id", "")))
+			if wid == cid and not bool(w.get("coming_soon", false)):
+				target_path = String(w.get("scene_path", ""))
+				break
+	if not target_path.is_empty() and ResourceLoader.exists(target_path):
+		if title_overlay != null:
+			title_overlay.hide_title()
+		var am: Node = get_node_or_null("/root/AudioManager")
+		if am != null and am.has_method("set_music_context"):
+			am.call("set_music_context", "PLAYING", 0, false, false)
+		get_tree().call_deferred("change_scene_to_file", target_path)
 		return
-	for w: Dictionary in WorldRegistry.get_all_worlds():
-		var wid: String = WorldRegistry.canonical_level_id(String(w.get("id", "")))
-		if wid == cid and not bool(w.get("coming_soon", false)):
-			var sp: String = String(w.get("scene_path", ""))
-			if not sp.is_empty() and ResourceLoader.exists(sp):
-				get_tree().change_scene_to_file(sp)
-				return
 	push_warning("GameManager.load_level: unknown or locked level '%s'" % world_id)
 
 

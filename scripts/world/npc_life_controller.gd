@@ -51,6 +51,7 @@ func register_agent(node: Node3D, route: Array[Vector3], role: String = "citizen
 		"briefed": false,
 		"huddle_timer": 0.0,
 		"huddle_target_idx": -1,
+		"chain_scan_cd": randf_range(0.05, 0.25),
 	})
 
 
@@ -121,22 +122,33 @@ func _process(delta: float) -> void:
 			a["stuck_timer"] = 0.0
 			continue
 
-		# Find nearest unaware NPC to jog to if briefed & hops remaining
+		# Find nearest unaware NPC to jog to if briefed & hops remaining (throttled scan!)
 		var target_pos: Vector3 = (a["route"] as Array[Vector3])[int(a["stop_idx"])]
 		var chaining: bool = false
 		if bool(a["briefed"]) and int(a["hops_done"]) < int(a["max_hops"]):
+			var cached_t: int = int(a.get("chain_tgt_idx", -1))
+			var scan_cd: float = float(a.get("chain_scan_cd", 0.0)) - dt
 			var best_j: int = -1
 			var best_d: float = CHAIN_SEARCH_RADIUS
-			for j: int in range(_agents.size()):
-				if j == i or bool(_agents[j]["briefed"]):
-					continue
-				var other: Node3D = _agents[j]["node"] as Node3D
-				if other == null:
-					continue
-				var d: float = n.global_position.distance_to(other.global_position)
-				if d < best_d:
-					best_d = d
-					best_j = j
+			if scan_cd <= 0.0 or cached_t < 0 or cached_t >= _agents.size() or bool(_agents[cached_t]["briefed"]):
+				scan_cd = 0.28
+				for j: int in range(_agents.size()):
+					if j == i or bool(_agents[j]["briefed"]):
+						continue
+					var other: Node3D = _agents[j]["node"] as Node3D
+					if other == null:
+						continue
+					var d: float = n.global_position.distance_to(other.global_position)
+					if d < best_d:
+						best_d = d
+						best_j = j
+				a["chain_tgt_idx"] = best_j
+			else:
+				var c_other: Node3D = _agents[cached_t]["node"] as Node3D
+				if c_other != null:
+					best_j = cached_t
+					best_d = n.global_position.distance_to(c_other.global_position)
+			a["chain_scan_cd"] = scan_cd
 			if best_j >= 0:
 				var tgt: Node3D = _agents[best_j]["node"] as Node3D
 				target_pos = tgt.global_position

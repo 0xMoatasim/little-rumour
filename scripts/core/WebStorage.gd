@@ -26,20 +26,20 @@ static func get_persistence_warning() -> String:
 static func write_local_storage(json_text: String) -> bool:
 	if not is_web():
 		return false
-	var ls: Variant = JavaScriptBridge.get_interface("localStorage")
-	if ls == null:
-		return false
-	ls.setItem(LOCAL_STORAGE_KEY, json_text)
-	return true
+	var js: String = "(function(){try{if(!window.localStorage)return false;window.localStorage.setItem(%s,%s);return true;}catch(e){return false;}})()" % [
+		JSON.stringify(LOCAL_STORAGE_KEY),
+		JSON.stringify(json_text),
+	]
+	return bool(JavaScriptBridge.eval(js))
 
 
 static func read_local_storage() -> String:
 	if not is_web():
 		return ""
-	var ls: Variant = JavaScriptBridge.get_interface("localStorage")
-	if ls == null:
-		return ""
-	var val: Variant = ls.getItem(LOCAL_STORAGE_KEY)
+	var js: String = "(function(){try{if(!window.localStorage)return '';var v=window.localStorage.getItem(%s);return v==null?'':String(v);}catch(e){return '';}})()" % [
+		JSON.stringify(LOCAL_STORAGE_KEY),
+	]
+	var val: Variant = JavaScriptBridge.eval(js)
 	if val == null:
 		return ""
 	return String(val)

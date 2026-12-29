@@ -134,7 +134,7 @@ static func legacy_world_id(level_id: String) -> String:
 	return String(CANONICAL_TO_LEGACY.get(level_id, level_id))
 
 
-static func get_entries() -> Array[LevelEntry]:
+static func get_entries(load_scenes: bool = false) -> Array[LevelEntry]:
 	var specs: Array[Dictionary] = [
 		{
 			"id": "sunlit_old_town",
@@ -205,18 +205,28 @@ static func get_entries() -> Array[LevelEntry]:
 			e.scoring_profile = ScoringProfile.new()
 			e.scoring_modifier = ScoringModifier.new()
 			var sc_path: String = String(sp["scene_path"])
-			if not sc_path.is_empty() and ResourceLoader.exists(sc_path):
+			e.scene_path = sc_path
+			if load_scenes and not sc_path.is_empty() and ResourceLoader.exists(sc_path):
 				e.scene = ResourceLoader.load(sc_path) as PackedScene
 		out.append(e)
 	return out
 
 
-static func get_entry(level_id: String) -> LevelEntry:
+static func get_entry(level_id: String, load_scene: bool = false) -> LevelEntry:
 	var cid: String = canonical_level_id(level_id)
-	for e: LevelEntry in get_entries():
+	for e: LevelEntry in get_entries(false):
 		if e.id == cid:
+			if load_scene and e.scene == null and not e.scene_path.is_empty() and ResourceLoader.exists(e.scene_path):
+				e.scene = ResourceLoader.load(e.scene_path) as PackedScene
 			return e
 	return null
+
+
+static func get_scene_path(level_id: String) -> String:
+	var e: LevelEntry = get_entry(level_id, false)
+	if e != null and not e.coming_soon:
+		return e.scene_path
+	return ""
 
 
 static func validate(entries_override: Array[LevelEntry] = []) -> Dictionary:

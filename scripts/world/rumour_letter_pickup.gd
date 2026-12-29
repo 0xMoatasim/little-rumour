@@ -20,6 +20,8 @@ var _pulling_pigeon: PlayerPigeon = null
 var _pull_elapsed: float = 0.0
 var _pull_start_world: Vector3 = Vector3.ZERO
 var _respawn_timer: float = 0.0
+var _cached_pigeon: PlayerPigeon = null
+var _pigeon_scan_cd: float = 0.0
 const PULL_DURATION: float = 0.24
 
 
@@ -66,19 +68,26 @@ func _physics_process(delta: float) -> void:
 		return
 
 	# Generous 3D cylindrical auto-refill check in physics_process (zero button press required!)
-	var tree := get_tree()
-	if tree != null and visible:
-		for p_node: Node in tree.get_nodes_in_group("player"):
-			if p_node is PlayerPigeon:
-				var pig: PlayerPigeon = p_node as PlayerPigeon
-				if pig.letters_held < pig.max_letters and pig.visible and not pig.cinematic_override_active:
-					var dx: float = pig.global_position.x - global_position.x
-					var dz: float = pig.global_position.z - global_position.z
-					var dy: float = pig.global_position.y - global_position.y
-					if dx * dx + dz * dz <= 4.2 * 4.2 and dy >= -2.0 and dy <= 5.8:
-						pig.set_letters(pig.max_letters)
-						_start_pull(pig)
-						return
+	if visible:
+		if _cached_pigeon == null or not is_instance_valid(_cached_pigeon):
+			_pigeon_scan_cd -= delta
+			if _pigeon_scan_cd <= 0.0:
+				_pigeon_scan_cd = 0.35
+				var tree := get_tree()
+				if tree != null:
+					for p_node: Node in tree.get_nodes_in_group("player"):
+						if p_node is PlayerPigeon:
+							_cached_pigeon = p_node as PlayerPigeon
+							break
+		var pig: PlayerPigeon = _cached_pigeon
+		if pig != null and is_instance_valid(pig) and pig.letters_held < pig.max_letters and pig.visible and not pig.cinematic_override_active:
+			var dx: float = pig.global_position.x - global_position.x
+			var dz: float = pig.global_position.z - global_position.z
+			var dy: float = pig.global_position.y - global_position.y
+			if dx * dx + dz * dz <= 4.2 * 4.2 and dy >= -2.0 and dy <= 5.8:
+				pig.set_letters(pig.max_letters)
+				_start_pull(pig)
+				return
 
 	_visual.rotation.y += delta * 1.9
 	_visual.position.y = _base_y + sin(_bob_phase * 2.8) * 0.14
