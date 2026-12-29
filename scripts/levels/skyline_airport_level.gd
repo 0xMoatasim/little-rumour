@@ -210,6 +210,10 @@ func _ready() -> void:
 	_build_zone_2_security_plaza()
 	_build_zone_3_observation_deck()
 	_build_zone_4_tarmac_apron()
+	if DisplayServer.get_name() != "headless":
+		await get_tree().process_frame
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
 	_build_scenic_airport_panorama_and_interior()
 	_build_wind_ribbons_and_sky_rings()
 	_build_hvac_and_intake_fan()
@@ -217,6 +221,10 @@ func _ready() -> void:
 	_build_baguette_fanatic_and_cover()
 	_build_pillow_mountain_and_vip_case()
 	_build_navigation_region()
+	if DisplayServer.get_name() != "headless":
+		await get_tree().process_frame
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
 	_spawn_airport_cast()
 	_setup_atmosphere_curiosity_and_wardrobe()
 	_spawn_player_and_camera()
@@ -236,6 +244,7 @@ func _ready() -> void:
 	if audio_mgr != null and audio_mgr.has_method("set_ambient_level"):
 		audio_mgr.call("set_ambient_level", "world_02")
 
+	LoadingOverlay.hide_status(get_tree())
 	_show_banner("SKYLINE AIRPORT • %s" % TWIST_HEADLINES[_active_twist], 4.5)
 
 
@@ -1992,7 +2001,7 @@ func _safe_change_scene(path: String) -> void:
 	ComicBubble3D.clear_all_bubbles()
 	get_tree().paused = false
 	if not path.is_empty() and ResourceLoader.exists(path):
-		get_tree().call_deferred("change_scene_to_file", path)
+		LoadingOverlay.transition_to_scene(get_tree(), path, "Taking Flight", "Preparing next stop...")
 
 
 func _capture_and_show_victory() -> void:

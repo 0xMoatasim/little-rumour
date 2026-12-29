@@ -8,6 +8,8 @@ extends Node
 
 var _frames_left: int = 2
 var _rig: Node3D = null
+var _pending_shaders: Array[String] = []
+var _quad: QuadMesh = null
 
 
 static func run(host: Node) -> void:
@@ -28,10 +30,10 @@ func _ready() -> void:
 	_rig.position = Vector3(0.0, -30.0, 0.0)
 	add_child(_rig)
 
-	var quad := QuadMesh.new()
-	quad.size = Vector2(0.02, 0.02)
+	_quad = QuadMesh.new()
+	_quad.size = Vector2(0.02, 0.02)
 
-	var shader_paths: PackedStringArray = [
+	_pending_shaders = [
 		"res://shaders/comic_bubble_billboard.gdshader",
 		"res://shaders/wind_ribbon.gdshader",
 		"res://shaders/shush_warning_ring.gdshader",
@@ -40,21 +42,32 @@ func _ready() -> void:
 		"res://shaders/stylized_surface.gdshader",
 		"res://shaders/toon_outline.gdshader",
 	]
-	for sp: String in shader_paths:
+	# Stagger first batch immediately (max 2 shaders per frame to avoid WebGL compile hitches)
+	_spawn_shader_batch(2)
+
+
+func _spawn_shader_batch(max_count: int) -> void:
+	var n: int = 0
+	while n < max_count and not _pending_shaders.is_empty():
+		var sp: String = _pending_shaders.pop_back()
 		if ResourceLoader.exists(sp):
 			var sh: Shader = ResourceLoader.load(sp) as Shader
-			if sh != null:
+			if sh != null and _rig != null and is_instance_valid(_rig):
 				var mi := MeshInstance3D.new()
-				mi.mesh = quad
+				mi.mesh = _quad
 				mi.extra_cull_margin = 4096.0
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 				var sm := ShaderMaterial.new()
 				sm.shader = sh
 				mi.material_override = sm
 				_rig.add_child(mi)
+		n += 1
 
 
 func _process(_delta: float) -> void:
+	if not _pending_shaders.is_empty():
+		_spawn_shader_batch(2)
+		return
 	_frames_left -= 1
 	if _frames_left <= 0:
 		if _rig != null and is_instance_valid(_rig):

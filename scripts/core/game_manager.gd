@@ -452,6 +452,7 @@ func reset_run_state() -> void:
 
 
 func enter_title_screen() -> void:
+	LoadingOverlay.hide_status(get_tree())
 	reset_run_state()
 	if DisplayServer.get_name() != "headless":
 		Input.stop_joy_vibration(0)
@@ -621,7 +622,22 @@ func _on_title_play_pressed() -> void:
 	var save_mgr := get_node_or_null("/root/SaveManager")
 	if save_mgr != null and save_mgr.has_method("set_setting"):
 		save_mgr.call("set_setting", "intro_seen", true)
+	if DisplayServer.get_name() == "headless":
+		start_level1_gameplay()
+	else:
+		_start_level1_from_title_async()
+
+
+func _start_level1_from_title_async() -> void:
+	LoadingOverlay.show_status(get_tree(), "Taking Flight to Sunlit Old Town", "Packing extra-juicy rumors...")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
 	start_level1_gameplay()
+	await get_tree().process_frame
+	if is_instance_valid(self) and is_inside_tree():
+		LoadingOverlay.hide_status(get_tree())
 
 
 func toggle_twilight_mode() -> bool:
@@ -707,26 +723,36 @@ func load_level(world_id: String) -> void:
 	_unmount_title_stage()
 	var cid: String = WorldRegistry.canonical_level_id(world_id)
 	if cid == "sunlit_old_town":
-		start_level1_gameplay()
+		if DisplayServer.get_name() == "headless":
+			start_level1_gameplay()
+		else:
+			_start_level1_from_title_async()
 		return
 	var target_path: String = WorldRegistry.get_scene_path(cid)
+	var target_title: String = "Destination"
 	if target_path.is_empty():
 		var entry: LevelEntry = WorldRegistry.get_entry(cid, false)
 		if entry != null and not entry.coming_soon:
 			target_path = entry.scene_path
+			target_title = entry.title
 	if target_path.is_empty():
 		for w: Dictionary in WorldRegistry.get_all_worlds():
 			var wid: String = WorldRegistry.canonical_level_id(String(w.get("id", "")))
 			if wid == cid and not bool(w.get("coming_soon", false)):
 				target_path = String(w.get("scene_path", ""))
+				target_title = String(w.get("title", "Destination"))
 				break
+	else:
+		var entry2: LevelEntry = WorldRegistry.get_entry(cid, false)
+		if entry2 != null and not entry2.title.is_empty():
+			target_title = entry2.title
 	if not target_path.is_empty() and ResourceLoader.exists(target_path):
 		if title_overlay != null:
 			title_overlay.hide_title()
 		var am: Node = get_node_or_null("/root/AudioManager")
 		if am != null and am.has_method("set_music_context"):
 			am.call("set_music_context", "PLAYING", 0, false, false)
-		get_tree().call_deferred("change_scene_to_file", target_path)
+		LoadingOverlay.transition_to_scene(get_tree(), target_path, "Taking Flight to %s" % target_title, "Warming wings & spreading the word...")
 		return
 	push_warning("GameManager.load_level: unknown or locked level '%s'" % world_id)
 

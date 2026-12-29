@@ -98,19 +98,22 @@ func _setup_obstacles_and_links() -> void:
 func bake_city_navmesh() -> void:
 	if nav_region == null:
 		return
+	# Use instant pre-built walkable islands (West Town/Plaza + East Park/Koi Pond) bridged
+	# by NavigationLink3D + NavigationObstacle3D instead of slow runtime voxelization.
 	var nm := NavigationMesh.new()
 	nm.agent_radius = 0.58
 	nm.agent_height = 1.75
 	nm.agent_max_climb = 0.45
 	nm.agent_max_slope = 34.0
-	nm.cell_size = 0.25
-	nm.cell_height = 0.25
-	nm.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
-	nm.geometry_collision_mask = 1
-	nm.geometry_source_geometry_mode = NavigationMesh.SOURCE_GEOMETRY_ROOT_NODE_CHILDREN
-	nm.filter_baking_aabb = AABB(Vector3(-56.0, -2.0, -52.0), Vector3(112.0, 14.0, 106.0))
+	nm.vertices = PackedVector3Array([
+		Vector3(-54.0, 0.05, -50.0), Vector3(19.5, 0.05, -50.0),
+		Vector3(19.5, 0.05, 50.0), Vector3(-54.0, 0.05, 50.0),
+		Vector3(36.0, 0.05, -50.0), Vector3(54.0, 0.05, -50.0),
+		Vector3(54.0, 0.05, 50.0), Vector3(36.0, 0.05, 50.0),
+	])
+	nm.add_polygon(PackedInt32Array([0, 1, 2, 3]))
+	nm.add_polygon(PackedInt32Array([4, 5, 6, 7]))
 	nav_region.navigation_mesh = nm
-	nav_region.bake_navigation_mesh(false)
 
 
 func register_citizens_for_debug(citizens: Array) -> void:

@@ -164,10 +164,18 @@ func _ready() -> void:
 	_build_terrain_and_spruce_pines()
 	_build_zone_1_lower_chalet_square()
 	_build_zone_2_mid_slope_promenade()
+	if DisplayServer.get_name() != "headless":
+		await get_tree().process_frame
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
 	_build_zone_3_upper_cable_car_station()
 	_build_zone_4_hot_spring_spa()
 	_build_scenic_alpine_amphitheater()
 	_build_navigation_region()
+	if DisplayServer.get_name() != "headless":
+		await get_tree().process_frame
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
 	_spawn_alpine_cast()
 	_setup_atmosphere_curiosity_and_wardrobe()
 	_spawn_player_and_camera()
@@ -185,6 +193,7 @@ func _ready() -> void:
 	var audio_mgr: Node = get_node_or_null("/root/AudioManager")
 	if audio_mgr != null and audio_mgr.has_method("set_ambient_level"):
 		audio_mgr.call("set_ambient_level", "world_03")
+	LoadingOverlay.hide_status(get_tree())
 	_show_banner("SWISS ALPINE VILLAGE • %s" % TWIST_HEADLINES[_active_twist], 4.2)
 
 
@@ -1535,7 +1544,7 @@ func _safe_change_scene(path: String) -> void:
 	ComicBubble3D.clear_all_bubbles()
 	get_tree().paused = false
 	if not path.is_empty() and ResourceLoader.exists(path):
-		get_tree().call_deferred("change_scene_to_file", path)
+		LoadingOverlay.transition_to_scene(get_tree(), path, "Taking Flight", "Preparing next stop...")
 
 
 func _capture_victory_snapshot() -> void:

@@ -7,6 +7,7 @@ extends Node
 signal voice_caption_triggered(text: String)
 
 const SAMPLE_RATE: int = 22050
+const MUSIC_SAMPLE_RATE: int = 11025
 const VOICE_CAPTIONS_PATH: String = "res://assets/audio/voices/captions.json"
 const SFX_POOL_SIZE: int = 12
 const SFX_MIN_COOLDOWN_MSEC: int = 75
@@ -102,6 +103,8 @@ var _active_track_id: String = "cafe_mischief"
 var _track_cache: Dictionary = {}
 var _active_ambient_level: String = "world_01"
 var _amb_beds: Dictionary = {}
+var _building_tracks: Dictionary = {}
+var _building_amb: Dictionary = {}
 
 
 func _ready() -> void:
@@ -147,41 +150,17 @@ func _ready() -> void:
 		limiter.threshold_db = -4.0
 		AudioServer.add_bus_effect(master_idx, limiter)
 
-	_wav_timpani = _build_timpani()
-	_wav_brass_swell = _build_brass_triad(1.8)
 	_wav_coo = _build_pigeon_coo()
-	_wav_whoosh = _build_wing_whoosh()
-	_wav_bloop = _build_bubble_bloop()
 	_wav_boing = _build_hat_boing()
-	_wav_fanfare = _build_title_fanfare()
 	_wav_perfect = _build_perfect_chime()
-	_wav_whistle = _build_slide_whistle()
 	_wav_thwap = _build_paper_thwap()
-	_wav_bonk = _build_bonk_spinout()
-	_wav_chirp = _build_taunt_chirp()
-	_wav_officer_whistle = _build_officer_whistle()
-	_wav_trip = _build_officer_trip()
-	_wav_shutter = _build_camera_shutter()
 	_wav_ui_tick = _build_ui_tick()
 	_wav_ui_wood_click = _wav_ui_tick
 	_wav_ui_paper_flip = _synth_44k_clip(0.11, 880.0, 420.0, "noise")
 	_wav_ui_fabric_pop = _synth_44k_clip(0.10, 320.0, 620.0, "sine")
 	_wav_demo_check = _build_demo_check()
-	_wav_splash = _build_splash_plop()
-	_wav_stamp = _build_stamp_whoosh()
-	_wav_spy_iris = _build_spy_iris_sting()
-	_wav_voice_pigeon = _build_voice_pigeon()
-	_wav_voice_pigeon_victory = _build_voice_pigeon_victory()
-	_wav_voice_citizen = _build_voice_citizen()
-	_wav_voice_citizen_huddle = _build_voice_citizen_huddle()
-	_wav_voice_citizen_slip = _build_voice_citizen_slip()
-	_wav_voice_citizen_rescue = _build_voice_citizen_rescue()
-	_wav_voice_officer = _build_voice_officer()
-	_wav_voice_officer_oof = _build_voice_officer_oof()
-	_wav_voice_mayor = _build_voice_mayor()
-	_wav_voice_mayor_calm = _build_voice_mayor_calm()
-	_wav_voice_mayor_pond = _build_voice_mayor_pond()
 	_build_hq_sfx_bank()
+	call_deferred("_finish_secondary_sfx_async")
 
 	_load_voice_captions()
 	apply_volume_settings()
@@ -189,13 +168,70 @@ func _ready() -> void:
 		_start_music_loops()
 
 
+func _finish_secondary_sfx_async() -> void:
+	if _wav_timpani == null:
+		_wav_timpani = _build_timpani()
+	if _wav_brass_swell == null:
+		_wav_brass_swell = _build_brass_triad(1.8)
+	if _wav_whoosh == null:
+		_wav_whoosh = _build_wing_whoosh()
+	if _wav_bloop == null:
+		_wav_bloop = _build_bubble_bloop()
+	if _wav_fanfare == null:
+		_wav_fanfare = _build_title_fanfare()
+	if DisplayServer.get_name() != "headless" and is_inside_tree():
+		await get_tree().process_frame
+	if _wav_whistle == null:
+		_wav_whistle = _build_slide_whistle()
+	if _wav_bonk == null:
+		_wav_bonk = _build_bonk_spinout()
+	if _wav_chirp == null:
+		_wav_chirp = _build_taunt_chirp()
+	if _wav_officer_whistle == null:
+		_wav_officer_whistle = _build_officer_whistle()
+	if _wav_trip == null:
+		_wav_trip = _build_officer_trip()
+	if _wav_shutter == null:
+		_wav_shutter = _build_camera_shutter()
+	if DisplayServer.get_name() != "headless" and is_inside_tree():
+		await get_tree().process_frame
+	if _wav_splash == null:
+		_wav_splash = _build_splash_plop()
+	if _wav_stamp == null:
+		_wav_stamp = _build_stamp_whoosh()
+	if _wav_spy_iris == null:
+		_wav_spy_iris = _build_spy_iris_sting()
+	if _wav_voice_pigeon == null:
+		_wav_voice_pigeon = _build_voice_pigeon()
+	if _wav_voice_pigeon_victory == null:
+		_wav_voice_pigeon_victory = _build_voice_pigeon_victory()
+	if _wav_voice_citizen == null:
+		_wav_voice_citizen = _build_voice_citizen()
+	if DisplayServer.get_name() != "headless" and is_inside_tree():
+		await get_tree().process_frame
+	if _wav_voice_citizen_huddle == null:
+		_wav_voice_citizen_huddle = _build_voice_citizen_huddle()
+	if _wav_voice_citizen_slip == null:
+		_wav_voice_citizen_slip = _build_voice_citizen_slip()
+	if _wav_voice_citizen_rescue == null:
+		_wav_voice_citizen_rescue = _build_voice_citizen_rescue()
+	if _wav_voice_officer == null:
+		_wav_voice_officer = _build_voice_officer()
+	if _wav_voice_officer_oof == null:
+		_wav_voice_officer_oof = _build_voice_officer_oof()
+	if _wav_voice_mayor == null:
+		_wav_voice_mayor = _build_voice_mayor()
+	if _wav_voice_mayor_calm == null:
+		_wav_voice_mayor_calm = _build_voice_mayor_calm()
+	if _wav_voice_mayor_pond == null:
+		_wav_voice_mayor_pond = _build_voice_mayor_pond()
+
+
 func _start_music_loops() -> void:
 	if _target_calm_gain > 0.005:
 		_apply_active_music_stream(true)
 	if _ambience_calm_player != null and _target_amb_calm > 0.005:
-		_ambience_calm_player.stream = _get_ambient_bed(_active_ambient_level)
-		if not _ambience_calm_player.playing:
-			_ambience_calm_player.play()
+		_request_ambient_bed_async(_active_ambient_level)
 
 
 func _load_voice_captions() -> void:
@@ -233,13 +269,11 @@ func _process(delta: float) -> void:
 		_music_calm_player.volume_db = -80.0 if _cur_calm_gain <= 0.004 else (-12.0 + linear_to_db(_cur_calm_gain))
 	if _music_buzz_player != null:
 		if _target_buzz_gain > 0.005 and not track_off and not _music_muted and _music_buzz_player.stream == null and (not OS.has_feature("web") or _web_unlocked):
-			_music_buzz_player.stream = _build_loop_music_buzz()
-			_music_buzz_player.play()
+			_request_track_async("buzz")
 		_music_buzz_player.volume_db = -80.0 if _cur_buzz_gain <= 0.004 else (-12.0 + linear_to_db(_cur_buzz_gain))
 	if _music_pursuit_player != null:
 		if _target_pursuit_gain > 0.005 and not track_off and not _music_muted and _music_pursuit_player.stream == null and (not OS.has_feature("web") or _web_unlocked):
-			_music_pursuit_player.stream = _build_loop_music_pursuit()
-			_music_pursuit_player.play()
+			_request_track_async("pursuit")
 		_music_pursuit_player.volume_db = -80.0 if _cur_pursuit_gain <= 0.004 else (-10.0 + linear_to_db(_cur_pursuit_gain))
 
 	var amb_eff: float = 0.0 if _sfx_vol <= 0.005 else (_sfx_vol * _music_duck_mult)
@@ -247,8 +281,7 @@ func _process(delta: float) -> void:
 	_cur_amb_panic = lerpf(_cur_amb_panic, _target_amb_panic * amb_eff, rate)
 	if _ambience_calm_player != null:
 		if _target_amb_calm > 0.005 and _ambience_calm_player.stream == null and (not OS.has_feature("web") or _web_unlocked):
-			_ambience_calm_player.stream = _get_ambient_bed(_active_ambient_level)
-			_ambience_calm_player.play()
+			_request_ambient_bed_async(_active_ambient_level)
 		_ambience_calm_player.volume_db = -80.0 if _cur_amb_calm <= 0.004 else (-18.0 + linear_to_db(_cur_amb_calm))
 	if _ambience_panic_player != null:
 		_ambience_panic_player.volume_db = -80.0
@@ -368,12 +401,16 @@ func play_intro_timpani() -> void:
 		_music_player.volume_db = -5.0
 		_music_player.play()
 		return
+	if _wav_timpani == null:
+		_wav_timpani = _build_timpani()
 	_play_sfx(_wav_timpani, -3.0, 1.0)
 
 
 func play_intro_brass_swell() -> void:
 	if custom_intro_music != null:
 		return
+	if _wav_brass_swell == null:
+		_wav_brass_swell = _build_brass_triad(1.8)
 	_play_sfx(_wav_brass_swell, -4.0, 1.0)
 
 
@@ -382,10 +419,14 @@ func play_intro_coo() -> void:
 
 
 func play_intro_whoosh() -> void:
+	if _wav_whoosh == null:
+		_wav_whoosh = _build_wing_whoosh()
 	_play_sfx(_wav_whoosh, -3.5, 1.0)
 
 
 func play_intro_bloop() -> void:
+	if _wav_bloop == null:
+		_wav_bloop = _build_bubble_bloop()
 	_play_sfx(_wav_bloop, -2.5, 1.0)
 
 
@@ -394,6 +435,8 @@ func play_intro_boing() -> void:
 
 
 func play_intro_fanfare() -> void:
+	if _wav_fanfare == null:
+		_wav_fanfare = _build_title_fanfare()
 	_play_sfx(_wav_fanfare, -2.5, 1.0)
 
 
@@ -402,6 +445,8 @@ func play_perfect_drop() -> void:
 
 
 func play_slide_whistle() -> void:
+	if _wav_whistle == null:
+		_wav_whistle = _build_slide_whistle()
 	_play_sfx(_wav_whistle, -2.0, 1.0)
 
 
@@ -410,22 +455,32 @@ func play_newspaper_thwap() -> void:
 
 
 func play_bonk_spinout() -> void:
+	if _wav_bonk == null:
+		_wav_bonk = _build_bonk_spinout()
 	_play_sfx(_wav_bonk, -1.5, 1.0)
 
 
 func play_taunt_chirp() -> void:
+	if _wav_chirp == null:
+		_wav_chirp = _build_taunt_chirp()
 	_play_sfx(_wav_chirp, -2.0, randf_range(0.96, 1.06))
 
 
 func play_officer_whistle() -> void:
+	if _wav_officer_whistle == null:
+		_wav_officer_whistle = _build_officer_whistle()
 	_play_sfx(_wav_officer_whistle, -2.5, 1.0)
 
 
 func play_officer_trip() -> void:
+	if _wav_trip == null:
+		_wav_trip = _build_officer_trip()
 	_play_sfx(_wav_trip, -2.0, 1.0)
 
 
 func play_camera_shutter() -> void:
+	if _wav_shutter == null:
+		_wav_shutter = _build_camera_shutter()
 	_play_sfx(_wav_shutter, -2.0, 1.0)
 
 
@@ -458,18 +513,38 @@ func set_ambient_level(level_id: String) -> void:
 	_active_ambient_level = norm
 	if DisplayServer.get_name() != "headless" and (not OS.has_feature("web") or _web_unlocked):
 		if _ambience_calm_player != null:
-			_ambience_calm_player.stream = _get_ambient_bed(norm)
-			if not _ambience_calm_player.playing:
-				_ambience_calm_player.play()
+			_request_ambient_bed_async(norm)
 		if _music_calm_player != null and _active_track_id != "off" and not _music_calm_player.playing:
 			_apply_active_music_stream(false)
 
 
-func _get_ambient_bed(level_id: String) -> AudioStreamWAV:
+func _request_ambient_bed_async(level_id: String) -> void:
+	if _ambience_calm_player == null:
+		return
+	if _amb_beds.has(level_id):
+		var cached: AudioStreamWAV = _amb_beds[level_id] as AudioStreamWAV
+		if _ambience_calm_player.stream != cached:
+			_ambience_calm_player.stream = cached
+		if not _ambience_calm_player.playing and _target_amb_calm > 0.005:
+			_ambience_calm_player.play()
+		return
+	if bool(_building_amb.get(level_id, false)):
+		return
+	_building_amb[level_id] = true
+	var wav: AudioStreamWAV = await _build_ambient_bed_async(level_id)
+	_building_amb.erase(level_id)
+	if wav != null and _ambience_calm_player != null and is_instance_valid(_ambience_calm_player) and _active_ambient_level == level_id:
+		_ambience_calm_player.stream = wav
+		if not _ambience_calm_player.playing and _target_amb_calm > 0.005:
+			_ambience_calm_player.play()
+
+
+func _build_ambient_bed_async(level_id: String) -> AudioStreamWAV:
 	if _amb_beds.has(level_id):
 		return _amb_beds[level_id] as AudioStreamWAV
-	var dur: float = 4.0 if OS.has_feature("web") else 8.0
-	var count: int = int(SAMPLE_RATE * dur)
+	var sr: int = MUSIC_SAMPLE_RATE
+	var dur: float = 4.0
+	var count: int = int(sr * dur)
 	var data := PackedByteArray()
 	data.resize(count * 2)
 	var rng := RandomNumberGenerator.new()
@@ -478,40 +553,94 @@ func _get_ambient_bed(level_id: String) -> AudioStreamWAV:
 	var p1: float = 0.0
 	var p2: float = 0.0
 	for i: int in range(count):
-		var t: float = float(i) / float(SAMPLE_RATE)
+		if i > 0 and (i % 8192) == 0 and DisplayServer.get_name() != "headless" and is_inside_tree():
+			await get_tree().process_frame
+		var t: float = float(i) / float(sr)
 		var wn: float = rng.randf_range(-1.0, 1.0)
 		var s: float = 0.0
 		match level_id:
 			"world_02":
-				# Airport: muffled terminal room tone + slow rare distant jet hum
-				p1 += (TAU * 98.0) / float(SAMPLE_RATE)
-				p2 += (TAU * 147.0) / float(SAMPLE_RATE)
+				p1 += (TAU * 98.0) / float(sr)
+				p2 += (TAU * 147.0) / float(sr)
 				lp = lp * 0.94 + wn * 0.06
 				var jet_swell: float = pow(0.5 + 0.5 * sin(TAU * (1.0 / dur) * t), 4.0)
 				s = lp * 0.16 + (sin(p1) * 0.12 + sin(p2) * 0.06) * (0.35 + 0.65 * jet_swell)
 			"world_03":
-				# Alpine: brisk gentle mountain wind + soft brook sparkle
 				lp = lp * 0.88 + wn * 0.12
 				var wind_s: float = 0.45 + 0.55 * sin(TAU * (1.0 / dur) * t)
-				p1 += (TAU * (740.0 + sin(TAU * 2.0 * t) * 140.0)) / float(SAMPLE_RATE)
+				p1 += (TAU * (740.0 + sin(TAU * 2.0 * t) * 140.0)) / float(sr)
 				s = lp * 0.20 * wind_s + sin(p1) * 0.025 * (0.5 + 0.5 * sin(TAU * 5.0 * t))
 			"world_04":
-				# Harbor: slow tidal water lapping + faint distant gull breath
 				lp = lp * 0.91 + wn * 0.09
 				var wave: float = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(TAU * (2.0 / dur) * t), 2.0)
-				var gull_win: float = exp(-pow((fmod(t, dur) - 5.2) * 3.5, 2.0))
-				p1 += (TAU * (880.0 - 220.0 * gull_win)) / float(SAMPLE_RATE)
+				var gull_win: float = exp(-pow((fmod(t, dur) - 3.2) * 3.5, 2.0))
+				p1 += (TAU * (880.0 - 220.0 * gull_win)) / float(sr)
 				s = lp * 0.22 * wave + sin(p1) * 0.03 * gull_win
 			_:
-				# Old Town: fountain water trickle + soft courtyard breeze
 				lp = lp * 0.87 + wn * 0.13
 				var trickle: float = 0.55 + 0.45 * sin(TAU * (1.0 / dur) * t + 0.8)
 				var drop_g: float = 0.5 + 0.5 * sin(TAU * 7.0 * t)
 				s = lp * (0.14 * trickle + 0.08 * drop_g)
 		data.encode_s16(i * 2, clampi(int(s * 14000.0), -32767, 32767))
-	var wav: AudioStreamWAV = _wrap_wav(data, false)
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = sr
+	wav.stereo = false
 	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	wav.loop_end = count
+	wav.data = data
+	_amb_beds[level_id] = wav
+	return wav
+
+
+func _get_ambient_bed(level_id: String) -> AudioStreamWAV:
+	if _amb_beds.has(level_id):
+		return _amb_beds[level_id] as AudioStreamWAV
+	var sr: int = MUSIC_SAMPLE_RATE
+	var dur: float = 4.0
+	var count: int = int(sr * dur)
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = level_id.hash()
+	var lp: float = 0.0
+	var p1: float = 0.0
+	var p2: float = 0.0
+	for i: int in range(count):
+		var t: float = float(i) / float(sr)
+		var wn: float = rng.randf_range(-1.0, 1.0)
+		var s: float = 0.0
+		match level_id:
+			"world_02":
+				p1 += (TAU * 98.0) / float(sr)
+				p2 += (TAU * 147.0) / float(sr)
+				lp = lp * 0.94 + wn * 0.06
+				var jet_swell: float = pow(0.5 + 0.5 * sin(TAU * (1.0 / dur) * t), 4.0)
+				s = lp * 0.16 + (sin(p1) * 0.12 + sin(p2) * 0.06) * (0.35 + 0.65 * jet_swell)
+			"world_03":
+				lp = lp * 0.88 + wn * 0.12
+				var wind_s: float = 0.45 + 0.55 * sin(TAU * (1.0 / dur) * t)
+				p1 += (TAU * (740.0 + sin(TAU * 2.0 * t) * 140.0)) / float(sr)
+				s = lp * 0.20 * wind_s + sin(p1) * 0.025 * (0.5 + 0.5 * sin(TAU * 5.0 * t))
+			"world_04":
+				lp = lp * 0.91 + wn * 0.09
+				var wave: float = 0.35 + 0.65 * pow(0.5 + 0.5 * sin(TAU * (2.0 / dur) * t), 2.0)
+				var gull_win: float = exp(-pow((fmod(t, dur) - 3.2) * 3.5, 2.0))
+				p1 += (TAU * (880.0 - 220.0 * gull_win)) / float(sr)
+				s = lp * 0.22 * wave + sin(p1) * 0.03 * gull_win
+			_:
+				lp = lp * 0.87 + wn * 0.13
+				var trickle: float = 0.55 + 0.45 * sin(TAU * (1.0 / dur) * t + 0.8)
+				var drop_g: float = 0.5 + 0.5 * sin(TAU * 7.0 * t)
+				s = lp * (0.14 * trickle + 0.08 * drop_g)
+		data.encode_s16(i * 2, clampi(int(s * 14000.0), -32767, 32767))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = sr
+	wav.stereo = false
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_end = count
+	wav.data = data
 	_amb_beds[level_id] = wav
 	return wav
 
@@ -558,45 +687,79 @@ func play_voice_babble(role: String) -> void:
 	_emit_voice_caption(key)
 	match key:
 		"pigeon":
+			if _wav_voice_pigeon == null:
+				_wav_voice_pigeon = _build_voice_pigeon()
 			_play_voice_sfx(_wav_voice_pigeon, -2.0, randf_range(0.95, 1.08))
 		"pigeon_victory":
+			if _wav_voice_pigeon_victory == null:
+				_wav_voice_pigeon_victory = _build_voice_pigeon_victory()
 			_play_voice_sfx(_wav_voice_pigeon_victory, -1.5, 1.0)
 		"officer", "officer_hey":
+			if _wav_voice_officer == null:
+				_wav_voice_officer = _build_voice_officer()
 			_play_voice_sfx(_wav_voice_officer, -2.0, randf_range(0.94, 1.04))
 		"officer_oof":
+			if _wav_voice_officer_oof == null:
+				_wav_voice_officer_oof = _build_voice_officer_oof()
 			_play_voice_sfx(_wav_voice_officer_oof, -1.5, 1.0)
 		"mayor_calm":
+			if _wav_voice_mayor_calm == null:
+				_wav_voice_mayor_calm = _build_voice_mayor_calm()
 			_play_voice_sfx(_wav_voice_mayor_calm, -2.5, 1.0)
 		"mayor", "mayor_exposed":
+			if _wav_voice_mayor == null:
+				_wav_voice_mayor = _build_voice_mayor()
 			_play_voice_sfx(_wav_voice_mayor, -1.5, randf_range(0.96, 1.05))
 		"mayor_pond":
+			if _wav_voice_mayor_pond == null:
+				_wav_voice_mayor_pond = _build_voice_mayor_pond()
 			_play_voice_sfx(_wav_voice_mayor_pond, -1.5, 1.0)
 		"citizen_huddle":
+			if _wav_voice_citizen_huddle == null:
+				_wav_voice_citizen_huddle = _build_voice_citizen_huddle()
 			_play_voice_sfx(_wav_voice_citizen_huddle, -4.0, randf_range(0.92, 1.12))
 		"citizen_slip":
+			if _wav_voice_citizen_slip == null:
+				_wav_voice_citizen_slip = _build_voice_citizen_slip()
 			_play_voice_sfx(_wav_voice_citizen_slip, -2.0, randf_range(0.95, 1.08))
 		"citizen_rescue":
+			if _wav_voice_citizen_rescue == null:
+				_wav_voice_citizen_rescue = _build_voice_citizen_rescue()
 			_play_voice_sfx(_wav_voice_citizen_rescue, -2.5, randf_range(0.96, 1.06))
 		"baker":
+			if _wav_voice_citizen == null:
+				_wav_voice_citizen = _build_voice_citizen()
 			_play_voice_sfx(_wav_voice_citizen, -2.0, randf_range(0.80, 0.90))
 		"grandma":
+			if _wav_voice_citizen_huddle == null:
+				_wav_voice_citizen_huddle = _build_voice_citizen_huddle()
 			_play_voice_sfx(_wav_voice_citizen_huddle, -2.0, randf_range(1.24, 1.38))
 		"florist":
+			if _wav_voice_citizen == null:
+				_wav_voice_citizen = _build_voice_citizen()
 			_play_voice_sfx(_wav_voice_citizen, -2.5, randf_range(1.12, 1.24))
 		"tourist":
+			if _wav_voice_citizen_rescue == null:
+				_wav_voice_citizen_rescue = _build_voice_citizen_rescue()
 			_play_voice_sfx(_wav_voice_citizen_rescue, -2.2, randf_range(1.08, 1.22))
 		"journalist":
+			if _wav_voice_citizen_huddle == null:
+				_wav_voice_citizen_huddle = _build_voice_citizen_huddle()
 			_play_voice_sfx(_wav_voice_citizen_huddle, -2.0, randf_range(1.02, 1.15))
 		"waiter":
+			if _wav_voice_citizen == null:
+				_wav_voice_citizen = _build_voice_citizen()
 			_play_voice_sfx(_wav_voice_citizen, -2.4, randf_range(0.92, 1.04))
 		_:
+			if _wav_voice_citizen == null:
+				_wav_voice_citizen = _build_voice_citizen()
 			_play_voice_sfx(_wav_voice_citizen, -2.5, randf_range(0.92, 1.12))
 
 
 func _build_loop_ambience_calm() -> AudioStreamWAV:
-	# Ultra-gentle, seamless 12s warm sunlit pad breath (zero hiss, zero sharp bird beeps!)
-	var dur: float = 12.0
-	var count: int = int(SAMPLE_RATE * dur)
+	var sr: int = MUSIC_SAMPLE_RATE
+	var dur: float = 4.0
+	var count: int = int(sr * dur)
 	var data := PackedByteArray()
 	data.resize(count * 2)
 	var f1: float = 174.61 # F3
@@ -604,8 +767,7 @@ func _build_loop_ambience_calm() -> AudioStreamWAV:
 	var f3: float = 261.63 # C4
 	var f4: float = 329.63 # E4
 	for i: int in range(count):
-		var t: float = float(i) / float(SAMPLE_RATE)
-		# Integer cycles over 12.0s guarantee a click-free seamless loop
+		var t: float = float(i) / float(sr)
 		var swell_a: float = 0.55 + 0.45 * sin(TAU * (1.0 / dur) * t)
 		var swell_b: float = 0.55 + 0.45 * sin(TAU * (2.0 / dur) * t + 1.4)
 		var pad: float = (
@@ -618,7 +780,7 @@ func _build_loop_ambience_calm() -> AudioStreamWAV:
 		data.encode_s16(i * 2, int(val * 32767.0))
 	var wav := AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = SAMPLE_RATE
+	wav.mix_rate = sr
 	wav.stereo = false
 	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	wav.loop_end = count
@@ -772,14 +934,61 @@ func _apply_active_music_stream(restart_if_changed: bool = true) -> void:
 	if _active_track_id == "off":
 		_music_calm_player.stop()
 		return
-	var stream: AudioStream = _get_or_build_track_stream(_active_track_id)
-	if stream == null:
-		stream = _build_loop_music_calm()
-	if restart_if_changed or _music_calm_player.stream != stream:
-		_music_calm_player.stream = stream
-		_music_calm_player.play()
-	elif not _music_calm_player.playing:
-		_music_calm_player.play()
+	if _track_cache.has(_active_track_id):
+		var stream: AudioStream = _track_cache[_active_track_id] as AudioStream
+		if restart_if_changed or _music_calm_player.stream != stream:
+			_music_calm_player.stream = stream
+			_music_calm_player.play()
+		elif not _music_calm_player.playing:
+			_music_calm_player.play()
+		return
+	_request_track_async(_active_track_id, restart_if_changed)
+
+
+func _request_track_async(track_id: String, restart_if_changed: bool = true) -> void:
+	if bool(_building_tracks.get(track_id, false)):
+		return
+	_building_tracks[track_id] = true
+	var built: AudioStream = null
+	if track_id == "buzz":
+		built = _build_loop_music_buzz()
+		_building_tracks.erase(track_id)
+		if _music_buzz_player != null and is_instance_valid(_music_buzz_player):
+			_music_buzz_player.stream = built
+			if _target_buzz_gain > 0.005 and not _music_muted and _active_track_id != "off":
+				_music_buzz_player.play()
+		return
+	if track_id == "pursuit":
+		built = _build_loop_music_pursuit()
+		_building_tracks.erase(track_id)
+		if _music_pursuit_player != null and is_instance_valid(_music_pursuit_player):
+			_music_pursuit_player.stream = built
+			if _target_pursuit_gain > 0.005 and not _music_muted and _active_track_id != "off":
+				_music_pursuit_player.play()
+		return
+	if _track_cache.has(track_id):
+		built = _track_cache[track_id] as AudioStream
+	elif track_id == "cafe_mischief":
+		built = custom_plaza_music if custom_plaza_music != null else await _build_loop_music_calm_async()
+	elif track_id == "sneaky_spy":
+		built = await _build_track_spy_caper_async()
+	elif track_id == "sunny_market":
+		built = await _build_track_market_hop_async()
+	elif track_id == "cartoon_chaos":
+		built = await _build_track_cartoon_chaos_async()
+	elif track_id.begins_with("custom:"):
+		built = _load_custom_music_file(track_id.substr(7))
+	if built == null:
+		built = await _build_loop_music_calm_async()
+	_track_cache[track_id] = built
+	_building_tracks.erase(track_id)
+	if _music_calm_player != null and is_instance_valid(_music_calm_player) and _active_track_id == track_id and _active_track_id != "off":
+		if restart_if_changed or _music_calm_player.stream != built:
+			_music_calm_player.stream = built
+			if _target_calm_gain > 0.005 and not _music_muted:
+				_music_calm_player.play()
+		elif not _music_calm_player.playing and _target_calm_gain > 0.005 and not _music_muted:
+			_music_calm_player.play()
 
 
 func _get_or_build_track_stream(track_id: String) -> AudioStream:
@@ -814,10 +1023,14 @@ func _load_custom_music_file(path: String) -> AudioStream:
 	return null
 
 
+func _build_track_spy_caper_async() -> AudioStreamWAV:
+	return await _build_track_spy_core(true)
+
+
 func _build_track_spy_caper() -> AudioStreamWAV:
-	# 6.4s D-minor sneaky tip-toe bass + mysterious marimba stabs + soft click beat
+	var sr: int = MUSIC_SAMPLE_RATE
 	var dur: float = 6.4
-	var count: int = int(SAMPLE_RATE * dur)
+	var count: int = int(sr * dur)
 	var data := PackedByteArray()
 	data.resize(count * 2)
 	var melody: PackedFloat32Array = [293.66, 349.23, 440.0, 415.30, 392.0, 349.23, 329.63, 293.66, 293.66, 349.23, 466.16, 440.0, 392.0, 349.23, 277.18, 293.66]
@@ -827,29 +1040,73 @@ func _build_track_spy_caper() -> AudioStreamWAV:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 107
 	for i: int in range(count):
-		var sec: float = float(i) / float(SAMPLE_RATE)
+		var sec: float = float(i) / float(sr)
 		var step: int = int(floor(sec / 0.4)) % melody.size()
 		var loc_m: float = fmod(sec, 0.4) / 0.4
 		var b_step: int = int(floor(sec / 0.8)) % bass.size()
 		var loc_b: float = fmod(sec, 0.8) / 0.8
 		var tick_loc: float = fmod(sec, 0.2) / 0.2
-		pm += (TAU * melody[step]) / float(SAMPLE_RATE)
-		pb += (TAU * bass[b_step]) / float(SAMPLE_RATE)
+		pm += (TAU * melody[step]) / float(sr)
+		pb += (TAU * bass[b_step]) / float(sr)
 		var env_m: float = minf(1.0, loc_m * 24.0) * exp(-loc_m * 7.5)
 		var env_b: float = minf(1.0, loc_b * 20.0) * exp(-loc_b * 4.5)
 		var tick: float = rng.randf_range(-1.0, 1.0) * exp(-tick_loc * 26.0) * 0.14
 		var s: float = (sin(pm) * 0.5 + sin(pm * 2.0) * 0.16) * env_m * 0.36 + (sin(pb) * 0.72 + sin(pb * 1.5) * 0.18) * env_b * 0.48 + tick
 		data.encode_s16(i * 2, clampi(int(s * 14500.0), -32767, 32767))
-	var wav: AudioStreamWAV = _wrap_wav(data, false)
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = sr
 	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	wav.loop_end = count
+	wav.data = data
 	return wav
 
 
-func _build_track_market_hop() -> AudioStreamWAV:
-	# 6.4s cheerful G-major upbeat flute/pluck market stroll + bouncy walking bass
+func _build_track_spy_core(_use_async: bool) -> AudioStreamWAV:
+	var sr: int = MUSIC_SAMPLE_RATE
 	var dur: float = 6.4
-	var count: int = int(SAMPLE_RATE * dur)
+	var count: int = int(sr * dur)
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	var melody: PackedFloat32Array = [293.66, 349.23, 440.0, 415.30, 392.0, 349.23, 329.63, 293.66, 293.66, 349.23, 466.16, 440.0, 392.0, 349.23, 277.18, 293.66]
+	var bass: PackedFloat32Array = [146.83, 146.83, 174.61, 164.81, 146.83, 130.81, 116.54, 110.00]
+	var pm: float = 0.0
+	var pb: float = 0.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 107
+	for i: int in range(count):
+		if i > 0 and (i % 8192) == 0 and DisplayServer.get_name() != "headless" and is_inside_tree():
+			await get_tree().process_frame
+		var sec: float = float(i) / float(sr)
+		var step: int = int(floor(sec / 0.4)) % melody.size()
+		var loc_m: float = fmod(sec, 0.4) / 0.4
+		var b_step: int = int(floor(sec / 0.8)) % bass.size()
+		var loc_b: float = fmod(sec, 0.8) / 0.8
+		var tick_loc: float = fmod(sec, 0.2) / 0.2
+		pm += (TAU * melody[step]) / float(sr)
+		pb += (TAU * bass[b_step]) / float(sr)
+		var env_m: float = minf(1.0, loc_m * 24.0) * exp(-loc_m * 7.5)
+		var env_b: float = minf(1.0, loc_b * 20.0) * exp(-loc_b * 4.5)
+		var tick: float = rng.randf_range(-1.0, 1.0) * exp(-tick_loc * 26.0) * 0.14
+		var s: float = (sin(pm) * 0.5 + sin(pm * 2.0) * 0.16) * env_m * 0.36 + (sin(pb) * 0.72 + sin(pb * 1.5) * 0.18) * env_b * 0.48 + tick
+		data.encode_s16(i * 2, clampi(int(s * 14500.0), -32767, 32767))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = sr
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_end = count
+	wav.data = data
+	return wav
+
+
+func _build_track_market_hop_async() -> AudioStreamWAV:
+	return await _build_track_market_hop_core(true)
+
+
+func _build_track_market_hop() -> AudioStreamWAV:
+	var sr: int = MUSIC_SAMPLE_RATE
+	var dur: float = 6.4
+	var count: int = int(sr * dur)
 	var data := PackedByteArray()
 	data.resize(count * 2)
 	var melody: PackedFloat32Array = [392.0, 493.88, 587.33, 659.25, 587.33, 493.88, 440.0, 392.0, 523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 440.0]
@@ -857,27 +1114,67 @@ func _build_track_market_hop() -> AudioStreamWAV:
 	var pm: float = 0.0
 	var pb: float = 0.0
 	for i: int in range(count):
-		var sec: float = float(i) / float(SAMPLE_RATE)
+		var sec: float = float(i) / float(sr)
 		var step: int = int(floor(sec / 0.4)) % melody.size()
 		var loc_m: float = fmod(sec, 0.4) / 0.4
 		var b_step: int = int(floor(sec / 0.8)) % bass.size()
 		var loc_b: float = fmod(sec, 0.8) / 0.8
-		pm += (TAU * melody[step]) / float(SAMPLE_RATE)
-		pb += (TAU * bass[b_step]) / float(SAMPLE_RATE)
+		pm += (TAU * melody[step]) / float(sr)
+		pb += (TAU * bass[b_step]) / float(sr)
 		var env_m: float = sin(minf(1.0, loc_m * 4.0) * PI * 0.5) * exp(-loc_m * 3.4)
 		var env_b: float = minf(1.0, loc_b * 18.0) * exp(-loc_b * 4.0)
 		var s: float = (sin(pm) * 0.58 + sin(pm * 3.0) * 0.14) * env_m * 0.42 + sin(pb) * env_b * 0.44
 		data.encode_s16(i * 2, clampi(int(s * 14200.0), -32767, 32767))
-	var wav: AudioStreamWAV = _wrap_wav(data, false)
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = sr
 	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	wav.loop_end = count
+	wav.data = data
 	return wav
 
 
+func _build_track_market_hop_core(_use_async: bool) -> AudioStreamWAV:
+	var sr: int = MUSIC_SAMPLE_RATE
+	var dur: float = 6.4
+	var count: int = int(sr * dur)
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	var melody: PackedFloat32Array = [392.0, 493.88, 587.33, 659.25, 587.33, 493.88, 440.0, 392.0, 523.25, 587.33, 659.25, 783.99, 659.25, 587.33, 523.25, 440.0]
+	var bass: PackedFloat32Array = [196.0, 246.94, 293.66, 246.94, 261.63, 293.66, 220.0, 196.0]
+	var pm: float = 0.0
+	var pb: float = 0.0
+	for i: int in range(count):
+		if i > 0 and (i % 8192) == 0 and DisplayServer.get_name() != "headless" and is_inside_tree():
+			await get_tree().process_frame
+		var sec: float = float(i) / float(sr)
+		var step: int = int(floor(sec / 0.4)) % melody.size()
+		var loc_m: float = fmod(sec, 0.4) / 0.4
+		var b_step: int = int(floor(sec / 0.8)) % bass.size()
+		var loc_b: float = fmod(sec, 0.8) / 0.8
+		pm += (TAU * melody[step]) / float(sr)
+		pb += (TAU * bass[b_step]) / float(sr)
+		var env_m: float = sin(minf(1.0, loc_m * 4.0) * PI * 0.5) * exp(-loc_m * 3.4)
+		var env_b: float = minf(1.0, loc_b * 18.0) * exp(-loc_b * 4.0)
+		var s: float = (sin(pm) * 0.58 + sin(pm * 3.0) * 0.14) * env_m * 0.42 + sin(pb) * env_b * 0.44
+		data.encode_s16(i * 2, clampi(int(s * 14200.0), -32767, 32767))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = sr
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_end = count
+	wav.data = data
+	return wav
+
+
+func _build_track_cartoon_chaos_async() -> AudioStreamWAV:
+	return await _build_track_cartoon_chaos_core(true)
+
+
 func _build_track_cartoon_chaos() -> AudioStreamWAV:
-	# 3.2s zany fast slapstick galop synth + bouncing octave bass + comic snap percussion
+	var sr: int = MUSIC_SAMPLE_RATE
 	var dur: float = 3.2
-	var count: int = int(SAMPLE_RATE * dur)
+	var count: int = int(sr * dur)
 	var data := PackedByteArray()
 	data.resize(count * 2)
 	var melody: PackedFloat32Array = [523.25, 659.25, 783.99, 880.0, 987.77, 880.0, 783.99, 659.25, 587.33, 698.46, 880.0, 783.99, 659.25, 587.33, 523.25, 783.99]
@@ -887,21 +1184,60 @@ func _build_track_cartoon_chaos() -> AudioStreamWAV:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 303
 	for i: int in range(count):
-		var sec: float = float(i) / float(SAMPLE_RATE)
+		var sec: float = float(i) / float(sr)
 		var step: int = int(floor(sec / 0.2)) % melody.size()
 		var loc_m: float = fmod(sec, 0.2) / 0.2
 		var b_step: int = int(floor(sec / 0.4)) % bass.size()
 		var loc_b: float = fmod(sec, 0.4) / 0.4
-		pm += (TAU * melody[step]) / float(SAMPLE_RATE)
-		pb += (TAU * bass[b_step]) / float(SAMPLE_RATE)
+		pm += (TAU * melody[step]) / float(sr)
+		pb += (TAU * bass[b_step]) / float(sr)
 		var env_m: float = minf(1.0, loc_m * 20.0) * exp(-loc_m * 5.2)
 		var env_b: float = minf(1.0, loc_b * 22.0) * exp(-loc_b * 5.5)
 		var snap: float = rng.randf_range(-1.0, 1.0) * exp(-loc_m * 22.0) * (0.20 if (step % 2 == 1) else 0.05)
 		var s: float = (sin(pm) * 0.55 + sin(pm * 2.0) * 0.24) * env_m * 0.40 + sin(pb) * env_b * 0.46 + snap
 		data.encode_s16(i * 2, clampi(int(s * 14500.0), -32767, 32767))
-	var wav: AudioStreamWAV = _wrap_wav(data, false)
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = sr
 	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	wav.loop_end = count
+	wav.data = data
+	return wav
+
+
+func _build_track_cartoon_chaos_core(_use_async: bool) -> AudioStreamWAV:
+	var sr: int = MUSIC_SAMPLE_RATE
+	var dur: float = 3.2
+	var count: int = int(sr * dur)
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	var melody: PackedFloat32Array = [523.25, 659.25, 783.99, 880.0, 987.77, 880.0, 783.99, 659.25, 587.33, 698.46, 880.0, 783.99, 659.25, 587.33, 523.25, 783.99]
+	var bass: PackedFloat32Array = [130.81, 261.63, 146.83, 293.66, 164.81, 329.63, 196.0, 146.83]
+	var pm: float = 0.0
+	var pb: float = 0.0
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 303
+	for i: int in range(count):
+		if i > 0 and (i % 8192) == 0 and DisplayServer.get_name() != "headless" and is_inside_tree():
+			await get_tree().process_frame
+		var sec: float = float(i) / float(sr)
+		var step: int = int(floor(sec / 0.2)) % melody.size()
+		var loc_m: float = fmod(sec, 0.2) / 0.2
+		var b_step: int = int(floor(sec / 0.4)) % bass.size()
+		var loc_b: float = fmod(sec, 0.4) / 0.4
+		pm += (TAU * melody[step]) / float(sr)
+		pb += (TAU * bass[b_step]) / float(sr)
+		var env_m: float = minf(1.0, loc_m * 20.0) * exp(-loc_m * 5.2)
+		var env_b: float = minf(1.0, loc_b * 22.0) * exp(-loc_b * 5.5)
+		var snap: float = rng.randf_range(-1.0, 1.0) * exp(-loc_m * 22.0) * (0.20 if (step % 2 == 1) else 0.05)
+		var s: float = (sin(pm) * 0.55 + sin(pm * 2.0) * 0.24) * env_m * 0.40 + sin(pb) * env_b * 0.46 + snap
+		data.encode_s16(i * 2, clampi(int(s * 14500.0), -32767, 32767))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = sr
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_end = count
+	wav.data = data
 	return wav
 
 
@@ -1197,34 +1533,34 @@ func _build_demo_check() -> AudioStreamWAV:
 	return _wrap_wav(data)
 
 
+func _build_loop_music_calm_async() -> AudioStreamWAV:
+	return await _build_music_calm_core(true)
+
+
 func _build_loop_music_calm() -> AudioStreamWAV:
-	# Soothing warm Rhodes-pad & soft felt-kalimba courtyard piece (shorter loop on Web for fast startup)
-	var is_web: bool = OS.has_feature("web")
-	var dur: float = 6.4 if is_web else 12.8
-	var bar_dur: float = 1.6 if is_web else 3.2
-	var note_dur: float = 0.8 if is_web else 1.6
-	var count: int = int(SAMPLE_RATE * dur)
+	return _build_music_calm_core_sync()
+
+
+func _build_music_calm_core_sync() -> AudioStreamWAV:
+	var sr: int = MUSIC_SAMPLE_RATE
+	var dur: float = 6.4
+	var bar_dur: float = 1.6
+	var note_dur: float = 0.8
+	var count: int = int(sr * dur)
 	var data := PackedByteArray()
 	data.resize(count * 2)
 	var chords: Array = [
-		[174.61, 220.00, 261.63, 329.63], # Fmaj7
-		[146.83, 220.00, 261.63, 329.63], # Dm9
-		[116.54, 174.61, 220.00, 293.66], # Bbmaj7
-		[130.81, 196.00, 220.00, 293.66], # C6/9
+		[174.61, 220.00, 261.63, 329.63],
+		[146.83, 220.00, 261.63, 329.63],
+		[116.54, 174.61, 220.00, 293.66],
+		[130.81, 196.00, 220.00, 293.66],
 	]
-	# Sparse unhurried felt notes (one gentle pluck every 1.6s)
-	var melody: PackedFloat32Array = [
-		523.25, 440.00,
-		392.00, 523.25,
-		440.00, 349.23,
-		392.00, 440.00,
-	]
+	var melody: PackedFloat32Array = [523.25, 440.00, 392.00, 523.25, 440.00, 349.23, 392.00, 440.00]
 	var pm: float = 0.0
 	for i: int in range(count):
-		var sec: float = float(i) / float(SAMPLE_RATE)
+		var sec: float = float(i) / float(sr)
 		var c_idx: int = int(floor(sec / bar_dur)) % 4
 		var c_loc: float = fmod(sec, bar_dur) / bar_dur
-		# Silky slow cosine swell per chord bar
 		var c_env: float = sin(c_loc * PI)
 		c_env = c_env * c_env * 0.65 + 0.18
 		var ch: Array = chords[c_idx]
@@ -1234,64 +1570,117 @@ func _build_loop_music_calm() -> AudioStreamWAV:
 			+ sin(TAU * float(ch[2]) * sec) * 0.14
 			+ sin(TAU * float(ch[3]) * sec) * 0.10
 		) * c_env
-
 		var m_idx: int = int(floor(sec / note_dur)) % melody.size()
 		var m_loc: float = fmod(sec, note_dur) / note_dur
-		pm += (TAU * melody[m_idx]) / float(SAMPLE_RATE)
-		# Soft felt attack + warm long decay (zero harsh plucks or clicks)
+		pm += (TAU * melody[m_idx]) / float(sr)
 		var m_env: float = minf(1.0, m_loc * 10.0) * exp(-m_loc * 3.0)
 		var kalimba: float = (sin(pm) * 0.85 + sin(pm * 2.0) * 0.10) * m_env * 0.28
-
 		var s: float = clampf((pad * 0.62 + kalimba) * 0.88, -0.85, 0.85)
 		data.encode_s16(i * 2, clampi(int(s * 14500.0), -32767, 32767))
-	var wav: AudioStreamWAV = _wrap_wav(data, false)
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = sr
 	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	wav.loop_end = count
+	wav.data = data
+	return wav
+
+
+func _build_music_calm_core(_use_async: bool) -> AudioStreamWAV:
+	var sr: int = MUSIC_SAMPLE_RATE
+	var dur: float = 6.4
+	var bar_dur: float = 1.6
+	var note_dur: float = 0.8
+	var count: int = int(sr * dur)
+	var data := PackedByteArray()
+	data.resize(count * 2)
+	var chords: Array = [
+		[174.61, 220.00, 261.63, 329.63],
+		[146.83, 220.00, 261.63, 329.63],
+		[116.54, 174.61, 220.00, 293.66],
+		[130.81, 196.00, 220.00, 293.66],
+	]
+	var melody: PackedFloat32Array = [523.25, 440.00, 392.00, 523.25, 440.00, 349.23, 392.00, 440.00]
+	var pm: float = 0.0
+	for i: int in range(count):
+		if i > 0 and (i % 8192) == 0 and DisplayServer.get_name() != "headless" and is_inside_tree():
+			await get_tree().process_frame
+		var sec: float = float(i) / float(sr)
+		var c_idx: int = int(floor(sec / bar_dur)) % 4
+		var c_loc: float = fmod(sec, bar_dur) / bar_dur
+		var c_env: float = sin(c_loc * PI)
+		c_env = c_env * c_env * 0.65 + 0.18
+		var ch: Array = chords[c_idx]
+		var pad: float = (
+			sin(TAU * float(ch[0]) * sec) * 0.24
+			+ sin(TAU * float(ch[1]) * sec) * 0.16
+			+ sin(TAU * float(ch[2]) * sec) * 0.14
+			+ sin(TAU * float(ch[3]) * sec) * 0.10
+		) * c_env
+		var m_idx: int = int(floor(sec / note_dur)) % melody.size()
+		var m_loc: float = fmod(sec, note_dur) / note_dur
+		pm += (TAU * melody[m_idx]) / float(sr)
+		var m_env: float = minf(1.0, m_loc * 10.0) * exp(-m_loc * 3.0)
+		var kalimba: float = (sin(pm) * 0.85 + sin(pm * 2.0) * 0.10) * m_env * 0.28
+		var s: float = clampf((pad * 0.62 + kalimba) * 0.88, -0.85, 0.85)
+		data.encode_s16(i * 2, clampi(int(s * 14500.0), -32767, 32767))
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = sr
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_end = count
+	wav.data = data
 	return wav
 
 
 func _build_loop_music_buzz() -> AudioStreamWAV:
 	# 3.2s peppy woodblock & harmony pulse when panic >= 35%
+	var sr: int = MUSIC_SAMPLE_RATE
 	var dur: float = 3.2
-	var count: int = int(SAMPLE_RATE * dur)
+	var count: int = int(sr * dur)
 	var data := PackedByteArray()
 	data.resize(count * 2)
 	var notes: PackedFloat32Array = [783.99, 880.0, 783.99, 659.25, 698.46, 783.99, 880.0, 1046.5]
 	var pm: float = 0.0
 	var pw: float = 0.0
 	for i: int in range(count):
-		var sec: float = float(i) / float(SAMPLE_RATE)
+		var sec: float = float(i) / float(sr)
 		var step: int = int(floor(sec / 0.2)) % notes.size()
 		var loc: float = fmod(sec, 0.2) / 0.2
-		pm += (TAU * notes[step]) / float(SAMPLE_RATE)
-		pw += (TAU * 480.0) / float(SAMPLE_RATE)
+		pm += (TAU * notes[step]) / float(sr)
+		pw += (TAU * 480.0) / float(sr)
 		var env: float = exp(-loc * 7.5)
 		var wb: float = sin(pw) * exp(-loc * 22.0) * 0.35
 		var s: float = sin(pm) * env * 0.38 + wb
 		data.encode_s16(i * 2, clampi(int(s * 13000.0), -32767, 32767))
-	var wav: AudioStreamWAV = _wrap_wav(data, false)
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = sr
 	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	wav.loop_end = count
+	wav.data = data
 	return wav
 
 
 func _build_loop_music_pursuit() -> AudioStreamWAV:
 	# 1.6s comedic tip-toe caper motif during Officer Pursuit
+	var sr: int = MUSIC_SAMPLE_RATE
 	var dur: float = 1.6
-	var count: int = int(SAMPLE_RATE * dur)
+	var count: int = int(sr * dur)
 	var data := PackedByteArray()
 	data.resize(count * 2)
 	var notes: PackedFloat32Array = [329.63, 392.0, 440.0, 466.16, 440.0, 392.0, 329.63, 293.66]
 	var pm: float = 0.0
 	for i: int in range(count):
-		var sec: float = float(i) / float(SAMPLE_RATE)
+		var sec: float = float(i) / float(sr)
 		var step: int = int(floor(sec / 0.2)) % notes.size()
 		var loc: float = fmod(sec, 0.2) / 0.2
-		pm += (TAU * notes[step]) / float(SAMPLE_RATE)
+		pm += (TAU * notes[step]) / float(sr)
 		var env: float = minf(1.0, loc * 20.0) * exp(-loc * 6.5)
 		var s: float = (sin(pm) * 0.65 + sin(pm * 2.0) * 0.25) * env
 		data.encode_s16(i * 2, clampi(int(s * 14500.0), -32767, 32767))
-	var wav: AudioStreamWAV = _wrap_wav(data)
+	var wav: AudioStreamWAV = _wrap_wav(data, false)
+	wav.mix_rate = sr
 	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	wav.loop_end = count
 	return wav
@@ -1389,7 +1778,7 @@ func _play_sfx(stream: AudioStreamWAV, base_db: float, pitch_scale: float) -> vo
 
 
 func _synth_44k_clip(dur: float, f0: float, f1: float, wave_kind: String = "sine", vib_hz: float = 0.0) -> AudioStreamWAV:
-	var sr: int = 44100
+	var sr: int = SAMPLE_RATE
 	var count: int = maxi(600, int(float(sr) * dur))
 	var data := PackedByteArray()
 	data.resize(count * 2)

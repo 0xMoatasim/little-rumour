@@ -454,8 +454,7 @@ func _open_next_level_preview() -> void:
 		if im_v != null and im_v.has_method("clear_all_held_inputs"):
 			im_v.call("clear_all_held_inputs")
 		visible = false
-		get_tree().paused = false
-		get_tree().call_deferred("change_scene_to_file", "res://scenes/levels/SkylineAirport.tscn")
+		LoadingOverlay.transition_to_scene(get_tree(), "res://scenes/levels/SkylineAirport.tscn", "Taking Flight to Skyline Airport", "Checking luggage & runway gusts...")
 		return
 	_next_preview.visible = true
 	_preview_dest_btn.grab_focus()
