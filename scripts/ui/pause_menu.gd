@@ -109,6 +109,15 @@ func _ready() -> void:
 	_legend_check.toggled.connect(func(b: bool) -> void: _save_setting("show_controls_legend", b))
 	_alien_mask_check.toggled.connect(func(b: bool) -> void: _save_setting("alien_mask_reveal", b))
 	_build_wardrobe_and_accessibility_controls()
+	StorybookUIFX.style_gold_button(_btn_resume, 12)
+	StorybookUIFX.attach_button_fx(_btn_resume, 1.03)
+	for b_nav: Button in [_btn_restart, _btn_intro, _btn_points, _btn_wardrobe, _btn_settings, _btn_unstuck, _btn_menu, _btn_back]:
+		if b_nav != null:
+			StorybookUIFX.style_navy_button(b_nav, false, 12)
+			StorybookUIFX.attach_button_fx(b_nav, 1.03)
+	if _btn_quit != null:
+		StorybookUIFX.style_navy_button(_btn_quit, true, 12)
+		StorybookUIFX.attach_button_fx(_btn_quit, 1.03)
 
 
 func _build_wardrobe_and_accessibility_controls() -> void:
@@ -286,6 +295,7 @@ func open_wardrobe_view() -> void:
 	_settings_card.visible = false
 	if _wardrobe_card != null:
 		_wardrobe_card.visible = true
+		StorybookUIFX.fade_modal_in(_wardrobe_card)
 	if _first_wardrobe_btn != null:
 		_first_wardrobe_btn.grab_focus()
 
@@ -371,6 +381,7 @@ func show_pause(settings_only: bool = false) -> void:
 			_wardrobe_card.visible = false
 		_wire_pause_focus()
 		_btn_resume.grab_focus()
+		StorybookUIFX.fade_modal_in(_pause_card, get_node_or_null("Dim") as ColorRect)
 
 
 func show_wardrobe_only() -> void:
@@ -387,6 +398,7 @@ func open_settings_view() -> void:
 		_scroll.scroll_vertical = 0
 	_wire_settings_focus()
 	_master_slider.grab_focus()
+	StorybookUIFX.fade_modal_in(_settings_card)
 
 
 func close_settings_to_pause() -> void:

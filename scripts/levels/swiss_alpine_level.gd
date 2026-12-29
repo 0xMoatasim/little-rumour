@@ -180,6 +180,8 @@ func _ready() -> void:
 	add_child(mail_guide)
 	mail_guide.setup("world_03", _pigeon, _refill_points)
 	_build_hud_and_aliases()
+	ShaderPrewarm.run(self)
+	ShaderPrewarm.apply_distance_culling(self, 115.0)
 	var audio_mgr: Node = get_node_or_null("/root/AudioManager")
 	if audio_mgr != null and audio_mgr.has_method("set_ambient_level"):
 		audio_mgr.call("set_ambient_level", "world_03")
@@ -1117,11 +1119,11 @@ func _build_hud_and_aliases() -> void:
 	vb.add_child(b1)
 	var b2 := Button.new()
 	b2.text = "Replay Swiss Alpine Village"
-	b2.pressed.connect(func() -> void: get_tree().reload_current_scene())
+	b2.pressed.connect(func() -> void: _safe_reload_scene())
 	vb.add_child(b2)
 	var b3 := Button.new()
 	b3.text = "Main Menu"
-	b3.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/world/TestPlaza.tscn"))
+	b3.pressed.connect(func() -> void: _safe_change_scene("res://scenes/world/TestPlaza.tscn"))
 	vb.add_child(b3)
 
 	_build_victory_drawer()
@@ -1216,8 +1218,7 @@ func _build_victory_drawer() -> void:
 	_victory_next_btn.add_theme_color_override("font_focus_color", Color.html("#182436"))
 	_victory_next_btn.pressed.connect(func() -> void:
 		if ResourceLoader.exists("res://scenes/levels/HarborNightMarket.tscn"):
-			get_tree().paused = false
-			get_tree().change_scene_to_file("res://scenes/levels/HarborNightMarket.tscn")
+			_safe_change_scene("res://scenes/levels/HarborNightMarket.tscn")
 			return
 		_show_banner("Level 4: Harbor Night Market unlocked in World Registry!", 3.2)
 	)
@@ -1242,12 +1243,12 @@ func _build_victory_drawer() -> void:
 
 	var b_again := Button.new()
 	b_again.text = "Play Again"
-	b_again.pressed.connect(func() -> void: get_tree().reload_current_scene())
+	b_again.pressed.connect(func() -> void: _safe_reload_scene())
 	btn_row.add_child(b_again)
 
 	var b_main := Button.new()
 	b_main.text = "Main Menu"
-	b_main.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/world/TestPlaza.tscn"))
+	b_main.pressed.connect(func() -> void: _safe_change_scene("res://scenes/world/TestPlaza.tscn"))
 	btn_row.add_child(b_main)
 
 
@@ -1468,8 +1469,31 @@ func _populate_and_show_victory_drawer() -> void:
 		_capture_victory_snapshot()
 
 
+func _safe_reload_scene() -> void:
+	Engine.time_scale = 1.0
+	var hm: Node = get_node_or_null("/root/HapticsManager")
+	if hm != null and hm.has_method("stop_all_vibration"):
+		hm.call("stop_all_vibration")
+	Input.stop_joy_vibration(0)
+	get_tree().paused = false
+	get_tree().call_deferred("reload_current_scene")
+
+
+func _safe_change_scene(path: String) -> void:
+	Engine.time_scale = 1.0
+	var hm: Node = get_node_or_null("/root/HapticsManager")
+	if hm != null and hm.has_method("stop_all_vibration"):
+		hm.call("stop_all_vibration")
+	Input.stop_joy_vibration(0)
+	get_tree().paused = false
+	if not path.is_empty() and ResourceLoader.exists(path):
+		get_tree().call_deferred("change_scene_to_file", path)
+
+
 func _capture_victory_snapshot() -> void:
 	await RenderingServer.frame_post_draw
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
 	var vp: Viewport = get_viewport()
 	if vp != null and vp.get_texture() != null and _victory_snapshot_rect != null:
 		var img: Image = vp.get_texture().get_image()

@@ -1485,6 +1485,7 @@ func _build_chaos_atmosphere_refs() -> void:
 		lgt.light_color = Color(1.0, 0.74, 0.34, 1.0)
 		lgt.light_energy = 2.8
 		lgt.omni_range = 19.0
+		lgt.shadow_enabled = false
 		lgt.position = lantern_positions[i]
 		lgt.visible = false
 		add_child(lgt)
@@ -1495,6 +1496,7 @@ func _build_chaos_atmosphere_refs() -> void:
 	_flash_light.light_color = Color(1.0, 0.97, 0.85, 1.0)
 	_flash_light.light_energy = 4.5
 	_flash_light.omni_range = 10.5
+	_flash_light.shadow_enabled = false
 	_flash_light.visible = false
 	add_child(_flash_light)
 	# Loose windblown newspaper sheets revealed as panic rises
@@ -2412,7 +2414,11 @@ func _capture_finale_snapshot_safe() -> void:
 		p1_hud.visible = false
 
 	await get_tree().process_frame
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
 	await RenderingServer.frame_post_draw
+	if not is_instance_valid(self) or not is_inside_tree():
+		return
 
 	_finale_snapshot = null
 	var vp: Viewport = get_viewport()

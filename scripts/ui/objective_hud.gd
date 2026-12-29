@@ -113,6 +113,8 @@ var _last_chain_mult: float = 1.0
 var _last_buzz_text: String = "Whispers: 0 | Buzz: 0%"
 var _banner_queue: Array[Dictionary] = []
 var _banner_active: bool = false
+var _bottom_hint_timer: float = 0.0
+var _bottom_hint_fading: bool = false
 
 const FOOTER_COMPACT_BBCODE: String = "[center][b][color=#f5c542][WASD][/color][/b] Move   •   [b][color=#f5c542][SPACE][/color][/b] Fly   •   [b][color=#f5c542][SHIFT][/color][/b] Dive   •   [b][color=#f5c542][Q][/color][/b] Hover   •   [b][color=#f5c542][CLICK / E][/color][/b] Drop   •   [b][color=#f5c542][F / R-CLICK][/color][/b] Swoop   •   [b][color=#f5c542][C][/color][/b] Chirp   •   [b][color=#f5c542][ESC][/color][/b] Menu[/center]"
 const FOOTER_GAMEPAD_BBCODE: String = "[center][b][color=#f5c542](L-STICK)[/color][/b] Move   •   [b][color=#f5c542](A)[/color][/b] Fly   •   [b][color=#f5c542](LT)[/color][/b] Dive   •   [b][color=#f5c542](LB)[/color][/b] Hover   •   [b][color=#f5c542](RT/X)[/color][/b] Drop   •   [b][color=#f5c542](B)[/color][/b] Swoop   •   [b][color=#f5c542](Y)[/color][/b] Chirp   •   [b][color=#f5c542](START)[/color][/b] Menu[/center]"
@@ -135,12 +137,18 @@ func _ready() -> void:
 	_wardrobe_drawer_open = false
 
 	_skip_btn.pressed.connect(func() -> void: skip_tutorial_requested.emit())
+	StorybookUIFX.attach_button_fx(_skip_btn, 1.03)
 	if _guide_btn != null:
 		_guide_btn.pressed.connect(func() -> void: guide_requested.emit())
+		StorybookUIFX.attach_button_fx(_guide_btn, 1.03)
 	if _points_btn != null:
 		_points_btn.pressed.connect(func() -> void: points_requested.emit())
+		StorybookUIFX.attach_button_fx(_points_btn, 1.03)
 	if _pause_btn != null:
 		_pause_btn.pressed.connect(func() -> void: pause_requested.emit())
+		StorybookUIFX.attach_button_fx(_pause_btn, 1.03)
+	if _bottom_strip != null:
+		_bottom_strip.add_theme_stylebox_override("panel", StorybookUIFX.make_pill_panel(14, 0.55))
 	if _mini_demo != null:
 		_mini_demo.all_controls_tried.connect(_tuck_mini_demo)
 		_mini_demo.close_requested.connect(_on_mini_demo_skipped)
@@ -411,6 +419,22 @@ func _process(delta: float) -> void:
 		if _caption_timer <= 0.0:
 			_caption_panel.visible = false
 
+	# Auto-fade non-essential control hint strip smoothly after a few seconds of flying
+	if _free_roam_unlocked and _bottom_strip != null and _bottom_strip.visible:
+		_bottom_hint_timer += delta
+		if _bottom_hint_timer >= 7.0:
+			if not _bottom_hint_fading:
+				_bottom_hint_fading = true
+			_bottom_strip.modulate.a = maxf(0.0, _bottom_strip.modulate.a - delta * 1.1)
+			if _bottom_strip.modulate.a <= 0.01:
+				_bottom_strip.visible = false
+				_bottom_strip.modulate.a = 1.0
+				_bottom_hint_fading = false
+				_bottom_hint_timer = 0.0
+	elif _bottom_strip != null and not _bottom_strip.visible:
+		_bottom_hint_timer = 0.0
+		_bottom_hint_fading = false
+
 	if _active_prompt.visible:
 		var bounce: float = absf(sin(_pulse_phase)) * (3.0 + _idle_boost * 4.0)
 		var sc: float = 1.0 + sin(_pulse_phase * 2.0) * (0.04 + _idle_boost * 0.05)
@@ -521,6 +545,8 @@ func _build_casebook_controls() -> void:
 		_casebook_btn.add_theme_font_size_override("font_size", 12)
 		_casebook_btn.focus_mode = Control.FOCUS_NONE
 		_casebook_btn.pressed.connect(toggle_casebook)
+		StorybookUIFX.style_navy_button(_casebook_btn, false, 12)
+		StorybookUIFX.attach_button_fx(_casebook_btn, 1.03)
 		_utility_row.add_child(_casebook_btn)
 		_utility_row.move_child(_casebook_btn, 0)
 	if _mission_card != null:
@@ -567,6 +593,8 @@ func _build_wardrobe_hud_controls() -> void:
 		_wardrobe_btn.mouse_filter = Control.MOUSE_FILTER_STOP
 		_wardrobe_btn.focus_mode = Control.FOCUS_NONE
 		_wardrobe_btn.pressed.connect(_on_wardrobe_hud_btn_pressed)
+		StorybookUIFX.style_navy_button(_wardrobe_btn, false, 12)
+		StorybookUIFX.attach_button_fx(_wardrobe_btn, 1.03)
 		_utility_row.add_child(_wardrobe_btn)
 		_utility_row.move_child(_wardrobe_btn, mini(1, _utility_row.get_child_count() - 1))
 	if _gameplay_root == null:

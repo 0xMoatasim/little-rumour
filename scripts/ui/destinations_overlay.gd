@@ -24,45 +24,26 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	_build_styles()
+	StorybookUIFX.style_gold_button(_close_btn, 12)
+	StorybookUIFX.attach_button_fx(_close_btn, 1.03)
 	_close_btn.pressed.connect(func() -> void: hide_overlay(true))
 
 
 func _build_styles() -> void:
-	_style_active = StyleBoxFlat.new()
-	_style_active.bg_color = Color(0.98, 0.953, 0.89, 1.0)
-	_style_active.border_color = Color(0.91, 0.72, 0.29, 0.95)
-	_style_active.set_border_width_all(2)
-	_style_active.border_width_bottom = 4
-	_style_active.set_corner_radius_all(12)
-	_style_active.content_margin_left = 14.0
-	_style_active.content_margin_right = 14.0
-	_style_active.content_margin_top = 12.0
-	_style_active.content_margin_bottom = 12.0
+	_style_active = StorybookUIFX.make_parchment_card(14)
 
 	_style_locked = StyleBoxFlat.new()
-	_style_locked.bg_color = Color(0.145, 0.196, 0.282, 0.88)
+	_style_locked.bg_color = Color(0.118, 0.141, 0.231, 0.88)
 	_style_locked.border_color = Color(0.45, 0.54, 0.68, 0.35)
 	_style_locked.set_border_width_all(1)
-	_style_locked.set_corner_radius_all(12)
+	_style_locked.set_corner_radius_all(14)
 	_style_locked.content_margin_left = 14.0
 	_style_locked.content_margin_right = 14.0
 	_style_locked.content_margin_top = 12.0
 	_style_locked.content_margin_bottom = 12.0
 
-	_style_play_btn = StyleBoxFlat.new()
-	_style_play_btn.bg_color = Color.html("#E8B84B")
-	_style_play_btn.border_color = Color.html("#9A6B12")
-	_style_play_btn.border_width_bottom = 3
-	_style_play_btn.set_corner_radius_all(10)
-	_style_play_btn.content_margin_left = 16.0
-	_style_play_btn.content_margin_right = 16.0
-	_style_play_btn.content_margin_top = 6.0
-	_style_play_btn.content_margin_bottom = 6.0
-
-	_style_play_btn_hover = _style_play_btn.duplicate() as StyleBoxFlat
-	_style_play_btn_hover.bg_color = Color.html("#F6CE69")
-	_style_play_btn_hover.border_color = Color.html("#182436")
-	_style_play_btn_hover.set_border_width_all(2)
+	_style_play_btn = StorybookUIFX.make_gold_button(false, false, 12)
+	_style_play_btn_hover = StorybookUIFX.make_gold_button(true, false, 12)
 	_style_play_btn_hover.border_width_bottom = 3
 
 
@@ -79,13 +60,8 @@ func show_overlay() -> void:
 	if im != null and im.has_method("wire_focus_chain"):
 		im.call("wire_focus_chain", f_list, false, true)
 	_close_btn.grab_focus()
-	_card.pivot_offset = _card.size * 0.5
-	_card.scale = Vector2(0.92, 0.92)
-	_card.modulate.a = 0.0
-	var tw: Tween = create_tween()
-	tw.set_parallel(true)
-	tw.tween_property(_card, "modulate:a", 1.0, 0.16)
-	tw.tween_property(_card, "scale", Vector2.ONE, 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	var dim_rect: ColorRect = get_node_or_null("Dim") as ColorRect
+	StorybookUIFX.fade_modal_in(_card, dim_rect)
 
 
 func hide_overlay(emit_sig: bool = false) -> void:
@@ -126,7 +102,7 @@ func _rebuild_cards() -> void:
 		var title_lbl := Label.new()
 		title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		title_lbl.add_theme_font_size_override("font_size", 17)
-		title_lbl.add_theme_color_override("font_color", Color.html("#94A3B8") if is_locked_card else Color.html("#182436"))
+		title_lbl.add_theme_color_override("font_color", Color.html("#94A3B8") if is_locked_card else Color.html("#1A2233"))
 		title_lbl.text = "%d. %s" % [int(w.get("order", 1)), String(w.get("title", ""))]
 		head.add_child(title_lbl)
 
@@ -139,22 +115,26 @@ func _rebuild_cards() -> void:
 			lock_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			head.add_child(lock_rect)
 
+			var cs_pill := PanelContainer.new()
+			cs_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			cs_pill.add_theme_stylebox_override("panel", StorybookUIFX.make_stat_pill(Color(0.839, 0.227, 0.227, 0.22), Color(0.839, 0.227, 0.227, 0.65)))
 			var badge := Label.new()
-			badge.add_theme_font_size_override("font_size", 12)
-			badge.add_theme_color_override("font_color", Color.html("#94A3B8"))
+			badge.add_theme_font_size_override("font_size", 11)
+			badge.add_theme_color_override("font_color", Color.html("#FCA5A5"))
 			badge.text = "COMING SOON"
-			head.add_child(badge)
+			cs_pill.add_child(badge)
+			head.add_child(cs_pill)
 
 			var sub := Label.new()
 			sub.add_theme_font_size_override("font_size", 13)
-			sub.add_theme_color_override("font_color", Color.html("#64748B"))
+			sub.add_theme_color_override("font_color", Color.html("#94A3B8"))
 			sub.text = String(w.get("subtitle", ""))
 			sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			vb.add_child(sub)
 
 			var dossier := Label.new()
 			dossier.add_theme_font_size_override("font_size", 13)
-			dossier.add_theme_color_override("font_color", Color.html("#94A3B8"))
+			dossier.add_theme_color_override("font_color", Color.html("#CBD5E1"))
 			dossier.text = String(w.get("dossier", ""))
 			dossier.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			vb.add_child(dossier)
@@ -166,7 +146,7 @@ func _rebuild_cards() -> void:
 
 			var fake_btn := Button.new()
 			fake_btn.name = "ComingSoonBtn_" + w_id
-			fake_btn.text = "Route Sealed" if coming_soon else "Clear Level 1 to Unlock"
+			fake_btn.text = "Route Sealed" if coming_soon else "Locked"
 			fake_btn.disabled = true
 			fake_btn.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			fake_btn.focus_mode = Control.FOCUS_NONE
@@ -174,18 +154,23 @@ func _rebuild_cards() -> void:
 		else:
 			var rec: Dictionary = rec_check
 
+			var stars_pill := PanelContainer.new()
+			stars_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			stars_pill.add_theme_stylebox_override("panel", StorybookUIFX.make_stat_pill(Color(0.902, 0.722, 0.298, 0.16), Color(0.902, 0.722, 0.298, 0.55)))
 			var stars_row := HBoxContainer.new()
 			stars_row.add_theme_constant_override("separation", 3)
+			stars_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			var earned: int = int(rec.get("best_stars", 0))
 			for si: int in range(3):
 				var st := TextureRect.new()
 				st.texture = STAR_ICON
-				st.custom_minimum_size = Vector2(18, 18)
+				st.custom_minimum_size = Vector2(16, 16)
 				st.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 				st.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-				st.modulate = Color.html("#F5C542") if si < earned else Color(0.55, 0.58, 0.65, 0.45)
+				st.modulate = Color.html("#E6B84C") if si < earned else Color(0.102, 0.133, 0.200, 0.28)
 				stars_row.add_child(st)
-			head.add_child(stars_row)
+			stars_pill.add_child(stars_row)
+			head.add_child(stars_pill)
 
 			var sub_a := Label.new()
 			sub_a.add_theme_font_size_override("font_size", 13)
@@ -197,24 +182,42 @@ func _rebuild_cards() -> void:
 			var best_sc: int = int(rec.get("best_score", 0))
 			var best_t: float = float(rec.get("best_time", 0.0))
 			var time_str: String = "--:--" if best_t <= 0.0 else "%d:%02d" % [int(best_t) / 60, int(best_t) % 60]
-			var stat_lbl := Label.new()
-			stat_lbl.add_theme_font_size_override("font_size", 13)
-			stat_lbl.add_theme_color_override("font_color", Color.html("#B45309"))
-			stat_lbl.text = "High Score: %d   •   Best Time: %s" % [best_sc, time_str]
-			vb.add_child(stat_lbl)
+			var stats_row := HBoxContainer.new()
+			stats_row.add_theme_constant_override("separation", 8)
+			stats_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+			var sc_pill := PanelContainer.new()
+			sc_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			sc_pill.add_theme_stylebox_override("panel", StorybookUIFX.make_stat_pill(Color(0.118, 0.141, 0.231, 0.08), Color(0.902, 0.722, 0.298, 0.50)))
+			var sc_lbl := Label.new()
+			sc_lbl.add_theme_font_size_override("font_size", 12)
+			sc_lbl.add_theme_color_override("font_color", Color.html("#1A2233"))
+			sc_lbl.text = "High Score: %d" % best_sc
+			sc_pill.add_child(sc_lbl)
+			stats_row.add_child(sc_pill)
+
+			var tm_pill := PanelContainer.new()
+			tm_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			tm_pill.add_theme_stylebox_override("panel", StorybookUIFX.make_stat_pill(Color(0.118, 0.141, 0.231, 0.08), Color(0.839, 0.227, 0.227, 0.35)))
+			var tm_lbl := Label.new()
+			tm_lbl.add_theme_font_size_override("font_size", 12)
+			tm_lbl.add_theme_color_override("font_color", Color.html("#1A2233"))
+			tm_lbl.text = "Best Time: %s" % time_str
+			tm_pill.add_child(tm_lbl)
+			stats_row.add_child(tm_pill)
+			vb.add_child(stats_row)
+
+			var spacer_a := Control.new()
+			spacer_a.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			spacer_a.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			vb.add_child(spacer_a)
 
 			var play_btn := Button.new()
 			play_btn.name = "PlayBtn_" + w_id
 			play_btn.text = "Take Flight"
 			play_btn.add_theme_font_size_override("font_size", 15)
-			play_btn.add_theme_color_override("font_color", Color.html("#182436"))
-			play_btn.add_theme_color_override("font_hover_color", Color.html("#182436"))
-			play_btn.add_theme_color_override("font_focus_color", Color.html("#182436"))
-			play_btn.add_theme_color_override("font_pressed_color", Color.html("#182436"))
-			play_btn.add_theme_stylebox_override("normal", _style_play_btn)
-			play_btn.add_theme_stylebox_override("hover", _style_play_btn_hover)
-			play_btn.add_theme_stylebox_override("focus", _style_play_btn_hover)
-			play_btn.add_theme_stylebox_override("pressed", _style_play_btn)
+			StorybookUIFX.style_gold_button(play_btn, 12)
+			StorybookUIFX.attach_button_fx(play_btn, 1.03)
 			play_btn.pressed.connect(func() -> void:
 				var am: Node = get_node_or_null("/root/AudioManager")
 				if am != null and am.has_method("play_ui_tick"):

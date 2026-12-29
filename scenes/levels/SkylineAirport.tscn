@@ -36,4 +36,4 @@ shadow_enabled = true
 shadow_opacity = 0.42
 shadow_blur = 1.6
 directional_shadow_mode = 1
-directional_shadow_max_distance = 100.0
+directional_shadow_max_distance = 74.0

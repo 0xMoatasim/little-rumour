@@ -198,7 +198,11 @@ func _on_save_front_page_pressed() -> void:
 	var vp: Viewport = get_viewport()
 	if vp != null and vp.get_texture() != null:
 		await RenderingServer.frame_post_draw
-		img = vp.get_texture().get_image()
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
+		vp = get_viewport()
+		if vp != null and vp.get_texture() != null:
+			img = vp.get_texture().get_image()
 	elif _last_snapshot != null:
 		img = _last_snapshot.get_image()
 	if img == null or img.is_empty():
@@ -441,8 +445,14 @@ func _open_next_level_preview() -> void:
 		var rec: Dictionary = sm.call("get_world_record", "world_02_skyline_airport") as Dictionary
 		unlocked_l2 = bool(rec.get("unlocked", false))
 	if unlocked_l2 and ResourceLoader.exists("res://scenes/levels/SkylineAirport.tscn"):
+		Engine.time_scale = 1.0
+		var hm: Node = get_node_or_null("/root/HapticsManager")
+		if hm != null and hm.has_method("stop_all_vibration"):
+			hm.call("stop_all_vibration")
+		Input.stop_joy_vibration(0)
+		visible = false
 		get_tree().paused = false
-		get_tree().change_scene_to_file("res://scenes/levels/SkylineAirport.tscn")
+		get_tree().call_deferred("change_scene_to_file", "res://scenes/levels/SkylineAirport.tscn")
 		return
 	_next_preview.visible = true
 	_preview_dest_btn.grab_focus()

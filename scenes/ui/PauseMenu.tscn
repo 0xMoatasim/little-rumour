@@ -3,45 +3,51 @@
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="1_pause"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
-bg_color = Color(0.094, 0.141, 0.212, 0.96)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 6
-border_color = Color(0.96, 0.77, 0.26, 0.94)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-shadow_color = Color(0.03, 0.05, 0.1, 0.55)
+bg_color = Color(0.118, 0.141, 0.231, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.902, 0.722, 0.298, 0.92)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0.039, 0.055, 0.11, 0.55)
 shadow_size = 18
 shadow_offset = Vector2(0, 6)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_gold"]
 content_margin_left = 16.0
-content_margin_top = 7.0
+content_margin_top = 8.0
 content_margin_right = 16.0
-content_margin_bottom = 7.0
-bg_color = Color(0.96, 0.77, 0.26, 1)
+content_margin_bottom = 8.0
+bg_color = Color(0.902, 0.722, 0.298, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
 border_width_bottom = 3
-border_color = Color(0.72, 0.51, 0.12, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+border_color = Color(0.604, 0.42, 0.071, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_navy"]
 content_margin_left = 14.0
-content_margin_top = 7.0
+content_margin_top = 8.0
 content_margin_right = 14.0
-content_margin_bottom = 7.0
-bg_color = Color(0.165, 0.235, 0.345, 1)
-border_width_bottom = 3
-border_color = Color(0.06, 0.09, 0.14, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+content_margin_bottom = 8.0
+bg_color = Color(0.15, 0.18, 0.29, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.902, 0.722, 0.298, 0.55)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_divider"]
 bg_color = Color(0.96, 0.77, 0.26, 0.32)

@@ -120,14 +120,22 @@ func step_officers(
 			if horiz_dist > 0.1:
 				var dn: Vector3 = horiz_vec.normalized()
 				onode.rotation.y = lerp_angle(onode.rotation.y, atan2(-dn.x, -dn.z), minf(1.0, dt * 6.0))
-			if obub != null and not obub.visible and int(_time_t) % 5 == oi % 2:
+			if obub != null and is_instance_valid(obub) and not obub.visible and int(_time_t) % 5 == oi % 2:
 				obub.pop_line("GET DOWN HERE!", 1.8)
 			od["chasing"] = false
 			continue
 
 		var can_see: bool = within_alt and within_leash and horiz_dist <= cone_dist and float(od.get("grace_t", 0.0)) <= 0.0
 		if can_see and los_fn.is_valid():
-			can_see = bool(los_fn.call(o_pos, p_pos))
+			var los_cd: float = float(od.get("los_cd", 0.0)) - dt
+			if los_cd <= 0.0:
+				od["los_cd"] = 0.18 + float(oi % 3) * 0.03
+				od["cached_los"] = bool(los_fn.call(o_pos, p_pos))
+			else:
+				od["los_cd"] = los_cd
+			can_see = bool(od.get("cached_los", true))
+		elif not can_see:
+			od["los_cd"] = 0.0
 
 		if can_see and active_chasers < max_chasers:
 			active_chasers += 1
@@ -136,7 +144,7 @@ func step_officers(
 				var am: Node = onode.get_node_or_null("/root/AudioManager")
 				if am != null and am.has_method("play_officer_whistle"):
 					am.call("play_officer_whistle")
-				if obub != null:
+				if obub != null and is_instance_valid(obub):
 					obub.pop_line(str(chase_lines[oi % chase_lines.size()]), 2.0)
 			od["chasing"] = true
 

@@ -206,12 +206,22 @@ func _ready() -> void:
 	if OS.has_feature("web") and _btn_quit != null:
 		_btn_quit.visible = false
 
-	# Enforce dark navy contrast on PlayBtn across normal / hover / focus / pressed
-	var navy_ink := Color.html("#182436")
-	_btn_play.add_theme_color_override("font_color", navy_ink)
-	_btn_play.add_theme_color_override("font_hover_color", navy_ink)
-	_btn_play.add_theme_color_override("font_focus_color", navy_ink)
-	_btn_play.add_theme_color_override("font_pressed_color", navy_ink)
+	# Cozy Storybook dark navy contrast + non-blocking micro-tweens
+	StorybookUIFX.style_gold_button(_btn_play, 16)
+	StorybookUIFX.attach_button_fx(_btn_play, 1.03)
+	for b_nav: Button in [_btn_destinations, _btn_wardrobe, _btn_settings]:
+		if b_nav != null:
+			StorybookUIFX.style_navy_button(b_nav, false, 12)
+			StorybookUIFX.attach_button_fx(b_nav, 1.03)
+	if _btn_quit != null:
+		StorybookUIFX.style_navy_button(_btn_quit, true, 12)
+		StorybookUIFX.attach_button_fx(_btn_quit, 1.03)
+	for b_strip: Button in [_btn_points, _btn_music_prev, _btn_music, _btn_music_next]:
+		if b_strip != null:
+			StorybookUIFX.style_navy_button(b_strip, false, 12)
+			StorybookUIFX.attach_button_fx(b_strip, 1.03)
+	if _secret_wax_btn != null:
+		StorybookUIFX.attach_button_fx(_secret_wax_btn, 1.05)
 
 	var im: Node = get_node_or_null("/root/InputManager")
 	if im != null and im.has_signal("input_device_changed"):
@@ -226,20 +236,14 @@ func _ready() -> void:
 
 
 func _make_pill_style() -> StyleBox:
-	return _btn_points.get_theme_stylebox("normal")
+	return StorybookUIFX.make_navy_button(false, false, 12)
 
 
 func _apply_pill_theme(btn: Button) -> void:
 	btn.focus_mode = Control.FOCUS_ALL
 	btn.add_theme_font_size_override("font_size", 12)
-	btn.add_theme_color_override("font_color", Color.html("#FAF3E3"))
-	btn.add_theme_color_override("font_hover_color", Color.html("#F5C542"))
-	btn.add_theme_color_override("font_focus_color", Color.html("#F5C542"))
-	var sb: StyleBox = _make_pill_style()
-	if sb != null:
-		btn.add_theme_stylebox_override("normal", sb)
-		btn.add_theme_stylebox_override("hover", sb)
-		btn.add_theme_stylebox_override("focus", sb)
+	StorybookUIFX.style_navy_button(btn, false, 12)
+	StorybookUIFX.attach_button_fx(btn, 1.03)
 
 
 func _build_new_game_button() -> void:
@@ -289,16 +293,7 @@ func _build_start_fresh_confirm() -> void:
 	_confirm_modal = PanelContainer.new()
 	_confirm_modal.name = "StartFreshConfirm"
 	_confirm_modal.visible = false
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.094, 0.141, 0.212, 0.97)
-	sb.border_color = Color.html("#F5C542")
-	sb.set_border_width_all(2)
-	sb.set_corner_radius_all(12)
-	sb.content_margin_left = 18.0
-	sb.content_margin_right = 18.0
-	sb.content_margin_top = 14.0
-	sb.content_margin_bottom = 14.0
-	_confirm_modal.add_theme_stylebox_override("panel", sb)
+	_confirm_modal.add_theme_stylebox_override("panel", StorybookUIFX.make_modal_panel(14, 2))
 	_confirm_modal.anchor_left = 0.0
 	_confirm_modal.anchor_top = 1.0
 	_confirm_modal.anchor_bottom = 1.0

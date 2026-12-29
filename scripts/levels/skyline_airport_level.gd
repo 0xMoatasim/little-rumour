@@ -230,6 +230,8 @@ func _ready() -> void:
 	mail_guide.setup("world_02", _pigeon, _refill_points)
 	_build_hud_and_overlays()
 	_register_contract_aliases()
+	ShaderPrewarm.run(self)
+	ShaderPrewarm.apply_distance_culling(self, 115.0)
 	var audio_mgr: Node = get_node_or_null("/root/AudioManager")
 	if audio_mgr != null and audio_mgr.has_method("set_ambient_level"):
 		audio_mgr.call("set_ambient_level", "world_02")
@@ -1073,6 +1075,7 @@ func _build_pillow_mountain_and_vip_case() -> void:
 	_flash_light.light_color = Color(1.0, 0.97, 0.85, 1.0)
 	_flash_light.light_energy = 5.0
 	_flash_light.omni_range = 12.0
+	_flash_light.shadow_enabled = false
 	_flash_light.visible = false
 	add_child(_flash_light)
 
@@ -1304,11 +1307,11 @@ func _build_hud_and_overlays() -> void:
 	mvb.add_child(b_res)
 	var b_rep := Button.new()
 	b_rep.text = "Replay Skyline Airport"
-	b_rep.pressed.connect(func() -> void: get_tree().reload_current_scene())
+	b_rep.pressed.connect(func() -> void: _safe_reload_scene())
 	mvb.add_child(b_rep)
 	var b_l1 := Button.new()
 	b_l1.text = "Main Menu"
-	b_l1.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/world/TestPlaza.tscn"))
+	b_l1.pressed.connect(func() -> void: _safe_change_scene("res://scenes/world/TestPlaza.tscn"))
 	mvb.add_child(b_l1)
 
 	# Victory Drawer: THE DAILY CRUMB — AVIATION EDITION
@@ -1395,7 +1398,7 @@ func _build_hud_and_overlays() -> void:
 			var rec3: Dictionary = sm_n.call("get_world_record", "world_03_swiss_alps") as Dictionary
 			unlocked_l3 = bool(rec3.get("unlocked", false))
 		if unlocked_l3 and ResourceLoader.exists("res://scenes/levels/SwissAlpineVillage.tscn"):
-			get_tree().change_scene_to_file("res://scenes/levels/SwissAlpineVillage.tscn")
+			_safe_change_scene("res://scenes/levels/SwissAlpineVillage.tscn")
 			return
 		if _next_level_popup != null:
 			_next_level_popup.visible = true
@@ -1419,12 +1422,12 @@ func _build_hud_and_overlays() -> void:
 
 	var b_new := Button.new()
 	b_new.text = "Play Again"
-	b_new.pressed.connect(func() -> void: get_tree().reload_current_scene())
+	b_new.pressed.connect(func() -> void: _safe_reload_scene())
 	btn_row.add_child(b_new)
 
 	var b_menu := Button.new()
 	b_menu.text = "Main Menu"
-	b_menu.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/world/TestPlaza.tscn"))
+	b_menu.pressed.connect(func() -> void: _safe_change_scene("res://scenes/world/TestPlaza.tscn"))
 	btn_row.add_child(b_menu)
 
 	# Level 3: Swiss Alpine Village teaser popup
@@ -1924,13 +1927,38 @@ func _start_carousel_finale() -> void:
 	)
 
 
+func _safe_reload_scene() -> void:
+	Engine.time_scale = 1.0
+	var hm: Node = get_node_or_null("/root/HapticsManager")
+	if hm != null and hm.has_method("stop_all_vibration"):
+		hm.call("stop_all_vibration")
+	Input.stop_joy_vibration(0)
+	get_tree().paused = false
+	get_tree().call_deferred("reload_current_scene")
+
+
+func _safe_change_scene(path: String) -> void:
+	Engine.time_scale = 1.0
+	var hm: Node = get_node_or_null("/root/HapticsManager")
+	if hm != null and hm.has_method("stop_all_vibration"):
+		hm.call("stop_all_vibration")
+	Input.stop_joy_vibration(0)
+	get_tree().paused = false
+	if not path.is_empty() and ResourceLoader.exists(path):
+		get_tree().call_deferred("change_scene_to_file", path)
+
+
 func _capture_and_show_victory() -> void:
 	if _level_cleared:
 		return
 	_level_cleared = true
 	if DisplayServer.get_name() != "headless":
 		await get_tree().process_frame
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
 		await RenderingServer.frame_post_draw
+		if not is_instance_valid(self) or not is_inside_tree():
+			return
 		var vp := get_viewport()
 		if vp != null and vp.get_texture() != null:
 			var img: Image = vp.get_texture().get_image()
