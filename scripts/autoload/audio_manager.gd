@@ -430,10 +430,14 @@ func play_camera_shutter() -> void:
 
 
 func play_ui_tick() -> void:
+	if Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_SHIFT):
+		return
 	_play_sfx(_wav_ui_wood_click if _wav_ui_wood_click != null else _wav_ui_tick, -5.0, 1.0)
 
 
 func play_ui_wood_click() -> void:
+	if Input.is_key_pressed(KEY_SPACE) or Input.is_key_pressed(KEY_SHIFT):
+		return
 	_play_sfx(_wav_ui_wood_click if _wav_ui_wood_click != null else _wav_ui_tick, -4.5, 1.0)
 
 
@@ -1476,11 +1480,11 @@ func get_sfx_clip_peak(wav: AudioStreamWAV) -> int:
 
 
 func play_wing_flap() -> void:
-	_play_sfx(_sfx_bank.get("wing_flap") as AudioStreamWAV, -7.0, 1.0)
+	pass
 
 
 func play_dive_rush() -> void:
-	_play_sfx(_sfx_bank.get("dive_rush") as AudioStreamWAV, -5.0, 1.0)
+	pass
 
 
 func play_letter_drop() -> void:

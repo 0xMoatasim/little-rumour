@@ -155,9 +155,10 @@ func notify_action(key: String) -> void:
 	_learned[key] = true
 	_refresh_tile_states()
 
-	var am: Node = get_node_or_null("/root/AudioManager")
-	if am != null and am.has_method("play_demo_check"):
-		am.call("play_demo_check")
+	if key != "fly" and key != "dive":
+		var am: Node = get_node_or_null("/root/AudioManager")
+		if am != null and am.has_method("play_demo_check"):
+			am.call("play_demo_check")
 
 	var tile: PanelContainer = _tiles[key] as PanelContainer
 	if tile != null:

@@ -868,13 +868,6 @@ func _physics_process(raw_delta: float) -> void:
 
 	if Input.is_action_just_pressed("fly_ascend"):
 		_buf_ascend_timer = INPUT_BUFFER_TIME
-		var am_f: Node = get_node_or_null("/root/AudioManager")
-		if am_f != null and am_f.has_method("play_wing_flap"):
-			am_f.call("play_wing_flap")
-	if Input.is_action_just_pressed("dive_boost") and current_state != State.GROUND_WALK:
-		var am_d: Node = get_node_or_null("/root/AudioManager")
-		if am_d != null and am_d.has_method("play_dive_rush"):
-			am_d.call("play_dive_rush")
 
 	if _buf_drop_timer > 0.0 and _drop_cooldown_timer <= 0.0:
 		_buf_drop_timer = 0.0
@@ -1221,9 +1214,6 @@ func _process_flying(
 			velocity.y = maxf(velocity.y, 5.2 * _dive_kinetic_charge)
 			_takeoff_burst.restart()
 			_takeoff_burst.emitting = true
-			var am := get_node_or_null("/root/AudioManager")
-			if am != null and am.has_method("play_intro_whoosh"):
-				am.call("play_intro_whoosh")
 			_dive_kinetic_charge = 0.0
 		else:
 			_dive_kinetic_charge = maxf(0.0, _dive_kinetic_charge - delta * 1.6)

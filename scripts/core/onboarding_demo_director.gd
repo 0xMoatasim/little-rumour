@@ -256,9 +256,10 @@ func _complete_step(idx: int, next_step: int) -> void:
 		return
 	completed_steps[idx] = true
 	_refresh_stepper_visuals()
-	var am: Node = get_node_or_null("/root/AudioManager")
-	if am != null and am.has_method("play_demo_check"):
-		am.call("play_demo_check")
+	if idx != 1 and idx != 2:
+		var am: Node = get_node_or_null("/root/AudioManager")
+		if am != null and am.has_method("play_demo_check"):
+			am.call("play_demo_check")
 	_advance_hold_timer = 0.60
 	_pending_next_step = next_step
 

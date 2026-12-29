@@ -202,8 +202,6 @@ func _on_cold_open_finished() -> void:
 func _on_player_took_off() -> void:
 	_has_moved = true
 	_has_taken_off = true
-	if sfx != null:
-		sfx.play_chirp()
 	if prompt_ui != null:
 		prompt_ui.mark_mastered("fly")
 	if objective_hud != null:

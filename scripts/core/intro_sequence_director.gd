@@ -471,8 +471,6 @@ func _on_player_took_off() -> void:
 	_has_reached_ledge = true
 	_has_taken_off = true
 	_idle_timer = 0.0
-	if sfx != null:
-		sfx.play_chirp()
 	if objective_hud != null:
 		objective_hud.complete_task(0)
 	_advance_guided_phase()
